@@ -22,6 +22,18 @@ Experiments 2 and 3 also **tune** the two thresholds in `backend/config.py`
 
 ## Commands
 
+**Everything at once** (once the key is in `backend/.env`):
+
+```bash
+python eval/run_all.py              # 1 (+ comparison model), 2, 3, 6, 7: a few minutes
+python eval/run_all.py --simulate   # also 4, the memory ablation (~15 min)
+```
+
+Each output is saved in `results/run_<date>/`, with a `summary.md` table for the report.
+`FAKE_LLM=1 python eval/run_all.py` checks offline that every script runs (its numbers mean nothing).
+
+One by one:
+
 ```bash
 python eval/eval_errors.py                     # 1, uses LLM_MODEL from config
 python eval/eval_errors.py --model gpt-6-sol   # 1, comparison model
