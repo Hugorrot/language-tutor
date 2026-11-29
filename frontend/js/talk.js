@@ -1,7 +1,7 @@
 // Talk tab: pick a scenario, voice/text turns around the orb, end-of-session summary.
 import { api } from "./api.js";
 import { playBase64, readLevels, startRecording, stopPlayback, stopRecording, unlockAudio } from "./audio.js";
-import { getExplanationLanguage, getLanguage, getLearner, getLearnerId, refreshDueBadge, setExplanationLanguage,
+import { getExplanationLanguage, getLanguage, getLearner, getLearnerId, refreshDueBadge, setExplanationLanguage, updateProfile,
          setLanguage } from "./app.js";
 import { createOrb } from "./orb.js";        // sphere of glowing particles on a <canvas>
 import { mountSessionWidgets, renderSummaryCards } from "../src/widgets.jsx";
@@ -202,12 +202,28 @@ async function endSession() {
     showView("talk-summary");
     toggleTranscript(false);
     refreshDueBadge();
+    if (res.level_suggestion) offerLevelUp(res.level_suggestion);
   } catch (e) {
     setStatus(t("err_prefix") + e.message, "failed");
     notify(t("t_end_fail"), e.message, "failed");
   } finally {
     busy = false;
     setOrb("idle");
+  }
+}
+
+// The backend only suggests a level up (rules + the model's estimate); the learner decides here.
+async function offerLevelUp(s) {
+  const vars = { level: s.suggested, current: s.current, estimate: s.estimate, n: s.sessions,
+                 acc: Math.round((s.review_accuracy ?? 0) * 100) };
+  const yes = await confirmDialog({ title: t("level_up_title", vars), body: t("level_up_body", vars),
+                                    ok: t("level_up_ok", vars), cancel: t("not_now") });
+  if (!yes) return;
+  try {
+    await updateProfile({ level: s.suggested, language: getLanguage() });
+    notify(t("t_level_up", vars), t("t_level_up_body", vars));
+  } catch (e) {
+    notify(t("t_profile_fail"), e.message, "failed");
   }
 }
 

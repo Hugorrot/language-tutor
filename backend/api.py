@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 import config
+from analysis import placement
 from analysis.error_extractor import extract_errors
 from analysis.summary import session_summary
 from cards import scheduler
@@ -89,6 +90,7 @@ def update_learner(learner_id: int, body: LearnerUpdate):
     what was already generated stays in the old language."""
     _learner_or_404(learner_id)
     changes = body.model_dump(exclude_none=True)
+    level, language = changes.pop("level", None), changes.pop("language", None)
     if "name" in changes:
         changes["name"] = changes["name"].strip()
         if not changes["name"]:
@@ -97,6 +99,10 @@ def update_learner(learner_id: int, body: LearnerUpdate):
         _language_or_400(changes["explanation_language"])
     for field, value in changes.items():          # field names come from the schema, not the user
         db.execute(f"UPDATE learners SET {field} = ? WHERE id = ?", (value, learner_id))
+    if level:
+        language = _language_or_400(language) if language else db.get_learner(learner_id)["target_language"]
+        db.set_level(learner_id, language, level)
+        return {**get_learner(learner_id), "target_language": language, "level": level}
     return get_learner(learner_id)
 
 
@@ -176,7 +182,7 @@ def end_session(body: SessionEnd):
     transcript = conversation.transcript_text(session["id"])
     if "LEARNER:" not in transcript:
         db.execute("UPDATE sessions SET ended_at = datetime('now') WHERE id = ?", (session["id"],))
-        return {"summary": "", "errors": [], "cards": []}
+        return {"summary": "", "errors": [], "cards": [], "level_suggestion": None}
 
     # 1. Errors -> database
     errors = extract_errors(transcript, lang, expl, level)
@@ -232,9 +238,17 @@ def end_session(body: SessionEnd):
     # 6. Long-term memory: what the learner said and the summary go into the vector DB.
     retrieval.index_session(learner["id"], lang, session["id"], summary)
 
+    # 7. Ready for the next level? Only a suggestion: the learner decides (PATCH /api/learner).
+    try:
+        level_suggestion = placement.suggest_level_up(learner["id"], lang, level)
+    except Exception as exc:   # never lose the session's results because of this optional step
+        print(f"level suggestion skipped: {exc!r}")
+        level_suggestion = None
+
     return {"summary": summary,
             "errors": [e.model_dump() for e in errors[: config.MAX_ERRORS_IN_SUMMARY]],
-            "cards": cards_out}
+            "cards": cards_out,
+            "level_suggestion": level_suggestion}
 
 
 @api.delete("/cards/{card_id}")

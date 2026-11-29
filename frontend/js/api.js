@@ -88,6 +88,7 @@ async function mock(method, path, body) {
                  rule: "Possessives take an article in Italian", target_word: "amica" }],
       cards: [{ card_id: 1, kind: "cloze", front: "Sono andato al cinema con ___ mia amica.", back: "la",
                 explanation: "Possessives take an article in Italian." }],
+      level_suggestion: null,
     };
   if (path.startsWith("/cards/") && path.endsWith("/audio")) return { audio_b64: null };
   if (path.startsWith("/cards/")) return { ok: true };
