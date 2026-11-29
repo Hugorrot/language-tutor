@@ -2,17 +2,36 @@
 // on this computer, or create a new one. There are no passwords: the app runs locally and a profile
 // only keeps one person's conversations, mistakes and cards apart from another's.
 import { api } from "./api.js";
-import { getExplanationLanguage, getLearner, getLearnerId, showOnboarding, switchProfile, updateProfile } from "./app.js";
+import { getExplanationLanguage, getLanguage, getLearner, getLearnerId, showOnboarding, switchProfile, updateProfile } from "./app.js";
 import { langName, LANGUAGES, onUiLanguageChange, t } from "./i18n.js";
 import { notify } from "./preferences.js";
 import { renderChips } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 let explanation = null;       // chosen in the form, saved with the Save button
+let level = null;             // level in the language being practised, saved with the Save button
+let savedLevel = null;
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 function renderExplanationPicker() {
   renderChips($("profile-explanation"), LANGUAGES.map((l) => ({ value: l, label: langName(l) })),
     explanation, (v) => { explanation = v; });
+}
+
+function renderLevelPicker() {
+  $("profile-level-label").textContent = t("my_level", { lang: langName(getLanguage(), { inSentence: true }) });
+  renderChips($("profile-level"), LEVELS.map((l) => ({ value: l, label: l })), level, (v) => { level = v; });
+}
+
+// The level is stored per language: ask the backend for the one being practised now.
+async function loadLevel() {
+  try {
+    ({ level } = await api.progress(getLearnerId(), getLanguage()));
+  } catch {
+    level = getLearner()?.level || "A2";
+  }
+  savedLevel = level;
+  renderLevelPicker();
 }
 
 function renderLanguages(learner) {
@@ -71,6 +90,7 @@ export function loadProfile() {
   renderExplanationPicker();
   renderLanguages(learner);
   renderProfileList();
+  loadLevel();
 }
 
 async function save(e) {
@@ -83,6 +103,7 @@ async function save(e) {
   if (name !== learner?.name) changes.name = name;
   if (goal !== (learner?.goal || "")) changes.goal = goal;
   if (explanation !== getExplanationLanguage()) changes.explanation_language = explanation;
+  if (level && level !== savedLevel) { changes.level = level; changes.language = getLanguage(); }
   if (!Object.keys(changes).length) { notify(t("t_profile_saved")); return; }
 
   const button = form.querySelector('button[type="submit"]');
@@ -90,6 +111,7 @@ async function save(e) {
   button.textContent = t("saving");
   try {
     await updateProfile(changes);
+    if (changes.level) savedLevel = changes.level;
     notify(t("t_profile_saved"), changes.explanation_language
       ? t("expl_changed", { lang: langName(explanation, { inSentence: true }) }) : "");
     renderProfileList();
@@ -107,6 +129,7 @@ export function initProfile() {
   onUiLanguageChange(() => {
     if ($("tab-profile").classList.contains("hidden")) return;
     renderExplanationPicker();
+    renderLevelPicker();
     renderLanguages(getLearner());
     renderProfileList();
   });

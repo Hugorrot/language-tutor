@@ -48,6 +48,13 @@ Returns the learner like `GET`. An empty name is refused (400).
 ```
 A new explanation language is used for new summaries, rules and cards; older ones are not translated.
 
+`level` (`A1`…`C2`) sets the learner's level in `language` (default: their current language); the level is
+stored per language. This is how a level-up suggestion is accepted, and how the Profile changes it by hand.
+An unknown level is refused (422), an unsupported language too (400).
+```json
+{ "level": "B1", "language": "Italian" }
+```
+
 ---
 
 ## Conversation session
@@ -93,8 +100,17 @@ Response:
   "errors": [ { "type": "grammar", "original": "con mia amica", "correction": "con la mia amica",
                 "rule": "Possessives take an article in Italian", "target_word": "amica" } ],
   "cards": [ { "card_id": 40, "kind": "cloze", "front": "Sono andato al cinema con ___ mia amica",
-               "back": "la", "explanation": "Possessives take an article" } ] }
+               "back": "la", "explanation": "Possessives take an article" } ],
+  "level_suggestion": null }
 ```
+`level_suggestion` is `null`, or a suggestion to move up one level, which the app shows to the learner:
+```json
+{ "current": "A2", "suggested": "B1", "estimate": "B2", "sessions": 3, "reviews": 12, "review_accuracy": 0.83 }
+```
+It is made only if, since the level was last set, the learner finished at least 3 sessions (then again
+every 3), answered at least 5 cards with at least 75% Good/Easy, and the LLM's estimate of the last
+3 sessions (`estimate`) is above the current level (thresholds in `config.py`, `LEVEL_UP_*`). Nothing
+changes until the learner accepts it with `PATCH /api/learner/{learner_id}`.
 
 ### `DELETE /api/cards/{card_id}`
 The learner removes a generated card they don't want. Response: `{ "ok": true }`

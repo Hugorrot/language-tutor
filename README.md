@@ -142,6 +142,14 @@ for the microphone resource-cleanup and playback-rate tests.
 `MEMORY_MODE` (`vector`, `sql` or `none`) switches memory off for the evaluation baselines. If you delete
 `backend/data/tutor.db`, also delete `backend/data/chroma/` so the two stay in sync.
 
+## Level up
+
+The level is stored per language and every learner starts at A2. At the end of a session
+`analysis/placement.py` may **suggest** one level up: only if, since the level was last set, the learner
+finished ≥ 3 sessions, answered ≥ 5 cards with ≥ 75% Good/Easy (`LEVEL_UP_*` in `config.py`), and the LLM's
+estimate of the last 3 sessions is higher. The app asks the learner, who accepts or declines; the level can
+also be changed by hand in the Profile. See `level_suggestion` in `API.md`.
+
 ## Offline mode (no API key, no cost)
 
 Set `FAKE_LLM=1` in `backend/.env` (or in the shell) and start the backend as usual. Every call in

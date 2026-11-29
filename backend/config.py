@@ -46,6 +46,15 @@ SUPPORTED_LANGUAGES = {
     "Portuguese": "pt",
 }
 
+# CEFR levels, lowest first. The level is stored per language (learner_levels).
+LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
+# Level up (analysis/placement.py): the model proposes, code decides, the learner confirms.
+# A step up is suggested only when ALL of these hold at the current level:
+LEVEL_UP_MIN_SESSIONS = 3        # finished sessions at this level (then again every 3 sessions if declined)
+LEVEL_UP_MIN_REVIEWS = 5         # flashcard answers at this level...
+LEVEL_UP_MIN_ACCURACY = 0.75     # ...rated Good or Easy at least this often
+# ...and the LLM's estimate of the last sessions (prompts/placement.md) is above the current level.
+
 # Tutor behaviour
 MAX_TUTOR_SENTENCES = 3          # short replies = lower latency and cost
 MAX_ERRORS_IN_SUMMARY = 5

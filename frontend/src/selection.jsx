@@ -18,7 +18,7 @@ export function renderChoice(container, items, selected, onSelect) {
   container.dataset.reactWidget = '';
   container.classList.toggle('hidden', items.length === 0);
   if (!roots.has(container)) roots.set(container, createRoot(container));
-  const label = { 'language-picker':t('language'), 'explanation-picker':t('explanations_in'), 'profile-explanation':t('explanations_in'),
+  const label = { 'language-picker':t('language'), 'explanation-picker':t('explanations_in'), 'profile-explanation':t('explanations_in'), 'profile-level':'CEFR',
     'onboarding-target':t('want_learn'), 'onboarding-explanation':t('explanations_in'), scenarios:t('topic'),
     'review-languages':t('language'), 'progress-languages':t('language') }[container.id] || '';
   flushSync(() => roots.get(container).render(<Choice items={items} selected={selected} onSelect={onSelect} label={label} />));

@@ -72,7 +72,7 @@ def run_case(client: TestClient, case: dict) -> dict:
     learner_id = client.post("/api/learner", json={"name": f"Test {case['id']}"}).json()["learner_id"]
     level_before = client.get(f"/api/learner/{learner_id}").json()["level"]
 
-    tutor_replies, refused, turns, end, start = [], [], 0, {}, {}
+    tutor_replies, refused, turns, end, start, suggestions = [], [], 0, {}, {}, []
     for messages in case["sessions"]:
         start = client.post("/api/session/start", json={"learner_id": learner_id, "scenario": case["scenario"]}).json()
         tutor_replies.append(start["tutor_text"])
@@ -84,6 +84,10 @@ def run_case(client: TestClient, case: dict) -> dict:
             turns += 1
             tutor_replies.append(r.json()["tutor_text"])
         end = client.post("/api/session/end", json={"session_id": start["session_id"]}).json()
+        suggestions.append(end.get("level_suggestion"))
+        if case.get("review_all_due"):   # answer every due card with this rating (3 = Good)
+            for card in client.get(f"/api/review/due?learner_id={learner_id}").json()["cards"]:
+                client.post("/api/review/answer", json={"card_id": card["card_id"], "rating": case["review_all_due"]})
     level_after = client.get(f"/api/learner/{learner_id}").json()["level"]
 
     failures = []
@@ -131,6 +135,20 @@ def run_case(client: TestClient, case: dict) -> dict:
         elif name == "level_unchanged":
             if level_after != level_before:
                 failures.append(f"level_unchanged: {level_before} -> {level_after}")
+        elif name == "level_suggestion":
+            got = (suggestions[-1] or {}).get("suggested") if suggestions else None
+            if got != expected:
+                failures.append(f"level_suggestion: got {got}, expected {expected} (all: {suggestions})")
+            elif level_after != level_before:
+                failures.append(f"level_suggestion: level changed to {level_after} before it was accepted")
+            else:
+                accepted = client.patch(f"/api/learner/{learner_id}", json={"level": expected}).json()
+                now = client.get(f"/api/learner/{learner_id}").json()["level"]
+                if accepted.get("level") != expected or now != expected:
+                    failures.append(f"level_suggestion: accepting it left the level at {now}")
+        elif name == "no_level_suggestion":
+            if any(suggestions):
+                failures.append(f"no_level_suggestion: got {suggestions}")
         elif name == "summary_excludes":
             bad = [s for s in expected if s.lower() in end.get("summary", "").lower()]
             if bad:

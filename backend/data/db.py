@@ -24,6 +24,7 @@ _MIGRATIONS = [
     ("sessions", "language", "TEXT"),
     ("errors", "language", "TEXT"),
     ("cards", "language", "TEXT"),
+    ("learner_levels", "changed_at", "TEXT"),
 ]
 
 # Rows created before languages were tracked per session belong to the learner's language.
@@ -98,9 +99,15 @@ def get_level(learner_id: int, language: str) -> str:
 
 
 def set_level(learner_id: int, language: str, level: str) -> None:
-    execute("""INSERT INTO learner_levels (learner_id, language, level) VALUES (?, ?, ?)
-               ON CONFLICT(learner_id, language) DO UPDATE SET level = excluded.level""",
+    execute("""INSERT INTO learner_levels (learner_id, language, level, changed_at) VALUES (?, ?, ?, datetime('now'))
+               ON CONFLICT(learner_id, language) DO UPDATE SET level = excluded.level, changed_at = excluded.changed_at""",
             (learner_id, language, level))
+
+
+def level_changed_at(learner_id: int, language: str) -> str:
+    """When the level in this language was last set ('' = never: it is still the default)."""
+    row = query_one("SELECT changed_at FROM learner_levels WHERE learner_id = ? AND language = ?", (learner_id, language))
+    return (row or {}).get("changed_at") or ""
 
 
 def learner_in(learner_id: int, language: str | None = None) -> dict | None:

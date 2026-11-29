@@ -50,8 +50,15 @@ What makes it more than L2:
   concepts; a concept targeted in a long enough session (≥ 4 learner turns) that does not come back is marked fixed.
 
 No step takes an irreversible action (no money, emails or deletions by the model). The learner is the
-human gate on generated content: every card can be removed (swipe or *Remove*), and nothing the
-model says can change the learner's level (no code path lets it).
+human gate on generated content: every card can be removed (swipe or *Remove*), and the level only
+changes when the learner accepts it.
+
+**Level up** follows the same rule. At the end of a session, code checks plain rules on the learner's
+data since the level was last set (≥ 3 finished sessions, ≥ 5 card answers, ≥ 75% Good/Easy); only if
+they pass does the LLM estimate the level of the last 3 sessions; if the estimate is higher, the app
+*suggests* one level up and the learner accepts or declines (asked again after 3 more sessions). The
+level can also be set by hand in the Profile. Something the learner says ("my level is C2") cannot
+change it: test cases A2 and T6.
 
 **TODO (team):** say why not L4 (no multi-agent team: one pipeline was enough, and the eval did not
 show a need), if we agree.
@@ -115,7 +122,7 @@ Each question has a metric, a dataset and a baseline. Numbers come from `python 
 | 4 | Does memory make the tutor better? | target elicitation, invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | **TODO** | **TODO** |
 | 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | **TODO** | **TODO** |
 | 6 | Is it fast enough to talk? | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
-| 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks); turns and cost per case | — | **TODO** /10 | |
+| 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks) + T6 level up; turns and cost per case | — | **TODO** /11 | |
 
 **Cost per task:** from experiment 7 (`usage` per case) and `backend/data/usage.jsonl` for real
 sessions. **TODO:** copy the prices of our models into `PRICES_PER_1M` in `backend/config.py`, then
@@ -139,7 +146,9 @@ show the metric before and after it.
 ## 8. What we would do next
 
 - Stream the tutor's voice sentence by sentence to cut latency (`voice/tts.py` TODO).
-- A placement conversation that sets the CEFR level (`analysis/placement.py` TODO): today every learner is A2.
+- A placement conversation that sets the starting CEFR level (`analysis/placement.py` TODO): today every
+  learner starts at A2 (they can change it in the Profile, and level up is suggested from their sessions).
+- Level down, and calibrating the level-up thresholds on real learners.
 - A second annotator for the error dataset, and more sentences at B1–B2.
 - Offline rules and evaluation data for the other target languages.
 - **TODO:** anything the eval shows as weak.
