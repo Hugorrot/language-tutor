@@ -12,6 +12,39 @@ reviewed inside the app, and reuses them in the next conversation.
 
 The full project plan lives in the shared doc "AI Frontiers – Voice Language Tutor: Project Overview".
 
+## Quick start
+
+You need **Python 3.11+** and **Node.js 22+**. Run from the repository root:
+
+```bash
+# 1. Backend dependencies (once)
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env               # Windows: copy .env.example .env
+cd ..
+
+# 2. Frontend build (once, and again after every frontend change)
+cd frontend
+npm ci
+npm run build
+cd ..
+
+# 3. Start
+cd backend
+uvicorn api:app --reload
+```
+
+Open <http://localhost:8000>.
+
+- **No API key, or you don't want to spend money?** Put `FAKE_LLM=1` in `backend/.env`: everything works
+  with canned answers (see [Offline mode](#offline-mode-no-api-key-no-cost)).
+- **Real tutor:** put the shared key in `OPENAI_API_KEY` in `backend/.env` and remove `FAKE_LLM`.
+- **Black, empty page?** The frontend is not built: step 2 creates `frontend/generated/`, which is not in git.
+
+The sections below explain each step in more detail.
+
 ## Setup (once)
 
 ```bash
