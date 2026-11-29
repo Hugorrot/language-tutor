@@ -12,6 +12,39 @@ reviewed inside the app, and reuses them in the next conversation.
 
 The full project plan lives in the shared doc "AI Frontiers – Voice Language Tutor: Project Overview".
 
+## Quick start
+
+You need **Python 3.11+** and **Node.js 22+**. Run from the repository root:
+
+```bash
+# 1. Backend dependencies (once)
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env               # Windows: copy .env.example .env
+cd ..
+
+# 2. Frontend build (once, and again after every frontend change)
+cd frontend
+npm ci
+npm run build
+cd ..
+
+# 3. Start
+cd backend
+uvicorn api:app --reload
+```
+
+Open <http://localhost:8000>.
+
+- **No API key, or you don't want to spend money?** Put `FAKE_LLM=1` in `backend/.env`: everything works
+  with canned answers (see [Offline mode](#offline-mode-no-api-key-no-cost)).
+- **Real tutor:** put the shared key in `OPENAI_API_KEY` in `backend/.env` and remove `FAKE_LLM`.
+- **Black, empty page?** The frontend is not built: step 2 creates `frontend/generated/`, which is not in git.
+
+The sections below explain each step in more detail.
+
 ## Setup (once)
 
 ```bash
@@ -108,6 +141,14 @@ for the microphone resource-cleanup and playback-rate tests.
 
 `MEMORY_MODE` (`vector`, `sql` or `none`) switches memory off for the evaluation baselines. If you delete
 `backend/data/tutor.db`, also delete `backend/data/chroma/` so the two stay in sync.
+
+## Level up
+
+The level is stored per language and every learner starts at A2. At the end of a session
+`analysis/placement.py` may **suggest** one level up: only if, since the level was last set, the learner
+finished ≥ 3 sessions, answered ≥ 5 cards with ≥ 75% Good/Easy (`LEVEL_UP_*` in `config.py`), and the LLM's
+estimate of the last 3 sessions is higher. The app asks the learner, who accepts or declines; the level can
+also be changed by hand in the Profile. See `level_suggestion` in `API.md`.
 
 ## Offline mode (no API key, no cost)
 

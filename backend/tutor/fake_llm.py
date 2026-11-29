@@ -224,7 +224,11 @@ def chat(messages: list[dict], json_mode: bool = False) -> str:
     elif "SAME recurring mistake" in prompt:
         data = _same_mistake(prompt)
     elif "Estimate the learner's CEFR level" in prompt:
-        data = {"level": "A2", "reason": "Offline mode: fixed answer."}
+        # Few mistakes per learner line -> "B2", otherwise "A2", so the level-up rules can be tested.
+        lines = [l for l in prompt.splitlines() if l.startswith("LEARNER:")]
+        rate = sum(len(find_mistakes(l)) for l in lines) / max(1, len(lines))
+        data = {"level": "B2" if lines and rate < 0.25 else "A2",
+                "reason": "Offline mode: based on mistakes per learner line."}
     elif "reviewing flashcards" in prompt:
         data = {"correct": 3, "useful": 3, "level_ok": 3, "comment": "Offline mode: fixed score."}
     elif "evaluating one session" in prompt:

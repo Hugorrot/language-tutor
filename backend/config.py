@@ -23,6 +23,16 @@ TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
 TTS_VOICE = os.getenv("TTS_VOICE", "alloy")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")   # memory / vector DB
 
+# Prices in USD per 1 million tokens ("chars": per 1 million characters, for text to speech).
+# Used only to estimate cost in tutor/llm.py (usage_since) and data/usage.jsonl. Copy them from
+# the OpenAI pricing page; a model without a price is still counted in tokens, with cost "unknown".
+PRICES_PER_1M: dict[str, dict[str, float]] = {
+    # LLM_MODEL: {"input": ..., "output": ...},
+    # EMBEDDING_MODEL: {"input": ...},
+    # ASR_MODEL: {"input": ..., "output": ...},
+    # TTS_MODEL: {"chars": ...},
+}
+
 # Languages
 DEFAULT_TARGET_LANGUAGE = "Italian"
 DEFAULT_EXPLANATION_LANGUAGE = "English"
@@ -35,6 +45,15 @@ SUPPORTED_LANGUAGES = {
     "German": "de",
     "Portuguese": "pt",
 }
+
+# CEFR levels, lowest first. The level is stored per language (learner_levels).
+LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
+# Level up (analysis/placement.py): the model proposes, code decides, the learner confirms.
+# A step up is suggested only when ALL of these hold at the current level:
+LEVEL_UP_MIN_SESSIONS = 3        # finished sessions at this level (then again every 3 sessions if declined)
+LEVEL_UP_MIN_REVIEWS = 5         # flashcard answers at this level...
+LEVEL_UP_MIN_ACCURACY = 0.75     # ...rated Good or Easy at least this often
+# ...and the LLM's estimate of the last sessions (prompts/placement.md) is above the current level.
 
 # Tutor behaviour
 MAX_TUTOR_SENTENCES = 3          # short replies = lower latency and cost
@@ -63,5 +82,6 @@ DATA_DIR = BASE_DIR / "data" / "fake" if FAKE_LLM else BASE_DIR / "data"
 DB_PATH = DATA_DIR / "tutor.db"
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_CACHE_DIR = DATA_DIR / "audio_cache"
+USAGE_LOG = DATA_DIR / "usage.jsonl"     # one line per API call (tokens, estimated cost), see tutor/llm.py
 PROMPTS_DIR = BASE_DIR / "prompts"
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
