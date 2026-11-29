@@ -23,6 +23,16 @@ TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
 TTS_VOICE = os.getenv("TTS_VOICE", "alloy")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")   # memory / vector DB
 
+# Prices in USD per 1 million tokens ("chars": per 1 million characters, for text to speech).
+# Used only to estimate cost in tutor/llm.py (usage_since) and data/usage.jsonl. Copy them from
+# the OpenAI pricing page; a model without a price is still counted in tokens, with cost "unknown".
+PRICES_PER_1M: dict[str, dict[str, float]] = {
+    # LLM_MODEL: {"input": ..., "output": ...},
+    # EMBEDDING_MODEL: {"input": ...},
+    # ASR_MODEL: {"input": ..., "output": ...},
+    # TTS_MODEL: {"chars": ...},
+}
+
 # Languages
 DEFAULT_TARGET_LANGUAGE = "Italian"
 DEFAULT_EXPLANATION_LANGUAGE = "English"
@@ -63,5 +73,6 @@ DATA_DIR = BASE_DIR / "data" / "fake" if FAKE_LLM else BASE_DIR / "data"
 DB_PATH = DATA_DIR / "tutor.db"
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_CACHE_DIR = DATA_DIR / "audio_cache"
+USAGE_LOG = DATA_DIR / "usage.jsonl"     # one line per API call (tokens, estimated cost), see tutor/llm.py
 PROMPTS_DIR = BASE_DIR / "prompts"
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
