@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS learner_levels (
     learner_id  INTEGER NOT NULL REFERENCES learners(id),
     language    TEXT NOT NULL,
     level       TEXT NOT NULL DEFAULT 'A2',
+    changed_at  TEXT,                                  -- last time the level was set (NULL = never)
     PRIMARY KEY (learner_id, language)
 );
 

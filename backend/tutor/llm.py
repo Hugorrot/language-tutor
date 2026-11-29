@@ -2,6 +2,10 @@
 
 Everything else imports these functions, so changing a model or provider is a one-line
 change in config.py, and all API usage can be logged in one place.
+
+Usage and cost: every call is recorded (tokens, or characters for text to speech) in memory and in
+data/usage.jsonl. usage_mark() / usage_since(mark) give the totals for a stretch of work (a turn, a
+session, a test case); the cost uses config.PRICES_PER_1M and is None while a price is missing.
 """
 import json
 import time
@@ -33,11 +37,16 @@ def load_prompt(name: str, /, **variables) -> str:
 def call_llm(messages: list[dict], model: str | None = None, json_mode: bool = False) -> str:
     """Chat completion. `messages` = [{"role": "system"|"user"|"assistant", "content": "..."}]."""
     if config.FAKE_LLM:
-        return fake_llm.chat(messages, json_mode=json_mode)
+        answer = fake_llm.chat(messages, json_mode=json_mode)
+        _record_estimate("chat", "".join(m["content"] for m in messages), answer)
+        return answer
     kwargs = {"model": model or config.LLM_MODEL, "messages": messages}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
     resp = client().chat.completions.create(**kwargs)
+    usage = getattr(resp, "usage", None)
+    _record("chat", kwargs["model"], getattr(usage, "prompt_tokens", 0) or 0,
+            getattr(usage, "completion_tokens", 0) or 0)
     return resp.choices[0].message.content or ""
 
 
@@ -60,18 +69,25 @@ def call_llm_json(messages: list[dict], model: str | None = None) -> dict:
 def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = None) -> str:
     """Speech to text."""
     if config.FAKE_LLM:
-        return fake_llm.transcribe()
+        text = fake_llm.transcribe()
+        _record_estimate("asr", "", text)
+        return text
     kwargs = {"model": config.ASR_MODEL, "file": (filename, audio_bytes)}
     if language_code:
         kwargs["language"] = language_code
     resp = client().audio.transcriptions.create(**kwargs)
+    usage = getattr(resp, "usage", None)    # token usage is reported by the gpt-4o-*-transcribe models
+    _record("asr", config.ASR_MODEL, getattr(usage, "input_tokens", 0) or 0,
+            getattr(usage, "output_tokens", 0) or 0)
     return resp.text.strip()
 
 
 def synthesize(text: str, instructions: str | None = None) -> bytes:
     """Text to speech. Returns MP3 bytes (empty in offline mode: the frontend then plays nothing)."""
     if config.FAKE_LLM:
+        _record("tts", "fake", chars=len(text), estimated=True)
         return b""
+    _record("tts", config.TTS_MODEL, chars=len(text))
     kwargs = {"model": config.TTS_MODEL, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
     if instructions:
         kwargs["instructions"] = instructions   # supported by the gpt-4o-mini-tts family
@@ -84,9 +100,68 @@ def embed(texts: list[str]) -> list[list[float]]:
     if not texts:
         return []
     if config.FAKE_LLM:
+        _record_estimate("embedding", "".join(texts), "")
         return fake_llm.embed(texts)
     resp = client().embeddings.create(model=config.EMBEDDING_MODEL, input=texts)
+    _record("embedding", config.EMBEDDING_MODEL, getattr(getattr(resp, "usage", None), "prompt_tokens", 0) or 0)
     return [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]
+
+
+# ---------------- Usage and cost ----------------
+
+_usage: list[dict] = []   # every call made by this process, oldest first
+
+
+def _cost(model: str, input_tokens: int, output_tokens: int, chars: int) -> float | None:
+    if model == "fake":
+        return 0.0
+    price = config.PRICES_PER_1M.get(model)
+    if not price:
+        return None
+    return (input_tokens * price.get("input", 0) + output_tokens * price.get("output", 0)
+            + chars * price.get("chars", 0)) / 1_000_000
+
+
+def _record(kind: str, model: str, input_tokens: int = 0, output_tokens: int = 0, chars: int = 0,
+            estimated: bool = False) -> None:
+    entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, "model": model,
+             "input_tokens": input_tokens, "output_tokens": output_tokens, "chars": chars,
+             "cost_usd": _cost(model, input_tokens, output_tokens, chars), "estimated": estimated}
+    _usage.append(entry)
+    try:
+        config.USAGE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with config.USAGE_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+    except OSError:
+        pass   # the log is a convenience: never fail a call because of it
+
+
+def _record_estimate(kind: str, prompt: str, answer: str) -> None:
+    """Offline mode: no real tokens, so estimate ~4 characters per token (cost 0)."""
+    _record(kind, "fake", -(-len(prompt) // 4), -(-len(answer) // 4), estimated=True)
+
+
+def usage_mark() -> int:
+    """Remember where we are; pass the result to usage_since() later."""
+    return len(_usage)
+
+
+def usage_since(mark: int = 0) -> dict:
+    """Totals of the calls made after `mark`. cost_usd is None if any model has no price in config."""
+    calls = _usage[mark:]
+    costs = [c["cost_usd"] for c in calls]
+    by_kind: dict[str, int] = {}
+    for c in calls:
+        by_kind[c["kind"]] = by_kind.get(c["kind"], 0) + 1
+    return {
+        "calls": len(calls),
+        "by_kind": by_kind,
+        "input_tokens": sum(c["input_tokens"] for c in calls),
+        "output_tokens": sum(c["output_tokens"] for c in calls),
+        "tts_chars": sum(c["chars"] for c in calls),
+        "cost_usd": None if any(x is None for x in costs) else round(sum(costs), 6),
+        "estimated": any(c["estimated"] for c in calls),
+    }
 
 
 class Timer:

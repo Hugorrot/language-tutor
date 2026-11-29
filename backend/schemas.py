@@ -40,6 +40,8 @@ class LearnerUpdate(BaseModel):
     name: Optional[str] = None
     explanation_language: Optional[str] = None
     goal: Optional[str] = None
+    level: Optional[Literal["A1", "A2", "B1", "B2", "C1", "C2"]] = None
+    language: Optional[str] = None   # the language `level` refers to (default: the learner's current one)
 
 
 class SessionStart(BaseModel):

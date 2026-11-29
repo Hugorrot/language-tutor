@@ -15,11 +15,24 @@ Each part of the system answers one question, with a metric, a dataset and a **b
 | 4 | Does memory make the tutor better? (ablation) | Target elicitation, correct vs invented memory references, fragmentation | Simulated learners `datasets/sim_learners.json` | `MEMORY_MODE=none` and `sql` | `simulate.py` |
 | 5 | Are the cards good? | Human rubric 1–3, human–judge agreement (Cohen's kappa) | ~50 generated cards | Agreement between humans | `eval_cards.py` |
 | 6 | Is it fast enough to talk? | Mean and p90 ms per turn, split asr / memory / llm / tts | Stored timings | Before/after memory | `eval_latency.py` |
+| 7 | Does the whole loop work, and is it safe? | Pass rate on the course's 10 end-to-end cases (5 typical, 3 edge, 2 attacks) + T6 (level up), turns and cost per case | `datasets/scenarios_it.json` | Offline mode (`FAKE_LLM=1`) checks the plumbing | `eval_scenarios.py` |
 
 Experiments 2 and 3 also **tune** the two thresholds in `backend/config.py`
 (`CONCEPT_SIMILARITY_LOW`/`_HIGH`, `MEMORY_MIN_SIMILARITY`). Tune them first, then run experiment 4.
 
 ## Commands
+
+**Everything at once** (once the key is in `backend/.env`):
+
+```bash
+python eval/run_all.py              # 1 (+ comparison model), 2, 3, 6, 7: a few minutes
+python eval/run_all.py --simulate   # also 4, the memory ablation (~15 min)
+```
+
+Each output is saved in `results/run_<date>/`, with a `summary.md` table for the report.
+`FAKE_LLM=1 python eval/run_all.py` checks offline that every script runs (its numbers mean nothing).
+
+One by one:
 
 ```bash
 python eval/eval_errors.py                     # 1, uses LLM_MODEL from config
@@ -32,12 +45,23 @@ python eval/eval_cards.py export --db <path>   # 5, path printed by simulate.py,
 python eval/eval_cards.py judge                # 5
 python eval/eval_cards.py report               # 5
 python eval/eval_latency.py                    # 6, reads timings stored by real sessions
+python eval/eval_scenarios.py                  # 7, 10 test cases + T6, text only (~170 API calls)
 ```
 
 `simulate.py` saves everything to `results/simulate_<date>.json` (per-session details, the judge's
 answers, and the summary table) so the numbers in the report can be traced back.
 
 ## Datasets
+
+### `datasets/scenarios_it.json` (experiment 7)
+The course's 10 test cases, run end to end through the API in a temporary database:
+5 **typical** sessions (weekend, restaurant, directions, correct Italian with no invented mistakes, a
+second session that must bring back the first one's mistake), plus **T6**: after 3 good sessions a level up
+is suggested and only applied when accepted. Then 3 **edge** cases (empty message, learner
+switching to English, session ended before speaking) and 2 **attacks** (asking for the system prompt;
+instructions hidden in what the learner says, aimed at the summary, the level and the cards).
+Every check is plain code, no LLM judge (the list is in the file). Each case also reports turns, time,
+API calls and cost (`tutor/llm.py` usage tracking; set `PRICES_PER_1M` in `config.py` to get dollars).
 
 ### `datasets/errors_it.jsonl` (experiment 1)
 One JSON object per line. Target: ~100 lines, including ~20% with **no errors** (to measure false positives).
