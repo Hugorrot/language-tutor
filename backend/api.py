@@ -21,7 +21,7 @@ from tutor import conversation, planner
 from tutor.llm import Timer
 from voice import asr, tts
 
-app = FastAPI(title="Voice Language Tutor")
+app = FastAPI(title="Yapper")
 api = APIRouter(prefix="/api")
 
 # Lets the frontend run on another local dev server (e.g. VS Code Live Server) during development.
