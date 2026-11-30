@@ -218,13 +218,20 @@ async def session_turn(session_id: int = Form(...), text: str | None = Form(None
     learner = db.learner_for_session(session)
     started = time.perf_counter()
     user_text, tutor_text, timings = await _prepare_turn(session_id, text, audio, session, learner)
-    with Timer() as t:
-        audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
-    timings["tts"] = t.ms
+    audio_error = None
+    try:
+        with Timer() as t:
+            audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
+        timings["tts"] = t.ms
+    except Exception as exc:
+        audio_b64 = ""
+        audio_error = _voice_error_detail(exc)
+        log.warning("Speech synthesis failed: %s", audio_error)
     timings["total"] = round((time.perf_counter() - started) * 1000)
 
     db.add_message(session_id, "tutor", tutor_text, timings=timings)
-    return {"user_text": user_text, "tutor_text": tutor_text, "audio_b64": audio_b64, "timings_ms": timings}
+    return {"user_text": user_text, "tutor_text": tutor_text, "audio_b64": audio_b64,
+            "audio_error": audio_error, "timings_ms": timings}
 
 
 async def _prepare_turn(session_id: int, text: str | None, audio: UploadFile | None,

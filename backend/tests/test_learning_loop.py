@@ -188,6 +188,11 @@ class LearningLoopTests(unittest.TestCase):
                     events = complete(api.session_turn_stream(session_id=session_id, text="Ciao!", audio=None))
                     messages = [json.loads(line) for line in events]
                     self.assertTrue(any("credits" in item.get("message", "") for item in messages))
+                # The legacy JSON endpoint must also preserve the reply when TTS is unavailable.
+                result = complete(api.session_turn(session_id=session_id, text="Ancora!", audio=None))
+                self.assertEqual(result["audio_b64"], "")
+                self.assertIn("credits", result["audio_error"])
+                self.assertEqual(db.get_messages(session_id)[-1]["text"], result["tutor_text"])
 
     def test_openrouter_chat_request_and_response_contract(self):
         requests = []
