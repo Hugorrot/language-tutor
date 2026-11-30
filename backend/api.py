@@ -6,6 +6,7 @@ import json
 import time
 import threading
 import logging
+import os
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError
 
@@ -15,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 
 import config
+from request_provider import ProviderMiddleware, current_provider
 from settings_import import MAX_BYTES, install_environment
 from analysis import placement
 from analysis.error_extractor import extract_errors
@@ -39,7 +41,7 @@ async def import_environment(request: Request, file: UploadFile = File(...)):
     """Local setup only. File contents and credentials are never sent back to the browser."""
     origin = request.headers.get("origin", "")
     local_origins = {f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (8000, 5173)}
-    if not request.client or request.client.host not in ("127.0.0.1", "::1") or (origin and origin not in local_origins):
+    if os.getenv("VERCEL") or not request.client or request.client.host not in ("127.0.0.1", "::1") or (origin and origin not in local_origins):
         raise HTTPException(403, "Environment import is only available on this computer.")
     if file.filename != ".env":
         raise HTTPException(400, "Choose a file named .env.")
@@ -68,6 +70,7 @@ def _voice_error_detail(exc: Exception) -> str:
 
 # Lets the frontend run on another local dev server (e.g. VS Code Live Server) during development.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(ProviderMiddleware)
 
 
 @app.on_event("startup")
@@ -122,8 +125,8 @@ def get_learner(learner_id: int):
     return {"learner_id": l["id"], "name": l["name"], "target_language": l["target_language"],
             "explanation_language": l["explanation_language"], "goal": l["goal"],
             "level": db.get_level(l["id"], l["target_language"]),
-            "voice_enabled": config.FAKE_LLM or not config.TEXT_ONLY or config.OPENROUTER_VOICE,
-            "tts_enabled": not config.FAKE_LLM and config.TTS_PROVIDER != "browser",
+            "voice_enabled": (current_provider.get().name == "openai" if current_provider.get() else config.FAKE_LLM or not config.TEXT_ONLY or config.OPENROUTER_VOICE),
+            "tts_enabled": (current_provider.get().name == "openai" if current_provider.get() else not config.FAKE_LLM and config.TTS_PROVIDER != "browser"),
             "languages": db.languages_of(l["id"]),
             "supported_languages": list(config.SUPPORTED_LANGUAGES)}
 
@@ -228,7 +231,7 @@ async def _prepare_turn(session_id: int, text: str | None, audio: UploadFile | N
                         session: dict, learner: dict) -> tuple[str, str, dict]:
     timings = {"asr": 0, "memory": 0, "llm": 0, "tts": 0}
     if audio is not None:
-        if config.TEXT_ONLY and not config.FAKE_LLM and not config.OPENROUTER_VOICE:
+        if current_provider.get() and current_provider.get().name == "openrouter" or (not current_provider.get() and config.TEXT_ONLY and not config.FAKE_LLM and not config.OPENROUTER_VOICE):
             raise HTTPException(400, "Microphone input needs a speech-to-text provider. Type your message in text-only mode.")
         audio_bytes = await audio.read()
         try:

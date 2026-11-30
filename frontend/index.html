@@ -7,7 +7,7 @@
   <title>Yapper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.4' stop-color='%233ee08f'/%3E%3Cstop offset='1' stop-color='%23063'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="generated/app.css?v=109fc15b8fb2">
+  <link rel="stylesheet" href="generated/app.css?v=f65d7eadfccb">
 </head>
 <body>
   <div id="scanner-background" aria-hidden="true"></div>
@@ -71,15 +71,24 @@
             <span class="home-card-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
-        <section id="home-api-settings" class="home-api-settings reveal" aria-labelledby="home-api-title">
+        <details id="home-api-settings" class="home-api-settings reveal">
+          <summary data-i18n="advanced_settings">Advanced settings</summary>
+          <div class="home-api-settings-body">
           <h2 id="home-api-title" data-i18n="api_settings">API settings</h2>
-          <p data-i18n="api_settings_hint">Choose a local .env file to switch API providers and keys. Restart the backend after importing.</p>
-          <form id="environment-form">
-            <input id="environment-file" type="file" name="file" accept=".env,text/plain" required aria-label="Choose .env file">
-            <button class="btn ghost" type="submit" data-i18n="api_import">Import .env</button>
+          <p data-i18n="api_personal_hint">Your key stays in this browser tab and is sent only to the selected API provider through this app. Close the tab to clear it.</p>
+          <form id="personal-api-form" autocomplete="off">
+            <label for="personal-env-file" data-i18n="api_env_file">Or choose a local .env file</label>
+            <input id="personal-env-file" type="file" accept=".env,text/plain" aria-label="Choose local .env file">
+            <label for="personal-provider" data-i18n="api_provider">Provider</label>
+            <select id="personal-provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option></select>
+            <label for="personal-api-key" data-i18n="api_key">API key</label>
+            <input id="personal-api-key" type="password" autocomplete="off" placeholder="Paste your API key" required>
+            <button class="btn ghost" type="submit" data-i18n="api_save">Use this key</button>
+            <button class="btn ghost" type="button" id="personal-api-clear" data-i18n="api_clear">Clear key</button>
           </form>
-          <p id="environment-status" role="status" aria-live="polite"></p>
-        </section>
+          <p id="personal-api-status" role="status" aria-live="polite"></p>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -294,6 +303,6 @@
         '<a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
     }
   </script>
-  <script type="module" src="generated/app.js?v=ad1b8efbb031"></script>
+  <script type="module" src="generated/app.js?v=f4802c93a2ff"></script>
 </body>
 </html>

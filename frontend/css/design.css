@@ -394,6 +394,8 @@ select[hidden] { display: none !important; }
 .home-card-arrow { position: absolute; top: 20px; right: 22px; color: var(--muted); font-size: 18px; }
 .home-card:hover .home-card-arrow { color: var(--accent-2); }
 .home-api-settings { margin-top: 42px; padding: 22px 0; border-top: 1px solid var(--line-strong); }
+.home-api-settings > summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 32px; }
+.home-api-settings-body { padding-top: 17px; }
 .home-api-settings h2 { font-size: 17px; margin: 0 0 9px; }
 .home-api-settings p { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .home-api-settings form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 15px; }

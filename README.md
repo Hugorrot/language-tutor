@@ -82,13 +82,22 @@ to OpenAI. Restart the backend and refresh the browser after editing `.env`. The
 separate database for the OpenRouter text mode, so existing practice data will not appear
 in OpenAI mode. The configured OpenAI transcription and speech models require API billing.
 
-You can also switch from the **Home** page: under **API settings**, select a local file named
-`.env` and click **Import .env**. This replaces `backend/.env` after validating the supported
-settings. The browser does not store the keys or display them after import. Restart the backend
-(`Ctrl+C`, then `uvicorn api:app --reload`) to load the new provider and its data directory;
-refresh the page afterward. Finish any conversation before switching, as OpenRouter and OpenAI
-practice data live in separate databases. The import endpoint only accepts requests originating
-from this computer and the local app. Keep your `.env` files private and out of Git.
+On the first **Home** page, open **Advanced settings → API settings**. Select OpenAI or
+OpenRouter and paste your own API key, or browse a local `.env` file to fill the form, then
+click **Use this key**. The file is read in your browser: it is not uploaded. Your selected
+key is kept in this tab's session storage and passed in request headers to the backend; it
+is cleared when the tab session ends or you click **Clear key**. Use HTTPS and only a deployment
+you trust: the backend receives your key to call the provider. No server restart is needed.
+OpenAI keys use OpenAI chat, transcription and speech; OpenRouter keys use OpenRouter chat
+and browser speech where supported. Existing local `.env` configuration remains a fallback
+when no personal key is selected. Keep `.env` files private and out of Git.
+
+**Hosting note:** the personal key selector does not make the whole app deployable to Vercel.
+The current SQLite database, Chroma memory, and audio cache write to local files, while
+Vercel functions have only temporary writable storage. Before a public deployment, move
+learner data and memory to persistent storage, add user authentication and data isolation,
+and review per-user usage logging. The existing local-only `.env` import endpoint is
+disabled when `VERCEL` is set; do not expose shared deployment keys in the browser.
 
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
 screen, answer four questions, and check Profile; then start a normal session, make a mistake,

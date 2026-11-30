@@ -16,6 +16,7 @@ from pathlib import Path
 from openai import OpenAI
 
 import config
+from request_provider import current_provider
 from tutor import fake_llm
 
 _client: OpenAI | None = None
@@ -24,6 +25,9 @@ _chat_client: OpenAI | None = None
 
 def chat_client() -> OpenAI:
     global _chat_client
+    selected = current_provider.get()
+    if selected:
+        return OpenAI(base_url="https://openrouter.ai/api/v1", api_key=selected.key) if selected.name == "openrouter" else OpenAI(api_key=selected.key)
     if config.TEXT_ONLY and not config.FAKE_LLM:
         if not config.OPENROUTER_API_KEY:
             raise RuntimeError("OPENROUTER_API_KEY is missing. Set it in backend/.env for text-only mode.")
@@ -35,6 +39,9 @@ def chat_client() -> OpenAI:
 
 def client() -> OpenAI:
     global _client
+    selected = current_provider.get()
+    if selected and selected.name == "openai":
+        return OpenAI(api_key=selected.key)
     if _client is None:
         if not config.OPENAI_API_KEY:
             raise RuntimeError("OPENAI_API_KEY is missing. Copy backend/.env.example to backend/.env and add the key.")
@@ -50,11 +57,13 @@ def load_prompt(name: str, /, **variables) -> str:
 
 def call_llm(messages: list[dict], model: str | None = None, json_mode: bool = False) -> str:
     """Chat completion. `messages` = [{"role": "system"|"user"|"assistant", "content": "..."}]."""
-    if config.FAKE_LLM:
+    selected = current_provider.get()
+    if config.FAKE_LLM and not selected:
         answer = fake_llm.chat(messages, json_mode=json_mode)
         _record_estimate("chat", "".join(m["content"] for m in messages), answer)
         return answer
-    kwargs = {"model": model or config.LLM_MODEL, "messages": messages}
+    default_model = "openrouter/free" if selected and selected.name == "openrouter" else "gpt-4o-mini" if selected else config.LLM_MODEL
+    kwargs = {"model": model or default_model, "messages": messages}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
     resp = chat_client().chat.completions.create(**kwargs)
@@ -82,12 +91,13 @@ def call_llm_json(messages: list[dict], model: str | None = None) -> dict:
 
 def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = None) -> str:
     """Speech to text."""
-    if config.FAKE_LLM:
+    selected = current_provider.get()
+    if config.FAKE_LLM and not selected:
         text = fake_llm.transcribe()
         _record_estimate("asr", "", text)
         return text
-    router = config.TEXT_ONLY and config.OPENROUTER_VOICE
-    if config.TEXT_ONLY and not router:
+    router = config.TEXT_ONLY and config.OPENROUTER_VOICE and not selected
+    if (config.TEXT_ONLY and not selected) and not router or (selected and selected.name == "openrouter"):
         raise RuntimeError("Speech transcription is unavailable in text-only mode; use browser recognition or type.")
     model = config.OPENROUTER_ASR_MODEL if router else config.ASR_MODEL
     kwargs = {"model": model, "file": (filename, audio_bytes)}
@@ -102,12 +112,13 @@ def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = No
 
 def synthesize(text: str, instructions: str | None = None) -> bytes:
     """Text to speech. Returns MP3 bytes (empty in offline mode: the frontend then plays nothing)."""
-    if config.FAKE_LLM:
+    selected = current_provider.get()
+    if config.FAKE_LLM and not selected:
         _record("tts", "fake", chars=len(text), estimated=True)
         return b""
-    if config.TTS_PROVIDER == "browser":
+    if (selected and selected.name == "openrouter") or (not selected and config.TTS_PROVIDER == "browser"):
         return b""  # real chat, no paid TTS; learner can read the response
-    if config.TTS_PROVIDER == "elevenlabs":
+    if not selected and config.TTS_PROVIDER == "elevenlabs":
         if not config.ELEVENLABS_API_KEY or not config.ELEVENLABS_VOICE_ID:
             raise RuntimeError("Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in backend/.env.")
         request = Request(
@@ -131,7 +142,7 @@ def synthesize(text: str, instructions: str | None = None) -> bytes:
             raise RuntimeError("ElevenLabs speech could not be reached.") from exc
         _record("tts", config.ELEVENLABS_TTS_MODEL, chars=len(text))
         return audio
-    router = config.TTS_PROVIDER == "openrouter"
+    router = not selected and config.TTS_PROVIDER == "openrouter"
     model = config.OPENROUTER_TTS_MODEL if router else config.TTS_MODEL
     _record("tts", model, chars=len(text))
     kwargs = {"model": model, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
@@ -145,10 +156,11 @@ def embed(texts: list[str]) -> list[list[float]]:
     """Embedding vectors for the memory (vector DB). One API call for the whole list."""
     if not texts:
         return []
-    if config.FAKE_LLM:
+    selected = current_provider.get()
+    if config.FAKE_LLM and not selected:
         _record_estimate("embedding", "".join(texts), "")
         return fake_llm.embed(texts)
-    if config.TEXT_ONLY:
+    if (selected and selected.name == "openrouter") or (config.TEXT_ONLY and not selected):
         _record_estimate("embedding", "".join(texts), "")
         return fake_llm.embed(texts)  # local vectors; separate DB from real OpenAI embeddings
     resp = client().embeddings.create(model=config.EMBEDDING_MODEL, input=texts)
