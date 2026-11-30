@@ -14,9 +14,20 @@ import chromadb
 from chromadb.config import Settings
 
 import config
+from request_provider import current_provider
 
 _client = None
 _path: Path | None = None
+
+
+def collection_name(name: str) -> str:
+    """Keep OpenAI and local 256-dimensional vectors in different collections."""
+    selected = current_provider.get()
+    default_local = config.FAKE_LLM or config.TEXT_ONLY
+    use_local = selected.name == "openrouter" if selected else default_local
+    if use_local == default_local:
+        return name  # existing collections keep their original names and data
+    return f"{name}_{'local' if use_local else 'openai'}"
 
 
 def use_path(path: Path | str) -> None:
@@ -33,7 +44,7 @@ def collection(name: str):
         _client = chromadb.PersistentClient(path=str(path), settings=Settings(anonymized_telemetry=False))
     # embedding_function=None: we always pass our own vectors (computed by tutor/llm.py).
     return _client.get_or_create_collection(
-        name, configuration={"hnsw": {"space": "cosine"}}, embedding_function=None)
+        collection_name(name), configuration={"hnsw": {"space": "cosine"}}, embedding_function=None)
 
 
 def add(name: str, ids: list[str], embeddings: list[list[float]], documents: list[str],
