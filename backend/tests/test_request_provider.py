@@ -5,7 +5,7 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from request_provider import ProviderMiddleware, current_provider
+from request_provider import Provider, ProviderMiddleware, current_provider
 from tutor import llm
 
 
@@ -28,7 +28,6 @@ class PersonalProviderTests(unittest.TestCase):
             self.assertEqual(browser.get("/provider", headers={"X-Tutor-Api-Key": "orphan"}).status_code, 400)
 
     def test_personal_openai_selects_own_client_and_models(self):
-        from request_provider import Provider
         token = current_provider.set(Provider("openai", "personal-secret"))
         try:
             with patch.object(llm, "OpenAI") as factory:
@@ -40,6 +39,27 @@ class PersonalProviderTests(unittest.TestCase):
                 self.assertEqual(instance.chat.completions.create.call_args.kwargs["model"], "gpt-4o-mini")
         finally:
             current_provider.reset(token)
+
+    def test_personal_voice_does_not_use_the_shared_elevenlabs_key(self):
+        import config
+        from voice import tts
+
+        with patch.object(config, "FAKE_LLM", False), patch.object(config, "TTS_PROVIDER", "elevenlabs"), \
+             patch.object(llm, "OpenAI") as factory, patch.object(llm, "urlopen", side_effect=AssertionError("shared voice used")):
+            factory.return_value.audio.speech.create.return_value.content = b"personal-mp3"
+            token = current_provider.set(Provider("openai", "personal-openai-key"))
+            try:
+                self.assertEqual(llm.synthesize("Ciao!"), b"personal-mp3")
+                self.assertEqual(factory.call_args.kwargs["api_key"], "personal-openai-key")
+                self.assertEqual(factory.return_value.audio.speech.create.call_args.kwargs["model"], config.TTS_MODEL)
+                self.assertEqual(tts.cached_tts_b64("Ciao!", "Italian"), "cGVyc29uYWwtbXAz")
+            finally:
+                current_provider.reset(token)
+            token = current_provider.set(Provider("openrouter", "personal-router-key"))
+            try:
+                self.assertEqual(llm.synthesize("Ciao!"), b"")
+            finally:
+                current_provider.reset(token)
 
 
 if __name__ == "__main__":

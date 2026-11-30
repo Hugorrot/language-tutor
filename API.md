@@ -85,8 +85,11 @@ Response:
 { "user_text": "Io sono andato al cinema con mia amica",
   "tutor_text": "Ah, sei andato al cinema con la tua amica! Che film avete visto?",
   "audio_b64": "<mp3 base64>",
+  "audio_error": null,
   "timings_ms": { "asr": 420, "memory": 150, "llm": 610, "tts": 380, "total": 1560 } }
 ```
+If speech synthesis fails, `audio_b64` is empty and `audio_error` explains why; the tutor's
+text is still saved and the turn succeeds.
 `memory` = time to retrieve related memories from the vector DB for this turn (0 when `MEMORY_MODE` is not `vector`).
 
 ### `POST /api/session/turn/stream`
