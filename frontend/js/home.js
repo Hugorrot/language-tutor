@@ -8,10 +8,9 @@ const $ = (id) => document.getElementById(id);
 
 function renderGreeting() {
   const title = $("home-title");
-  // Right after creating the profile it is a first welcome, afterwards a welcome back.
-  title.dataset.splitText = isNewProfile() ? "home_welcome" : "home_welcome_back";
-  title.dataset.splitVars = JSON.stringify({ name: getLearner()?.name || "" });
-  window.dispatchEvent(new CustomEvent("tutor:heading", { detail: title }));   // redraws the animated heading
+  title.textContent = t(isNewProfile() ? "home_welcome" : "home_welcome_back", {
+    name: getLearner()?.name || "",
+  });
 }
 
 export async function loadHome() {
