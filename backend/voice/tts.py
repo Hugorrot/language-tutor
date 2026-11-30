@@ -4,6 +4,7 @@ import hashlib
 import re
 
 import config
+from request_provider import current_provider
 from tutor import llm
 
 CACHE_DIR = config.AUDIO_CACHE_DIR
@@ -26,6 +27,8 @@ def text_to_speech_b64(text: str, language: str) -> str:
 
 def cached_tts_b64(text: str, language: str) -> str:
     """Same as text_to_speech_b64 but cached on disk. Use it for flashcards, which are replayed."""
+    if current_provider.get():
+        return text_to_speech_b64(text, language)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     model = (config.ELEVENLABS_TTS_MODEL if config.TTS_PROVIDER == "elevenlabs" else
              config.OPENROUTER_TTS_MODEL if config.TTS_PROVIDER == "openrouter" else config.TTS_MODEL)

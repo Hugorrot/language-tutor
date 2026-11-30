@@ -41,21 +41,36 @@ onUiLanguageChange(() => {
 });
 
 if (USE_MOCK) $("home-api-settings").classList.add("hidden");
-$("environment-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const file = $("environment-file").files[0];
+const saved = api.personalProvider();
+if (saved) $("personal-provider").value = saved;
+$("personal-api-status").textContent = saved ? t("api_active", { provider: saved }) : "";
+$("personal-env-file").addEventListener("change", async () => {
+  const file = $("personal-env-file").files[0];
   if (!file) return;
-  const button = $("environment-form").querySelector("button");
-  const status = $("environment-status");
-  button.disabled = true;
-  status.textContent = t("api_importing");
-  try {
-    const result = await api.importEnvironment(file);
-    status.textContent = t("api_imported", { provider: result.provider });
-    $("environment-form").reset();
-  } catch (error) {
-    status.textContent = t("err_prefix") + error.message;
-  } finally {
-    button.disabled = false;
-  }
+  if (file.size > 16384) { $("personal-api-status").textContent = t("api_file_invalid"); return; }
+  const content = await file.text();
+  const values = Object.fromEntries(content.split(/\r?\n/).map(line => {
+    const match = line.match(/^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*)\s*$/);
+    return match ? [match[1], match[2].trim().replace(/^(["'])(.*)\1$/, "$2")] : [];
+  }).filter(pair => pair.length === 2));
+  const provider = values.AI_PROVIDER?.toLowerCase() || (values.OPENAI_API_KEY ? "openai" : "openrouter");
+  const key = values[provider === "openai" ? "OPENAI_API_KEY" : "OPENROUTER_API_KEY"];
+  if (!["openai", "openrouter"].includes(provider) || !key) { $("personal-api-status").textContent = t("api_file_invalid"); return; }
+  $("personal-provider").value = provider;
+  $("personal-api-key").value = key;
+  $("personal-api-status").textContent = t("api_file_ready");
+});
+$("personal-api-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const provider = $("personal-provider").value;
+  api.setPersonalKey(provider, $("personal-api-key").value.trim());
+  $("personal-api-key").value = "";
+  $("personal-api-status").textContent = t("api_active", { provider });
+  window.location.reload();
+});
+$("personal-api-clear").addEventListener("click", () => {
+  api.clearPersonalKey();
+  $("personal-api-key").value = "";
+  $("personal-api-status").textContent = t("api_cleared");
+  window.location.reload();
 });

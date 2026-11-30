@@ -6,13 +6,22 @@ export const USE_MOCK = new URLSearchParams(location.search).get("preview") === 
 
 // Served by FastAPI -> same origin. Opened from VS Code Live Server (:5500) -> call the backend on :8000.
 const API_BASE = location.port === "5500" ? "http://localhost:8000/api" : "/api";
+const KEY_STORAGE = "yapper:personal-api";
+function credentialHeaders() {
+  try {
+    const { provider, key } = JSON.parse(sessionStorage.getItem(KEY_STORAGE) || "null") || {};
+    if (["openai", "openrouter"].includes(provider) && key)
+      return { "X-Tutor-Provider": provider, "X-Tutor-Api-Key": key };
+  } catch { /* ignore an invalid session entry */ }
+  return {};
+}
 
 async function request(method, path, body, isForm = false) {
   if (USE_MOCK) return mock(method, path, body);
-  const options = { method };
+  const options = { method, headers: credentialHeaders() };
   if (body !== undefined) {
     options.body = isForm ? body : JSON.stringify(body);
-    if (!isForm) options.headers = { "Content-Type": "application/json" };
+    if (!isForm) options.headers["Content-Type"] = "application/json";
   }
   const res = await fetch(API_BASE + path, options);
   if (!res.ok) {
@@ -27,15 +36,16 @@ async function request(method, path, body, isForm = false) {
 }
 
 export const api = {
+  personalProvider: () => credentialHeaders()["X-Tutor-Provider"] || "",
+  setPersonalKey: (provider, key) => {
+    if (!["openai", "openrouter"].includes(provider) || !key || key.length > 512) throw new Error("Choose a valid provider and API key.");
+    sessionStorage.setItem(KEY_STORAGE, JSON.stringify({ provider, key }));
+  },
+  clearPersonalKey: () => sessionStorage.removeItem(KEY_STORAGE),
   createLearner: (data) => request("POST", "/learner", data),
   getLearner: (id) => request("GET", `/learner/${id}`),
   listLearners: () => request("GET", "/learners"),
   updateLearner: (id, changes) => request("PATCH", `/learner/${id}`, changes),
-  importEnvironment: (file) => {
-    const form = new FormData();
-    form.append("file", file, file.name);
-    return request("POST", "/settings/environment", form, true);
-  },
 
   startSession: (learnerId, scenario, targetLanguage) =>
     request("POST", "/session/start", { learner_id: learnerId, scenario, target_language: targetLanguage }),
@@ -65,7 +75,7 @@ export const api = {
       await onEvent({ type: "done", timings_ms: result.timings_ms });
       return;
     }
-    const response = await fetch(API_BASE + "/session/turn/stream", { method: "POST", body: form });
+    const response = await fetch(API_BASE + "/session/turn/stream", { method: "POST", body: form, headers: credentialHeaders() });
     if (!response.ok) {
       let detail = await response.text();
       try { detail = JSON.parse(detail).detail ?? detail; } catch { /* plain text */ }
