@@ -34,11 +34,13 @@ log = logging.getLogger(__name__)
 
 
 def _voice_error_detail(exc: Exception) -> str:
+    if isinstance(exc, RuntimeError):
+        return str(exc)
     if isinstance(exc, APIStatusError):
         if exc.status_code == 401:
-            return "OpenRouter rejected the speech key. Check OPENROUTER_API_KEY."
+            return "Speech provider rejected the API key. Check the selected provider's key."
         if exc.status_code == 402:
-            return "OpenRouter speech needs paid credits. Add credits or use typed messages."
+            return "Speech provider needs credits. You can use browser voice or type your message."
         if exc.status_code == 429:
             return "Speech provider rate limit reached. Wait a moment or type your message."
         return f"Speech provider rejected the request (HTTP {exc.status_code}). Check the speech model."
@@ -103,6 +105,7 @@ def get_learner(learner_id: int):
             "explanation_language": l["explanation_language"], "goal": l["goal"],
             "level": db.get_level(l["id"], l["target_language"]),
             "voice_enabled": config.FAKE_LLM or not config.TEXT_ONLY or config.OPENROUTER_VOICE,
+            "tts_enabled": not config.FAKE_LLM and config.TTS_PROVIDER != "browser",
             "languages": db.languages_of(l["id"]),
             "supported_languages": list(config.SUPPORTED_LANGUAGES)}
 

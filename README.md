@@ -63,6 +63,25 @@ the backend reuses saved errors and cards and returns the same result after comp
 cards can be edited from the Review screen without resetting their scheduling history.
 - **Real tutor:** put the shared key in `OPENAI_API_KEY` in `backend/.env` and remove `FAKE_LLM`.
 
+### Natural tutor voice and switching providers
+
+The current browser voice depends on installed system voices, so it may sound robotic. For a
+natural voice while keeping free OpenRouter chat, create a free ElevenLabs account and set
+`ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in `backend/.env`. The voice ID must be available
+to your account; copy it from My Voices. With `TTS_PROVIDER=auto` (the default), tutor replies
+use ElevenLabs Flash v2.5. Microphone input continues to use the browser's speech recognition,
+which varies by browser. ElevenLabs free credits are limited; if speech generation fails,
+the tutor message remains visible and the browser voice can play it. You can also set
+`TTS_PROVIDER=browser` for the fully free local voice option.
+
+When your group switches to OpenAI, set `AI_PROVIDER=openai`, `OPENAI_API_KEY=sk-...`, and
+`OPENAI_LLM_MODEL=gpt-4o-mini`. Leave `TTS_PROVIDER=auto` and set `TTS_VOICE=marin` for the
+OpenAI speech voice. `AI_PROVIDER=openai` overrides the older `TEXT_ONLY=1` setting and
+ignores an old `LLM_MODEL=openrouter/free`; it routes chat, transcription, speech, and embeddings
+to OpenAI. Restart the backend and refresh the browser after editing `.env`. The app uses a
+separate database for the OpenRouter text mode, so existing practice data will not appear
+in OpenAI mode. The configured OpenAI transcription and speech models require API billing.
+
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
 screen, answer four questions, and check Profile; then start a normal session, make a mistake,
 end it, and review the resulting card. Real speech streaming and latency require a real voice

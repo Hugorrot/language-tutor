@@ -9,6 +9,8 @@ session, a test case); the cost uses config.PRICES_PER_1M and is None while a pr
 """
 import json
 import time
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 from pathlib import Path
 
 from openai import OpenAI
@@ -86,7 +88,7 @@ def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = No
         return text
     router = config.TEXT_ONLY and config.OPENROUTER_VOICE
     if config.TEXT_ONLY and not router:
-        raise RuntimeError("Voice is disabled. Set OPENROUTER_VOICE=1 to use OpenRouter speech models.")
+        raise RuntimeError("Speech transcription is unavailable in text-only mode; use browser recognition or type.")
     model = config.OPENROUTER_ASR_MODEL if router else config.ASR_MODEL
     kwargs = {"model": model, "file": (filename, audio_bytes)}
     if language_code:
@@ -103,13 +105,31 @@ def synthesize(text: str, instructions: str | None = None) -> bytes:
     if config.FAKE_LLM:
         _record("tts", "fake", chars=len(text), estimated=True)
         return b""
-    if config.TEXT_ONLY and not config.OPENROUTER_VOICE:
+    if config.TTS_PROVIDER == "browser":
         return b""  # real chat, no paid TTS; learner can read the response
-    router = config.TEXT_ONLY and config.OPENROUTER_VOICE
+    if config.TTS_PROVIDER == "elevenlabs":
+        if not config.ELEVENLABS_API_KEY or not config.ELEVENLABS_VOICE_ID:
+            raise RuntimeError("Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in backend/.env.")
+        request = Request(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{config.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_128",
+            data=json.dumps({"text": text, "model_id": config.ELEVENLABS_TTS_MODEL}).encode("utf-8"),
+            headers={"xi-api-key": config.ELEVENLABS_API_KEY, "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                audio = response.read()
+        except HTTPError as exc:
+            raise RuntimeError(f"ElevenLabs speech failed (HTTP {exc.code}); check the key, voice ID and free credits.") from exc
+        except URLError as exc:
+            raise RuntimeError("ElevenLabs speech could not be reached.") from exc
+        _record("tts", config.ELEVENLABS_TTS_MODEL, chars=len(text))
+        return audio
+    router = config.TTS_PROVIDER == "openrouter"
     model = config.OPENROUTER_TTS_MODEL if router else config.TTS_MODEL
     _record("tts", model, chars=len(text))
     kwargs = {"model": model, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
-    if instructions and not router:
+    if instructions and not router and model.startswith("gpt-4o-mini-tts"):
         kwargs["instructions"] = instructions   # supported by the gpt-4o-mini-tts family
     resp = (chat_client() if router else client()).audio.speech.create(**kwargs)
     return resp.content

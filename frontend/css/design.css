@@ -334,6 +334,16 @@ select[hidden] { display: none !important; }
 .title { line-height: 1.15; }
 .title .split-parent, .title .split-word { overflow: visible; }
 
+/* Conversation: distinct surfaces and names make each speaker easy to follow. */
+.chat { gap: 14px; }
+.msg { display: flex; flex-direction: column; gap: 5px; padding: 12px 15px; line-height: 1.55; border-radius: 12px; overflow-wrap: anywhere; }
+.msg .msg-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.msg .msg-text { font-size: 15px; white-space: pre-wrap; }
+.msg.user { color: #f7fff9; background: #24594d; border: 1px solid #78bda3; border-bottom-right-radius: 3px; }
+.msg.user .msg-label { color: #c5f1d8; }
+.msg.tutor { color: #fff7f0; background: #60443a; border: 1px solid #d29c80; border-bottom-left-radius: 3px; }
+.msg.tutor .msg-label { color: #ffcfb4; }
+
 /* ---- Merged from the matteo branch: profiles, Home, explanation language, mistake details ---- */
 .site-dock-slot { width: 440px; }
 @media (max-width:600px) { .site-dock-slot { width: 100vw; } .site-dock-slot .tutor-dock { scale: .74; } }

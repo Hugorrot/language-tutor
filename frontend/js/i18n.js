@@ -27,6 +27,7 @@ const LOWERCASE_IN_SENTENCE = new Set(["Italian", "Spanish", "French", "Portugue
 const STRINGS = {
   English: {
     nav_talk: "Talk", nav_review: "Review", nav_progress: "Progress",
+    chat_you: "You", chat_tutor: "Tutor",
     welcome: "Welcome", onb_title: "Let's get you talking.",
     onb_sub: "A voice tutor that remembers your mistakes and turns them into practice.",
     your_name: "Your name", want_learn: "I want to learn", explanations_in: "Explanations in", my_goal: "My goal",
@@ -101,6 +102,7 @@ const STRINGS = {
 
   Italian: {
     nav_talk: "Parla", nav_review: "Ripasso", nav_progress: "Progressi",
+    chat_you: "Tu", chat_tutor: "Tutor",
     welcome: "Ciao", onb_title: "Iniziamo a parlare.",
     onb_sub: "Un tutor vocale che ricorda i tuoi errori e li trasforma in esercizi.",
     your_name: "Il tuo nome", want_learn: "Voglio imparare", explanations_in: "Spiegazioni in", my_goal: "Il mio obiettivo",
@@ -177,6 +179,7 @@ const STRINGS = {
 
   Spanish: {
     nav_talk: "Hablar", nav_review: "Repaso", nav_progress: "Progreso",
+    chat_you: "Tú", chat_tutor: "Tutor",
     welcome: "Hola", onb_title: "Empecemos a hablar.",
     onb_sub: "Un tutor de voz que recuerda tus errores y los convierte en práctica.",
     your_name: "Tu nombre", want_learn: "Quiero aprender", explanations_in: "Explicaciones en", my_goal: "Mi objetivo",
@@ -253,6 +256,7 @@ const STRINGS = {
 
   French: {
     nav_talk: "Parler", nav_review: "Révision", nav_progress: "Progrès",
+    chat_you: "Toi", chat_tutor: "Tuteur",
     welcome: "Bonjour", onb_title: "Commençons à parler.",
     onb_sub: "Un tuteur vocal qui retient tes erreurs et les transforme en exercices.",
     your_name: "Ton prénom", want_learn: "Je veux apprendre", explanations_in: "Explications en", my_goal: "Mon objectif",
@@ -329,6 +333,7 @@ const STRINGS = {
 
   German: {
     nav_talk: "Sprechen", nav_review: "Wiederholen", nav_progress: "Fortschritt",
+    chat_you: "Du", chat_tutor: "Tutor",
     welcome: "Hallo", onb_title: "Lass uns loslegen.",
     onb_sub: "Ein Sprachtutor, der sich deine Fehler merkt und daraus Übungen macht.",
     your_name: "Dein Name", want_learn: "Ich möchte lernen", explanations_in: "Erklärungen auf", my_goal: "Mein Ziel",
@@ -405,6 +410,7 @@ const STRINGS = {
 
   Portuguese: {
     nav_talk: "Falar", nav_review: "Revisão", nav_progress: "Progresso",
+    chat_you: "Você", chat_tutor: "Tutor",
     welcome: "Olá", onb_title: "Vamos começar a falar.",
     onb_sub: "Um tutor de voz que se lembra dos seus erros e os transforma em prática.",
     your_name: "Seu nome", want_learn: "Quero aprender", explanations_in: "Explicações em", my_goal: "Meu objetivo",

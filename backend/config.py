@@ -9,8 +9,21 @@ load_dotenv(BASE_DIR / ".env")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-TEXT_ONLY = os.getenv("TEXT_ONLY", "0").strip().lower() in ("1", "true", "yes")
+AI_PROVIDER = os.getenv("AI_PROVIDER", "").strip().lower()
+if AI_PROVIDER and AI_PROVIDER not in ("openai", "openrouter"):
+    raise ValueError("AI_PROVIDER must be openai or openrouter")
+# AI_PROVIDER takes precedence over the legacy TEXT_ONLY switch.
+TEXT_ONLY = AI_PROVIDER == "openrouter" if AI_PROVIDER else os.getenv("TEXT_ONLY", "0").strip().lower() in ("1", "true", "yes")
 OPENROUTER_VOICE = os.getenv("OPENROUTER_VOICE", "0").strip().lower() in ("1", "true", "yes")
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
+ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "")
+ELEVENLABS_TTS_MODEL = os.getenv("ELEVENLABS_TTS_MODEL", "eleven_flash_v2_5")
+TTS_PROVIDER = os.getenv("TTS_PROVIDER", "auto").strip().lower()
+if TTS_PROVIDER not in ("auto", "browser", "openai", "openrouter", "elevenlabs"):
+    raise ValueError("TTS_PROVIDER must be auto, browser, openai, openrouter, or elevenlabs")
+if TTS_PROVIDER == "auto":
+    TTS_PROVIDER = ("openai" if not TEXT_ONLY else "elevenlabs" if ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID
+                    else "openrouter" if OPENROUTER_VOICE else "browser")
 OPENROUTER_ASR_MODEL = os.getenv("OPENROUTER_ASR_MODEL", "openai/whisper-1")
 OPENROUTER_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15")
 
@@ -21,11 +34,12 @@ FAKE_LLM = os.getenv("FAKE_LLM", "0").strip().lower() in ("1", "true", "yes")
 
 # Models. Verify the current names in the OpenAI docs on day 1:
 # audio model names change often, and some are scheduled for retirement.
-LLM_MODEL = os.getenv("LLM_MODEL", "openrouter/free" if TEXT_ONLY else "gpt-6-luna")
+LLM_MODEL = (os.getenv("OPENROUTER_LLM_MODEL", os.getenv("LLM_MODEL", "openrouter/free")) if TEXT_ONLY
+             else os.getenv("OPENAI_LLM_MODEL", "gpt-4o-mini" if AI_PROVIDER == "openai" else os.getenv("LLM_MODEL", "gpt-6-luna")))
 EVAL_COMPARISON_MODEL = os.getenv("EVAL_COMPARISON_MODEL", "gpt-6-sol")  # larger model, eval only
 ASR_MODEL = os.getenv("ASR_MODEL", "gpt-4o-mini-transcribe")
 TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
-TTS_VOICE = os.getenv("TTS_VOICE", "alloy")
+TTS_VOICE = os.getenv("TTS_VOICE", "alloy" if TTS_PROVIDER == "openrouter" else "marin")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")   # memory / vector DB
 
 # Prices in USD per 1 million tokens ("chars": per 1 million characters, for text to speech).

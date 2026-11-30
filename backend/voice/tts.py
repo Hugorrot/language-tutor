@@ -15,7 +15,8 @@ def sentences(text: str) -> list[str]:
 
 
 def text_to_speech(text: str, language: str) -> bytes:
-    instructions = f"Speak clear, natural {language} at a slightly slow pace for a language learner."
+    instructions = (f"Speak in natural, warm, conversational {language}, like a supportive language tutor. "
+                    "Use varied intonation and brief pauses between ideas. Articulate clearly without sounding mechanical.")
     return llm.synthesize(text, instructions=instructions)
 
 
@@ -26,8 +27,10 @@ def text_to_speech_b64(text: str, language: str) -> str:
 def cached_tts_b64(text: str, language: str) -> str:
     """Same as text_to_speech_b64 but cached on disk. Use it for flashcards, which are replayed."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    model = config.OPENROUTER_TTS_MODEL if config.TEXT_ONLY and config.OPENROUTER_VOICE else config.TTS_MODEL
-    key = hashlib.sha1(f"{model}|{language}|{config.TTS_VOICE}|{text}".encode()).hexdigest()
+    model = (config.ELEVENLABS_TTS_MODEL if config.TTS_PROVIDER == "elevenlabs" else
+             config.OPENROUTER_TTS_MODEL if config.TTS_PROVIDER == "openrouter" else config.TTS_MODEL)
+    voice = config.ELEVENLABS_VOICE_ID if config.TTS_PROVIDER == "elevenlabs" else config.TTS_VOICE
+    key = hashlib.sha1(f"{config.TTS_PROVIDER}|{model}|{language}|{voice}|{text}".encode()).hexdigest()
     path = CACHE_DIR / f"{key}.mp3"
     if not path.exists():
         path.write_bytes(text_to_speech(text, language))
