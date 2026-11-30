@@ -28,6 +28,8 @@ const STRINGS = {
   English: {
     nav_talk: "Talk", nav_review: "Review", nav_progress: "Progress",
     chat_you: "You", chat_tutor: "Tutor",
+    api_settings: "API settings", api_settings_hint: "Choose a local .env file to switch API providers and keys. Restart the backend after importing.",
+    api_import: "Import .env", api_importing: "Importing settings...", api_imported: "Saved {provider} settings. Restart the backend to use them.",
     welcome: "Welcome", onb_title: "Let's get you talking.",
     onb_sub: "Yapper is a voice tutor that remembers your mistakes and turns them into practice.",
     your_name: "Your name", want_learn: "I want to learn", explanations_in: "Explanations in", my_goal: "My goal",
@@ -103,6 +105,8 @@ const STRINGS = {
   Italian: {
     nav_talk: "Parla", nav_review: "Ripasso", nav_progress: "Progressi",
     chat_you: "Tu", chat_tutor: "Tutor",
+    api_settings: "Impostazioni API", api_settings_hint: "Scegli un file .env locale per cambiare provider e chiavi API. Riavvia il server dopo l'importazione.",
+    api_import: "Importa .env", api_importing: "Importazione...", api_imported: "Impostazioni {provider} salvate. Riavvia il server.",
     welcome: "Ciao", onb_title: "Iniziamo a parlare.",
     onb_sub: "Yapper è un tutor vocale che ricorda i tuoi errori e li trasforma in esercizi.",
     your_name: "Il tuo nome", want_learn: "Voglio imparare", explanations_in: "Spiegazioni in", my_goal: "Il mio obiettivo",
@@ -180,6 +184,8 @@ const STRINGS = {
   Spanish: {
     nav_talk: "Hablar", nav_review: "Repaso", nav_progress: "Progreso",
     chat_you: "Tú", chat_tutor: "Tutor",
+    api_settings: "Ajustes de API", api_settings_hint: "Elige un archivo .env local para cambiar proveedor y claves. Reinicia el servidor después de importarlo.",
+    api_import: "Importar .env", api_importing: "Importando...", api_imported: "Ajustes de {provider} guardados. Reinicia el servidor.",
     welcome: "Hola", onb_title: "Empecemos a hablar.",
     onb_sub: "Yapper es un tutor de voz que recuerda tus errores y los convierte en práctica.",
     your_name: "Tu nombre", want_learn: "Quiero aprender", explanations_in: "Explicaciones en", my_goal: "Mi objetivo",
@@ -257,6 +263,8 @@ const STRINGS = {
   French: {
     nav_talk: "Parler", nav_review: "Révision", nav_progress: "Progrès",
     chat_you: "Toi", chat_tutor: "Tuteur",
+    api_settings: "Paramètres API", api_settings_hint: "Choisis un fichier .env local pour changer de fournisseur et de clés. Redémarre le serveur après l'importation.",
+    api_import: "Importer .env", api_importing: "Importation...", api_imported: "Paramètres {provider} enregistrés. Redémarre le serveur.",
     welcome: "Bonjour", onb_title: "Commençons à parler.",
     onb_sub: "Yapper est un tuteur vocal qui retient tes erreurs et les transforme en exercices.",
     your_name: "Ton prénom", want_learn: "Je veux apprendre", explanations_in: "Explications en", my_goal: "Mon objectif",
@@ -334,6 +342,8 @@ const STRINGS = {
   German: {
     nav_talk: "Sprechen", nav_review: "Wiederholen", nav_progress: "Fortschritt",
     chat_you: "Du", chat_tutor: "Tutor",
+    api_settings: "API-Einstellungen", api_settings_hint: "Wähle eine lokale .env-Datei, um Anbieter und Schlüssel zu wechseln. Starte danach den Server neu.",
+    api_import: ".env importieren", api_importing: "Importiere...", api_imported: "{provider}-Einstellungen gespeichert. Starte den Server neu.",
     welcome: "Hallo", onb_title: "Lass uns loslegen.",
     onb_sub: "Yapper ist ein Sprachtutor, der sich deine Fehler merkt und daraus Übungen macht.",
     your_name: "Dein Name", want_learn: "Ich möchte lernen", explanations_in: "Erklärungen auf", my_goal: "Mein Ziel",
@@ -411,6 +421,8 @@ const STRINGS = {
   Portuguese: {
     nav_talk: "Falar", nav_review: "Revisão", nav_progress: "Progresso",
     chat_you: "Você", chat_tutor: "Tutor",
+    api_settings: "Configurações da API", api_settings_hint: "Escolha um arquivo .env local para trocar o provedor e as chaves. Reinicie o servidor após importar.",
+    api_import: "Importar .env", api_importing: "Importando...", api_imported: "Configurações de {provider} salvas. Reinicie o servidor.",
     welcome: "Olá", onb_title: "Vamos começar a falar.",
     onb_sub: "Yapper é um tutor de voz que se lembra dos seus erros e os transforma em prática.",
     your_name: "Seu nome", want_learn: "Quero aprender", explanations_in: "Explicações em", my_goal: "Meu objetivo",

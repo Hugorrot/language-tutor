@@ -82,6 +82,14 @@ to OpenAI. Restart the backend and refresh the browser after editing `.env`. The
 separate database for the OpenRouter text mode, so existing practice data will not appear
 in OpenAI mode. The configured OpenAI transcription and speech models require API billing.
 
+You can also switch from the **Home** page: under **API settings**, select a local file named
+`.env` and click **Import .env**. This replaces `backend/.env` after validating the supported
+settings. The browser does not store the keys or display them after import. Restart the backend
+(`Ctrl+C`, then `uvicorn api:app --reload`) to load the new provider and its data directory;
+refresh the page afterward. Finish any conversation before switching, as OpenRouter and OpenAI
+practice data live in separate databases. The import endpoint only accepts requests originating
+from this computer and the local app. Keep your `.env` files private and out of Git.
+
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
 screen, answer four questions, and check Profile; then start a normal session, make a mistake,
 end it, and review the resulting card. Real speech streaming and latency require a real voice

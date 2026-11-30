@@ -393,6 +393,13 @@ select[hidden] { display: none !important; }
 .home-card-meta { margin-top: auto; font-size: 13px; color: var(--accent-2); }
 .home-card-arrow { position: absolute; top: 20px; right: 22px; color: var(--muted); font-size: 18px; }
 .home-card:hover .home-card-arrow { color: var(--accent-2); }
+.home-api-settings { margin-top: 42px; padding: 22px 0; border-top: 1px solid var(--line-strong); }
+.home-api-settings h2 { font-size: 17px; margin: 0 0 9px; }
+.home-api-settings p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.home-api-settings form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+.home-api-settings input[type="file"] { max-width: min(100%, 350px); padding: 10px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--ink); }
+.home-api-settings input::file-selector-button { background: #24484a; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 8px; margin-right: 10px; cursor: pointer; }
+#environment-status { min-height: 20px; }
 @media (max-width: 760px) {
   .home-cards { grid-template-columns: 1fr; }
   .home-card { min-height: 0; }

@@ -1,6 +1,6 @@
 // Home tab: the start page. "Welcome back, Matteo." with three shortcuts: talk in the language being
 // learned, the cards due, and the mistake to work on (the most frequent one not fixed yet).
-import { api } from "./api.js";
+import { api, USE_MOCK } from "./api.js";
 import { getLanguage, getLearner, getLearnerId, isNewProfile } from "./app.js";
 import { getLocale, langName, onUiLanguageChange, t } from "./i18n.js";
 
@@ -38,4 +38,24 @@ export async function loadHome() {
 
 onUiLanguageChange(() => {
   if (!$("tab-home").classList.contains("hidden") && getLearnerId()) loadHome();
+});
+
+if (USE_MOCK) $("home-api-settings").classList.add("hidden");
+$("environment-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const file = $("environment-file").files[0];
+  if (!file) return;
+  const button = $("environment-form").querySelector("button");
+  const status = $("environment-status");
+  button.disabled = true;
+  status.textContent = t("api_importing");
+  try {
+    const result = await api.importEnvironment(file);
+    status.textContent = t("api_imported", { provider: result.provider });
+    $("environment-form").reset();
+  } catch (error) {
+    status.textContent = t("err_prefix") + error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
