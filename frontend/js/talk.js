@@ -72,7 +72,13 @@ function setOrb(state) {
 function addMessage(role, text) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
-  div.textContent = text;
+  const label = document.createElement("span");
+  label.className = "msg-label";
+  label.textContent = t(role === "user" ? "chat_you" : "chat_tutor");
+  const content = document.createElement("span");
+  content.className = "msg-text";
+  content.textContent = text;
+  div.append(label, content);
   $("chat").appendChild(div);
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -140,7 +146,7 @@ async function speak(b64) {
   if (!getAudioPreferences().autoPlay) { setOrb("idle"); return; }
   setOrb("speaking");
   if (b64) await playBase64(b64);
-  else if ((browserFallback || getLearner()?.voice_enabled === false) && browserSpeechAvailable())
+  else if (browserSpeechAvailable())
     await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
   if (orb?.state === "speaking") setOrb("idle");
 }
@@ -200,7 +206,7 @@ async function sendTurn(payload) {
         addMessage("tutor", event.tutor_text);
         caption("caption-user", event.user_text);
         caption("caption-tutor", event.tutor_text);
-        if ((browserFallback || getLearner()?.voice_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
+        if ((browserFallback || getLearner()?.tts_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
           setOrb("speaking");
           await speakInBrowser(event.tutor_text, getLanguage(), getAudioPreferences().playbackRate);
           setOrb("thinking");
@@ -212,7 +218,7 @@ async function sendTurn(payload) {
       } else if (event.type === "done") {
         setStatus(`${(event.timings_ms.total / 1000).toFixed(1)} s`);
       } else if (event.type === "audio_error") {
-        const canSwitch = !browserFallback && event.message?.includes("credits") && browserSpeechAvailable();
+        const canSwitch = !browserFallback && browserSpeechAvailable();
         if (canSwitch) {
           browserFallback = true;
           await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);

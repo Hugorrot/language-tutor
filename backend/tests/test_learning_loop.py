@@ -1,6 +1,9 @@
 """Focused checks for generated study material, placement, and streamed speech chunks."""
 import unittest
 import json
+import os
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -30,6 +33,14 @@ def complete(coroutine):
 
 
 class LearningLoopTests(unittest.TestCase):
+    def test_switch_to_openai_overrides_legacy_openrouter_settings(self):
+        env = {**os.environ, "AI_PROVIDER": "openai", "TEXT_ONLY": "1", "LLM_MODEL": "openrouter/free",
+               "OPENAI_LLM_MODEL": "gpt-4o-mini", "TTS_PROVIDER": "auto", "TTS_VOICE": "marin"}
+        result = subprocess.run([sys.executable, "-c",
+                                 "import config; print(config.TEXT_ONLY, config.LLM_MODEL, config.TTS_PROVIDER, config.DATA_DIR.name)"],
+                                env=env, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.strip(), "False gpt-4o-mini openai data")
+
     def test_card_requires_a_valid_error_link_and_one_gap(self):
         error = LearnerError(type="grammar", original="con mia amica", correction="con la mia amica",
                              rule="Use the article")
@@ -65,6 +76,7 @@ class LearningLoopTests(unittest.TestCase):
     def test_openrouter_text_mode_routes_chat_and_uses_local_embeddings(self):
         with patch.object(config, "TEXT_ONLY", True), patch.object(config, "FAKE_LLM", False), \
              patch.object(config, "OPENROUTER_VOICE", False), \
+             patch.object(config, "TTS_PROVIDER", "browser"), \
              patch.object(config, "OPENROUTER_API_KEY", "test-key"), \
              patch.object(llm, "_chat_client", None), patch.object(llm, "OpenAI") as sdk:
             llm.chat_client()
@@ -88,10 +100,54 @@ class LearningLoopTests(unittest.TestCase):
             client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key="test-key", http_client=http_client)
             with patch.object(config, "TEXT_ONLY", True), patch.object(config, "FAKE_LLM", False), \
                  patch.object(config, "OPENROUTER_VOICE", True), \
+                 patch.object(config, "TTS_PROVIDER", "openrouter"), \
+                 patch.object(config, "TTS_VOICE", "alloy"), \
                  patch.object(llm, "chat_client", return_value=client):
                 self.assertEqual(llm.transcribe(b"audio", "speech.webm", "it"), "Ciao!")
                 self.assertEqual(llm.synthesize("Ciao!"), b"mp3-bytes")
         self.assertEqual(paths, ["/api/v1/audio/transcriptions", "/api/v1/audio/speech"])
+
+    def test_elevenlabs_free_tts_does_not_change_chat_provider(self):
+        class AudioResponse:
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def read(self): return b"eleven-mp3"
+        def respond(request, timeout):
+            self.assertEqual(request.full_url.split("?")[0],
+                             "https://api.elevenlabs.io/v1/text-to-speech/test-voice")
+            self.assertEqual(request.get_header("Xi-api-key"), "test-eleven-key")
+            self.assertEqual(json.loads(request.data), {"text": "Ciao!", "model_id": "eleven_flash_v2_5"})
+            return AudioResponse()
+        with patch.object(config, "FAKE_LLM", False), patch.object(config, "TTS_PROVIDER", "elevenlabs"), \
+             patch.object(config, "ELEVENLABS_API_KEY", "test-eleven-key"), \
+             patch.object(config, "ELEVENLABS_VOICE_ID", "test-voice"), \
+             patch.object(llm, "urlopen", side_effect=respond):
+            self.assertEqual(llm.synthesize("Ciao!"), b"eleven-mp3")
+
+    def test_openai_chat_transcription_and_natural_speech(self):
+        paths = []
+        def respond(request):
+            paths.append(request.url.path)
+            self.assertEqual(request.headers["authorization"], "Bearer test-openai-key")
+            if request.url.path.endswith("/chat/completions"):
+                self.assertEqual(json.loads(request.content)["model"], "gpt-4o-mini")
+                return httpx.Response(200, json={"choices": [{"message": {"content": "Ciao!"}}]})
+            if request.url.path.endswith("/transcriptions"):
+                self.assertIn(b"gpt-4o-mini-transcribe", request.content)
+                return httpx.Response(200, json={"text": "Ciao!"})
+            body = json.loads(request.content)
+            self.assertEqual((body["model"], body["voice"]), ("gpt-4o-mini-tts", "marin"))
+            self.assertIn("natural", body["instructions"])
+            return httpx.Response(200, content=b"openai-mp3", headers={"content-type": "audio/mpeg"})
+        with httpx.Client(transport=httpx.MockTransport(respond)) as http_client:
+            openai_client = OpenAI(api_key="test-openai-key", http_client=http_client)
+            with patch.object(config, "TEXT_ONLY", False), patch.object(config, "FAKE_LLM", False), \
+                 patch.object(config, "TTS_PROVIDER", "openai"), patch.object(config, "TTS_VOICE", "marin"), \
+                 patch.object(config, "LLM_MODEL", "gpt-4o-mini"), patch.object(llm, "client", return_value=openai_client):
+                self.assertEqual(llm.call_llm([{"role": "user", "content": "Ciao"}]), "Ciao!")
+                self.assertEqual(llm.transcribe(b"audio", "speech.webm", "it"), "Ciao!")
+                self.assertEqual(llm.synthesize("Ciao!", instructions="Speak natural Italian"), b"openai-mp3")
+        self.assertEqual(paths, ["/v1/chat/completions", "/v1/audio/transcriptions", "/v1/audio/speech"])
 
     def test_voice_provider_failure_is_reported_without_asgi_exception(self):
         class Audio:
