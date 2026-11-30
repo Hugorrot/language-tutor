@@ -122,8 +122,9 @@
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           </button>
           <div id="voice-pill-root" data-react-widget></div>
-          <button id="end-session" class="btn ghost round" data-i18n-title="end_session">
+          <button id="end-session" class="btn ghost" data-i18n-title="end_session">
             <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              <span data-i18n="finish_for_review">Finish &amp; save</span>
           </button>
         </div>
         <p class="hint" data-i18n="hint_voice">Tap to record, tap again to send. Hold to talk, or slide left to cancel.</p>
@@ -211,6 +212,7 @@
       <div class="page-intro"><h1 class="title" data-split-text="progress_title">Your learning progress</h1></div>
       <div id="progress-languages" class="chips center"></div>
       <p id="progress-title" class="progress-subtitle reveal"></p>
+        <p id="progress-notice" class="hint hidden"></p>
       <div class="stats reveal" id="stats"></div>
 
       <div class="glass panel">
@@ -270,6 +272,6 @@
         '<a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
     }
   </script>
-  <script type="module" src="generated/app.js?v=77e73a35c794"></script>
+  <script type="module" src="generated/app.js?v=1266b667b88b"></script>
 </body>
 </html>

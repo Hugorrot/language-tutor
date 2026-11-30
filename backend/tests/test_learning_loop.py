@@ -132,6 +132,36 @@ class LearningLoopTests(unittest.TestCase):
                 self.assertIn("audio_error", [json.loads(line)["type"] for line in events])
             self.assertEqual(db.get_messages(normal["session_id"])[-1]["role"], "tutor")
 
+    def test_completed_conversation_creates_cards_and_progress(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, \
+             patch.object(db, "DB_PATH", Path(tmp) / "test.db"), \
+             patch.object(config, "FAKE_LLM", True), patch.object(config, "MEMORY_MODE", "sql"):
+            api.startup()
+            learner_id = api.create_learner(api.LearnerCreate(name="Test"))["learner_id"]
+            session_id = api.start_session(api.SessionStart(learner_id=learner_id))["session_id"]
+            self.assertEqual(api.progress(learner_id)["sessions_in_progress"], 1)
+            self.assertEqual(api.review_due(learner_id)["cards_total"], 0)
+            complete(api.session_turn(session_id=session_id, text="Ieri ho andato al cinema.", audio=None))
+            result = api.end_session(api.SessionEnd(session_id=session_id))
+            self.assertGreater(len(result["cards"]), 0)
+            due = api.review_due(learner_id)
+            self.assertEqual(due["due_count"], len(result["cards"]))
+            progress = api.progress(learner_id)
+            self.assertEqual(progress["sessions"], 1)
+            self.assertEqual(progress["sessions_in_progress"], 0)
+            self.assertGreater(progress["minutes_spoken"], 0)
+            api.review_answer(api.ReviewAnswer(card_id=result["cards"][0]["card_id"], rating=3))
+            self.assertEqual(api.progress(learner_id)["review_accuracy"], 1.0)
+
+            # A batch is capped at 20, but the due badge must report the full count.
+            state, due_at = api.scheduler.new_card_state()
+            for number in range(21):
+                db.execute("""INSERT INTO cards (learner_id, language, kind, front, back, fsrs_state, due)
+                              VALUES (?, 'Italian', 'vocab', ?, 'answer', ?, ?)""",
+                           (learner_id, f"Question {number}", state, due_at))
+            batch = api.review_due(learner_id, "Italian")
+            self.assertEqual(len(batch["cards"]), 20)
+            self.assertGreater(batch["due_count"], 20)
 
 if __name__ == "__main__":
     unittest.main()

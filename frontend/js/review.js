@@ -134,7 +134,8 @@ async function rate(rating) {
     await api.answerCard(card.card_id, rating);
     notify(t("t_review_saved"), t("t_review_saved_d"));
     refreshDueBadge();
-    showCard();
+    if (queue.length) showCard();
+    else await loadReview(language);  // the endpoint returns batches of 20 cards
   } catch (err) {
     current = card;
     notify(t("t_review_fail"), t("t_review_fail_d") + err.message, "failed");
@@ -154,6 +155,10 @@ export async function loadReview(choice = null) {
     const items = langs.map((l) => ({ value: l, label: langName(l), badge: all.due_by_language[l] }));
     renderChips($("review-languages"), langs.length > 1 ? items : [], language, (v) => { setLanguage(v); loadReview(v); });
     queue = langs.length > 1 ? (await api.dueCards(getLearnerId(), language)).cards : all.cards;
+    if (!all.cards_total) {
+      $("review-empty").querySelector("h2").textContent = t("review_no_cards_title");
+      $("review-empty").querySelector("p").textContent = t("review_no_cards_help");
+    }
   } catch (e) {
     queue = [];
     notify(t("t_review_load_fail"), e.message, "failed");

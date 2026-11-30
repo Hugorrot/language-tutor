@@ -19,8 +19,19 @@ function renderStats(p) {
 // Opening the tab shows the language being practised; the chips switch to another one.
 export async function loadProgress(choice = null) {
   language = choice || getLanguage();
-  const p = await api.progress(getLearnerId(), language);
+  let p;
+  try {
+    p = await api.progress(getLearnerId(), language);
+  } catch (err) {
+    $("progress-notice").textContent = t("err_prefix") + err.message;
+    $("progress-notice").classList.remove("hidden");
+    $("top-errors").replaceChildren();
+    return;
+  }
   language = p.language;
+  $("progress-notice").textContent = p.sessions_in_progress
+    ? t("unfinished_sessions", { n: p.sessions_in_progress }) : "";
+  $("progress-notice").classList.toggle("hidden", !p.sessions_in_progress);
 
   renderChips($("progress-languages"),
     p.languages.length > 1 ? p.languages.map((l) => ({ value: l, label: langName(l) })) : [],
