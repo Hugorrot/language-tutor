@@ -339,8 +339,11 @@ def review_due(learner_id: int, language: str | None = None):
     cards = [{"card_id": r["id"], "kind": r["kind"], "front": r["front"], "back": r["back"],
               "explanation": r["explanation"], "language": r["language"],
               "mistake": r["mistake"], "you_said": _you_said(r["error_session"], r["mistake"])} for r in rows]
-    return {"cards": cards, "due_count": sum(r["n"] for r in by_lang) if not language else len(cards),
-            "due_by_language": {r["language"]: r["n"] for r in by_lang}}
+    due_by_language = {r["language"]: r["n"] for r in by_lang}
+    cards_total = db.query_one(
+        "SELECT COUNT(*) AS n FROM cards WHERE learner_id = ? AND deleted = 0", (learner_id,))["n"]
+    return {"cards": cards, "due_count": due_by_language.get(language, 0) if language else sum(due_by_language.values()),
+            "due_by_language": due_by_language, "cards_total": cards_total}
 
 
 @api.get("/cards/{card_id}/audio")
@@ -377,10 +380,14 @@ def progress(learner_id: int, language: str | None = None):
     sessions = db.query_one(
         "SELECT COUNT(*) AS n FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NOT NULL",
         (learner_id, lang))["n"]
+    sessions_in_progress = db.query_one(
+        "SELECT COUNT(*) AS n FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NULL",
+        (learner_id, lang))["n"]
     words = db.query_one(
         """SELECT COALESCE(SUM(LENGTH(m.text) - LENGTH(REPLACE(m.text, ' ', '')) + 1), 0) AS w
            FROM messages m JOIN sessions s ON s.id = m.session_id
-           WHERE s.learner_id = ? AND s.language = ? AND m.role = 'user'""", (learner_id, lang))["w"]
+           WHERE s.learner_id = ? AND s.language = ? AND s.ended_at IS NOT NULL AND m.role = 'user'""",
+        (learner_id, lang))["w"]
     cards_total = db.query_one(
         "SELECT COUNT(*) AS n FROM cards WHERE learner_id = ? AND language = ? AND deleted = 0",
         (learner_id, lang))["n"]
@@ -396,7 +403,8 @@ def progress(learner_id: int, language: str | None = None):
         "language": lang,
         "languages": db.languages_of(learner_id),
         "sessions": sessions,
-        "minutes_spoken": round(words / 100),  # rough estimate: ~100 spoken words per minute
+        "sessions_in_progress": sessions_in_progress,
+        "minutes_spoken": round(words / 100, 1),  # rough estimate for typed or spoken words
         "level": learner["level"],
         "cards_total": cards_total,
         "cards_due": cards_due,

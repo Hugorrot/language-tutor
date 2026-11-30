@@ -489,6 +489,48 @@ const PLACEMENT = {
   German: { sc_placement: "Mein Niveau bestimmen", placement_done: "Dein geschätztes Niveau ist {level}. Es ist im Profil gespeichert.", placement_incomplete: "Beantworte vier Fragen für eine Einstufung. Dein Niveau wurde nicht geändert." },
   Portuguese: { sc_placement: "Descobrir meu nível", placement_done: "Seu nível estimado é {level}. Ele foi salvo no perfil.", placement_incomplete: "Responda a quatro perguntas para estimar seu nível. Seu nível não mudou." },
 };
+Object.assign(PLACEMENT.English, {
+  finish_for_review: "Finish & save", review_no_cards_title: "No cards yet",
+  review_no_cards_help: "Finish a normal conversation after a few messages. Mistakes found there become review cards.",
+  unfinished_sessions: "{n} conversation(s) are unfinished. Finish a normal conversation to save its progress and make review cards.",
+  s_minutes: "Practice minutes (estimated)",
+  s_accuracy: "Good / Easy ratings",
+});
+Object.assign(PLACEMENT.Italian, {
+  finish_for_review: "Termina e salva", review_no_cards_title: "Ancora nessuna carta",
+  review_no_cards_help: "Termina una conversazione dopo alcuni messaggi. Gli errori diventano carte da ripassare.",
+  unfinished_sessions: "Conversazioni non terminate: {n}. Termina una conversazione per salvare i progressi.",
+  s_minutes: "Minuti di pratica (stima)",
+  s_accuracy: "Valutazioni Buono / Facile",
+});
+Object.assign(PLACEMENT.Spanish, {
+  finish_for_review: "Terminar y guardar", review_no_cards_title: "Aún no hay tarjetas",
+  review_no_cards_help: "Termina una conversación después de varios mensajes. Los errores se convertirán en tarjetas.",
+  unfinished_sessions: "Conversaciones sin terminar: {n}. Termina una conversación para guardar el progreso.",
+  s_minutes: "Minutos de práctica (estimados)",
+  s_accuracy: "Valoraciones Bien / Fácil",
+});
+Object.assign(PLACEMENT.French, {
+  finish_for_review: "Terminer et enregistrer", review_no_cards_title: "Pas encore de cartes",
+  review_no_cards_help: "Termine une conversation après quelques messages. Les erreurs deviendront des cartes à réviser.",
+  unfinished_sessions: "Conversations non terminées : {n}. Termine une conversation pour enregistrer tes progrès.",
+  s_minutes: "Minutes de pratique (estimation)",
+  s_accuracy: "Évaluations Bien / Facile",
+});
+Object.assign(PLACEMENT.German, {
+  finish_for_review: "Beenden und speichern", review_no_cards_title: "Noch keine Karten",
+  review_no_cards_help: "Beende ein Gespräch nach einigen Nachrichten. Fehler werden zu Lernkarten.",
+  unfinished_sessions: "Offene Gespräche: {n}. Beende ein Gespräch, um den Fortschritt zu speichern.",
+  s_minutes: "Übungsminuten (geschätzt)",
+  s_accuracy: "Bewertungen Gut / Einfach",
+});
+Object.assign(PLACEMENT.Portuguese, {
+  finish_for_review: "Terminar e salvar", review_no_cards_title: "Ainda não há cartões",
+  review_no_cards_help: "Termine uma conversa após algumas mensagens. Os erros virarão cartões de revisão.",
+  unfinished_sessions: "Conversas não terminadas: {n}. Termine uma conversa para salvar o progresso.",
+  s_minutes: "Minutos de prática (estimativa)",
+  s_accuracy: "Avaliações Bom / Fácil",
+});
 const listeners = [];
 
 export const getUiLanguage = () => ui;
