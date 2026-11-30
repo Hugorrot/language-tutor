@@ -377,7 +377,7 @@ select[hidden] { display: none !important; }
 @media (max-width:600px) { .site-dock-slot .dock-face .nav-glyph > span { font-size: 12px; } }
 
 /* Home: greeting and three shortcuts */
-.home { max-width: 980px; margin: 0 auto; padding-top: 4vh; }
+.home { position: relative; max-width: 980px; margin: 0 auto; padding-top: 4vh; }
 .home .eyebrow { font-size: 14px; color: var(--muted); text-transform: capitalize; margin: 0; }
 .home .title { font-size: clamp(54px, 7vw, 96px); margin: 14px 0 12px; }
 #home-sub { font-size: 16px; margin: 0 0 52px; }
@@ -393,15 +393,18 @@ select[hidden] { display: none !important; }
 .home-card-meta { margin-top: auto; font-size: 13px; color: var(--accent-2); }
 .home-card-arrow { position: absolute; top: 20px; right: 22px; color: var(--muted); font-size: 18px; }
 .home-card:hover .home-card-arrow { color: var(--accent-2); }
-.home-api-settings { margin-top: 42px; padding: 22px 0; border-top: 1px solid var(--line-strong); }
-.home-api-settings > summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 32px; }
-.home-api-settings-body { padding-top: 17px; }
+.home-api-settings { position: absolute; top: 4vh; right: 0; z-index: 15; }
+.home-api-settings > summary { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; cursor: pointer; color: var(--muted); border: 1px solid transparent; border-radius: 50%; list-style: none; }
+.home-api-settings > summary::-webkit-details-marker { display: none; }
+.home-api-settings > summary svg { width: 19px; height: 19px; }
+.home-api-settings > summary:hover, .home-api-settings > summary:focus-visible, .home-api-settings[open] > summary { color: var(--ink); border-color: var(--line-strong); background: #1b4044; }
+.home-api-settings-body { width: min(480px, calc(100vw - 40px)); max-height: min(70vh, 600px); overflow-y: auto; margin-top: 8px; padding: 22px; background: #15363a; border: 1px solid var(--line-strong); border-radius: 6px; box-shadow: 0 18px 45px #06191cba; }
 .home-api-settings h2 { font-size: 17px; margin: 0 0 9px; }
 .home-api-settings p { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .home-api-settings form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
 .home-api-settings input[type="file"] { max-width: min(100%, 350px); padding: 10px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--ink); }
 .home-api-settings input::file-selector-button { background: #24484a; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 8px; margin-right: 10px; cursor: pointer; }
-#environment-status { min-height: 20px; }
+#personal-api-status { min-height: 20px; }
 @media (max-width: 760px) {
   .home-cards { grid-template-columns: 1fr; }
   .home-card { min-height: 0; }
