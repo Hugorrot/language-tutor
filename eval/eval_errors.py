@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
 import config  # noqa: E402
-from analysis.error_extractor import extract_errors  # noqa: E402
+from analysis.error_extractor import MALFORMED_ITEMS, extract_errors  # noqa: E402
 
 
 def overlaps(a: str, b: str) -> bool:
@@ -26,6 +26,7 @@ def main() -> None:
     args = parser.parse_args()
 
     tp = fp = fn = 0
+    MALFORMED_ITEMS["count"] = 0
     rows = [json.loads(line) for line in Path(args.data).read_text(encoding="utf-8").splitlines() if line.strip()]
     for row in rows:
         transcript = f"LEARNER: {row['learner_text']}"
@@ -47,6 +48,7 @@ def main() -> None:
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     print(f"model={args.model}  n={len(rows)}  TP={tp} FP={fp} FN={fn}")
     print(f"precision={precision:.3f}  recall={recall:.3f}  F1={f1:.3f}")
+    print(f"malformed_items={MALFORMED_ITEMS['count']}")
 
 
 if __name__ == "__main__":

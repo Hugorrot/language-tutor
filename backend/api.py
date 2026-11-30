@@ -3,10 +3,12 @@
 Run from the backend/ folder:  uvicorn api:app --reload
 """
 import json
+import time
 
 from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import StreamingResponse
 
 import config
 from analysis import placement
@@ -80,6 +82,7 @@ def get_learner(learner_id: int):
     return {"learner_id": l["id"], "name": l["name"], "target_language": l["target_language"],
             "explanation_language": l["explanation_language"], "goal": l["goal"],
             "level": db.get_level(l["id"], l["target_language"]),
+            "voice_enabled": not (config.TEXT_ONLY and not config.FAKE_LLM),
             "languages": db.languages_of(l["id"]),
             "supported_languages": list(config.SUPPORTED_LANGUAGES)}
 
@@ -118,11 +121,12 @@ def start_session(body: SessionStart):
     db.execute("UPDATE learners SET target_language = ? WHERE id = ?", (language, learner["id"]))
     session_id = db.execute("INSERT INTO sessions (learner_id, scenario, language) VALUES (?, ?, ?)",
                             (learner["id"], body.scenario, language))
-    plan = planner.plan(learner["id"], language)
+    is_placement = body.scenario == placement.SCENARIO
+    plan = [] if is_placement else planner.plan(learner["id"], language)
     planner.save_plan(session_id, plan)
     # Memory is retrieved once here and stored, so later turns don't repeat the search.
     db.execute("UPDATE sessions SET memory = ? WHERE id = ?",
-               (planner.memory_block(learner["id"], language, body.scenario), session_id))
+               ("" if is_placement else planner.memory_block(learner["id"], language, body.scenario), session_id))
     session = db.get_session(session_id)
     targets = [t["text"] for t in plan]
 
@@ -138,39 +142,71 @@ async def session_turn(session_id: int = Form(...), text: str | None = Form(None
                        audio: UploadFile | None = File(None)):
     session = _session_or_404(session_id)
     learner = db.learner_for_session(session)
-    timings = {"asr": 0, "memory": 0, "llm": 0, "tts": 0}
-
-    with Timer() as total:
-        if audio is not None:
-            audio_bytes = await audio.read()
-            with Timer() as t:
-                user_text = asr.speech_to_text(audio_bytes, audio.filename or "speech.webm",
-                                               learner["target_language"])
-            timings["asr"] = t.ms
-        elif text:
-            user_text = text.strip()
-        else:
-            raise HTTPException(400, "Send either 'audio' or 'text'")
-        if not user_text:
-            raise HTTPException(422, "I couldn't hear anything. Hold the button while you speak, a bit closer to the mic.")
-
-        db.add_message(session_id, "user", user_text)
-
-        with Timer() as t:
-            extra_memory = planner.turn_memory(learner["id"], learner["target_language"], user_text)
-        timings["memory"] = t.ms
-
-        with Timer() as t:
-            tutor_text = conversation.tutor_reply(learner, session, extra_memory)
-        timings["llm"] = t.ms
-
-        with Timer() as t:
-            audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
-        timings["tts"] = t.ms
-    timings["total"] = total.ms
+    started = time.perf_counter()
+    user_text, tutor_text, timings = await _prepare_turn(session_id, text, audio, session, learner)
+    with Timer() as t:
+        audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
+    timings["tts"] = t.ms
+    timings["total"] = round((time.perf_counter() - started) * 1000)
 
     db.add_message(session_id, "tutor", tutor_text, timings=timings)
     return {"user_text": user_text, "tutor_text": tutor_text, "audio_b64": audio_b64, "timings_ms": timings}
+
+
+async def _prepare_turn(session_id: int, text: str | None, audio: UploadFile | None,
+                        session: dict, learner: dict) -> tuple[str, str, dict]:
+    timings = {"asr": 0, "memory": 0, "llm": 0, "tts": 0}
+    if audio is not None:
+        if config.TEXT_ONLY and not config.FAKE_LLM:
+            raise HTTPException(400, "Microphone input needs a speech-to-text provider. Type your message in text-only mode.")
+        audio_bytes = await audio.read()
+        with Timer() as t:
+            user_text = asr.speech_to_text(audio_bytes, audio.filename or "speech.webm", learner["target_language"])
+        timings["asr"] = t.ms
+    elif text:
+        user_text = text.strip()
+    else:
+        raise HTTPException(400, "Send either 'audio' or 'text'")
+    if not user_text:
+        raise HTTPException(422, "I couldn't hear anything. Hold the button while you speak, a bit closer to the mic.")
+    db.add_message(session_id, "user", user_text)
+    with Timer() as t:
+        extra_memory = ("" if session["scenario"] == placement.SCENARIO else
+                        planner.turn_memory(learner["id"], learner["target_language"], user_text))
+    timings["memory"] = t.ms
+    with Timer() as t:
+        tutor_text = conversation.tutor_reply(learner, session, extra_memory)
+    timings["llm"] = t.ms
+    return user_text, tutor_text, timings
+
+
+@api.post("/session/turn/stream")
+async def session_turn_stream(session_id: int = Form(...), text: str | None = Form(None),
+                              audio: UploadFile | None = File(None)):
+    """NDJSON: reply, one audio event per sentence, then timings. The old JSON endpoint remains."""
+    session = _session_or_404(session_id)
+    learner = db.learner_for_session(session)
+    started = time.perf_counter()
+    user_text, tutor_text, timings = await _prepare_turn(session_id, text, audio, session, learner)
+
+    def events():
+        try:
+            yield json.dumps({"type": "reply", "user_text": user_text, "tutor_text": tutor_text}, ensure_ascii=False) + "\n"
+            try:
+                with Timer() as speech:
+                    for sentence in tts.sentences(tutor_text):
+                        audio_b64 = tts.text_to_speech_b64(sentence, learner["target_language"])
+                        yield json.dumps({"type": "audio", "audio_b64": audio_b64}) + "\n"
+                timings["tts"] = speech.ms
+            except Exception:
+                # Preserve the transcript and let the learner continue in text mode.
+                yield json.dumps({"type": "audio_error"}) + "\n"
+        finally:
+            timings["total"] = round((time.perf_counter() - started) * 1000)
+            db.add_message(session_id, "tutor", tutor_text, timings=timings)
+        yield json.dumps({"type": "done", "timings_ms": timings}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 @api.post("/session/end")
@@ -180,6 +216,13 @@ def end_session(body: SessionEnd):
     lang, expl, level = learner["target_language"], learner["explanation_language"], learner["level"]
 
     transcript = conversation.transcript_text(session["id"])
+    if session["scenario"] == placement.SCENARIO:
+        learner_turns = [m["text"] for m in db.get_messages(session["id"]) if m["role"] == "user"]
+        result = placement.finish_placement(learner["id"], lang, transcript, learner_turns)
+        db.execute("UPDATE sessions SET ended_at = datetime('now'), summary = ? WHERE id = ?",
+                   (f"Placement estimate: {result['level']}" if result else "Placement incomplete", session["id"]))
+        return {"summary": "", "errors": [], "cards": [], "level_suggestion": None,
+                "placement_result": result}
     if "LEARNER:" not in transcript:
         db.execute("UPDATE sessions SET ended_at = datetime('now') WHERE id = ?", (session["id"],))
         return {"summary": "", "errors": [], "cards": [], "level_suggestion": None}

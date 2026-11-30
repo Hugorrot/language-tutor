@@ -6,14 +6,16 @@ all pass does it ask the LLM to estimate the level of the last sessions; and it 
 suggestion, one level up. The level changes when the learner accepts it (PATCH /api/learner).
 Nothing the learner says in a conversation can change the level by itself.
 
-TODO: a placement session mode where the tutor asks gradually harder questions,
-then calls estimate_level() on its transcript and saves the level on the learner.
+The placement conversation starts with simple questions and increases difficulty over four turns.
+Its estimate is saved only when enough learner speech is available.
 """
 import config
 from data import db
 from tutor import llm
 
 VALID_LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
+SCENARIO = "placement conversation"
+MIN_PLACEMENT_TURNS = 4
 
 
 def estimate_level(transcript: str, target_language: str) -> str:
@@ -21,6 +23,15 @@ def estimate_level(transcript: str, target_language: str) -> str:
     data = llm.call_llm_json([{"role": "user", "content": prompt}])
     level = str(data.get("level", "")).upper()
     return level if level in VALID_LEVELS else "A2"
+
+
+def finish_placement(learner_id: int, language: str, transcript: str, learner_turns: list[str]) -> dict | None:
+    """Only set an initial level after four meaningful answers; keep existing levels on early exit."""
+    if len(learner_turns) < MIN_PLACEMENT_TURNS or sum(len(t.split()) for t in learner_turns) < 12:
+        return None
+    level = estimate_level(transcript, language)
+    db.set_level(learner_id, language, level)
+    return {"level": level, "language": language}
 
 
 def level_evidence(learner_id: int, language: str) -> dict:

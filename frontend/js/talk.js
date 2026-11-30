@@ -48,6 +48,7 @@ const SCENARIOS = [
   ["renting a flat", "sc_flat"],
   ["telling a friend about your weekend", "sc_weekend"],
   ["asking for directions", "sc_dir"],
+  ["placement conversation", "sc_placement"],
 ];
 function renderScenarios() {
   renderChips($("scenarios"), SCENARIOS.map(([value, key]) => ({ value, label: t(key) })), scenario,
@@ -103,6 +104,7 @@ async function speak(b64) {
 async function startSession() {
   $("setup-status").textContent = "";
   $("start-session").disabled = true;
+  $("start-placement").disabled = true;
   $("start-session").textContent = t("starting");
   unlockAudio();
   try {
@@ -123,6 +125,7 @@ async function startSession() {
     notify(t("t_start_fail"), e.message, "failed");
   } finally {
     $("start-session").disabled = false;
+    $("start-placement").disabled = false;
     $("start-session").textContent = t("start_session");
   }
 }
@@ -134,14 +137,23 @@ async function sendTurn(payload) {
   setStatus("");
   if (payload.text) caption("caption-user", payload.text);
   try {
-    const res = await api.sendTurn(sessionId, payload);
-    addMessage("user", res.user_text);
-    addMessage("tutor", res.tutor_text);
-    caption("caption-user", res.user_text);
-    caption("caption-tutor", res.tutor_text);
-    setStatus(`${(res.timings_ms.total / 1000).toFixed(1)} s`);
-    busy = false;
-    await speak(res.audio_b64);
+    await api.sendTurnStream(sessionId, payload, async (event) => {
+      if (event.type === "reply") {
+        addMessage("user", event.user_text);
+        addMessage("tutor", event.tutor_text);
+        caption("caption-user", event.user_text);
+        caption("caption-tutor", event.tutor_text);
+      } else if (event.type === "audio" && event.audio_b64 && getAudioPreferences().autoPlay) {
+        setOrb("speaking");
+        await playBase64(event.audio_b64);
+        setOrb("thinking");
+      } else if (event.type === "done") {
+        setStatus(`${(event.timings_ms.total / 1000).toFixed(1)} s`);
+      } else if (event.type === "audio_error") {
+        notify(t("t_audio_fail"), "", "failed");
+      }
+    });
+    setOrb("idle");
   } catch (e) {
     setOrb("idle");
     const message = e.status === 422 ? t("cant_hear") : e.message;
@@ -154,6 +166,11 @@ async function sendTurn(payload) {
 
 async function beginTalking() {
   if (busy || recording || !sessionId) return false;
+  if (getLearner()?.voice_enabled === false) {
+    setStatus(t("text_only_hint"), "pending");
+    notify(t("text_only_hint"));
+    return false;
+  }
   stopPlayback();
   recording = true;
   setStatus("");
@@ -198,6 +215,10 @@ async function endSession() {
     const res = await api.endSession(sessionId);
     sessionId = null;
     renderSummary(res);
+    if (scenario === "placement conversation") {
+      scenario = "free conversation";
+      renderScenarios();
+    }
     notify(t("session_complete"), t(res.cards.length === 1 ? "t_cards_one" : "t_cards_other", { n: res.cards.length }));
     showView("talk-summary");
     toggleTranscript(false);
@@ -227,8 +248,11 @@ async function offerLevelUp(s) {
   }
 }
 
-function renderSummary({ summary, errors, cards }) {
-  $("summary-text").textContent = summary || t("no_learner_msgs");
+function renderSummary({ summary, errors, cards, placement_result }) {
+  $("summary-text").textContent = placement_result
+    ? t("placement_done", { level: placement_result.level })
+    : scenario === "placement conversation" ? t("placement_incomplete")
+      : summary || t("no_learner_msgs");
 
   $("summary-errors").innerHTML = "";
   if (!errors.length) {
@@ -285,6 +309,7 @@ export function initTalk() {
   renderScenarios();
 
   $("start-session").onclick = startSession;
+  $("start-placement").onclick = () => { scenario = "placement conversation"; renderScenarios(); startSession(); };
   $("end-session").onclick = endSession;
   $("new-session").onclick = () => { renderLanguagePicker(); showView("talk-setup"); };
   $("toggle-transcript").onclick = () => toggleTranscript();

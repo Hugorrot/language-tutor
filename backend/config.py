@@ -8,6 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+TEXT_ONLY = os.getenv("TEXT_ONLY", "0").strip().lower() in ("1", "true", "yes")
 
 # Offline mode: FAKE_LLM=1 replaces every OpenAI call with canned, rule-based answers
 # (tutor/fake_llm.py). No key needed and no cost: it tests the plumbing, not the tutor's quality.
@@ -16,7 +18,7 @@ FAKE_LLM = os.getenv("FAKE_LLM", "0").strip().lower() in ("1", "true", "yes")
 
 # Models. Verify the current names in the OpenAI docs on day 1:
 # audio model names change often, and some are scheduled for retirement.
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")          # tutor, error extraction, cards
+LLM_MODEL = os.getenv("LLM_MODEL", "openrouter/free" if TEXT_ONLY else "gpt-6-luna")
 EVAL_COMPARISON_MODEL = os.getenv("EVAL_COMPARISON_MODEL", "gpt-6-sol")  # larger model, eval only
 ASR_MODEL = os.getenv("ASR_MODEL", "gpt-4o-mini-transcribe")
 TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
@@ -79,7 +81,7 @@ MIN_TURNS_FOR_FIXED = 4          # a session needs this many learner turns befor
 RETRIEVE_EACH_TURN = True        # also retrieve with the learner's latest message (costs ~1 embedding call per turn)
 
 # Paths
-DATA_DIR = BASE_DIR / "data" / "fake" if FAKE_LLM else BASE_DIR / "data"
+DATA_DIR = BASE_DIR / "data" / ("fake" if FAKE_LLM else "text_only" if TEXT_ONLY else "")
 DB_PATH = DATA_DIR / "tutor.db"
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_CACHE_DIR = DATA_DIR / "audio_cache"

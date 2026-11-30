@@ -44,6 +44,60 @@ export const api = {
     return request("POST", "/session/turn", form, true);
   },
 
+  // Read each NDJSON event as it arrives; playback of the first sentence can start while
+  // the server synthesizes the remaining sentences. The original JSON endpoint stays for tests.
+  sendTurnStream: async (sessionId, { audioBlob, text }, onEvent) => {
+    const form = new FormData();
+    form.append("session_id", sessionId);
+    if (audioBlob) form.append("audio", audioBlob, "speech.webm");
+    if (text) form.append("text", text);
+    if (USE_MOCK) {
+      const result = await mock("POST", "/session/turn", form);
+      await onEvent({ type: "reply", user_text: result.user_text, tutor_text: result.tutor_text });
+      await onEvent({ type: "audio", audio_b64: result.audio_b64 });
+      await onEvent({ type: "done", timings_ms: result.timings_ms });
+      return;
+    }
+    const response = await fetch(API_BASE + "/session/turn/stream", { method: "POST", body: form });
+    if (!response.ok) {
+      let detail = await response.text();
+      try { detail = JSON.parse(detail).detail ?? detail; } catch { /* plain text */ }
+      const error = new Error(detail);
+      error.status = response.status;
+      throw error;
+    }
+    if (!response.body) throw new Error("Streaming responses are not supported by this browser.");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let completed = false;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        let newline;
+        while ((newline = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, newline).trim();
+          buffer = buffer.slice(newline + 1);
+          if (line) {
+            const event = JSON.parse(line);
+            if (event.type === "done") completed = true;
+            await onEvent(event);
+          }
+        }
+        if (done) break;
+      }
+      if (buffer.trim()) {
+        const event = JSON.parse(buffer);
+        if (event.type === "done") completed = true;
+        await onEvent(event);
+      }
+      if (!completed) throw new Error("The tutor response was interrupted. Please check the conversation before retrying.");
+    } finally {
+      reader.releaseLock();
+    }
+  },
+
   endSession: (sessionId) => request("POST", "/session/end", { session_id: sessionId }),
   deleteCard: (cardId) => request("DELETE", `/cards/${cardId}`),
 

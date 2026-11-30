@@ -143,6 +143,9 @@ async function rate(rating) {
 
 // Opening the tab starts on the language being practised (if it has cards due); chips switch.
 export async function loadReview(choice = null) {
+  $("retry-review").classList.add("hidden");
+  $("review-empty").querySelector("h2").textContent = t("all_caught_up");
+  $("review-empty").querySelector("p").textContent = t("nothing_due");
   try {
     const all = await api.dueCards(getLearnerId());
     const langs = Object.keys(all.due_by_language || {});
@@ -152,19 +155,32 @@ export async function loadReview(choice = null) {
     renderChips($("review-languages"), langs.length > 1 ? items : [], language, (v) => { setLanguage(v); loadReview(v); });
     queue = langs.length > 1 ? (await api.dueCards(getLearnerId(), language)).cards : all.cards;
   } catch (e) {
-    console.error(e);
     queue = [];
+    notify(t("t_review_load_fail"), e.message, "failed");
+    showCard();
+    $("review-empty").querySelector("h2").textContent = t("t_review_load_fail");
+    $("review-empty").querySelector("p").textContent = e.message;
+    $("retry-review").classList.remove("hidden");
+    return;
   }
   showCard();
 }
 
 async function playCurrent() {
   if (!current) return;
-  if (current.audio_b64 === undefined) {
-    const { audio_b64 } = await api.cardAudio(current.card_id);
-    current.audio_b64 = audio_b64;
+  const button = $("play-audio");
+  button.disabled = true;
+  try {
+    if (current.audio_b64 === undefined) {
+      const { audio_b64 } = await api.cardAudio(current.card_id);
+      current.audio_b64 = audio_b64;
+    }
+    await playBase64(current.audio_b64);
+  } catch (e) {
+    notify(t("t_audio_fail"), e.message, "failed");
+  } finally {
+    button.disabled = false;
   }
-  playBase64(current.audio_b64);
 }
 
 export function initReview() {
@@ -174,6 +190,7 @@ export function initReview() {
   });
   $("show-answer").onclick = () => reveal("");
   $("play-audio").onclick = playCurrent;
+  $("retry-review").onclick = () => loadReview(language);
   document.querySelectorAll("#ratings button").forEach((b) => { b.onclick = () => rate(Number(b.dataset.rating)); });
 
   onUiLanguageChange(() => {

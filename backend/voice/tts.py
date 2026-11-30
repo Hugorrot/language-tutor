@@ -1,15 +1,17 @@
-"""Text to speech. Owner: voice pipeline.
-
-TODO (day 5-7): streaming. First version returns the whole MP3 at once. To cut latency,
-split the tutor reply into sentences and synthesize/send the first sentence immediately.
-"""
+"""Text to speech, including sentence chunks for incremental playback."""
 import base64
 import hashlib
+import re
 
 import config
 from tutor import llm
 
 CACHE_DIR = config.AUDIO_CACHE_DIR
+
+
+def sentences(text: str) -> list[str]:
+    """Keep punctuation in each chunk; a short reply without punctuation is one chunk."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=\S)", text.strip()) if s.strip()]
 
 
 def text_to_speech(text: str, language: str) -> bytes:

@@ -3,9 +3,13 @@
 The evaluation (eval/eval_errors.py) calls extract_errors() directly, so keep its signature stable.
 """
 from pydantic import ValidationError
+import logging
 
 from schemas import LearnerError
 from tutor import llm
+
+log = logging.getLogger(__name__)
+MALFORMED_ITEMS = {"count": 0}
 
 
 def extract_errors(transcript: str, target_language: str, explanation_language: str,
@@ -20,11 +24,16 @@ def extract_errors(transcript: str, target_language: str, explanation_language: 
     data = llm.call_llm_json([{"role": "user", "content": prompt}], model=model)
 
     errors: list[LearnerError] = []
-    for item in data.get("errors", []):
+    items = data.get("errors", []) if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        MALFORMED_ITEMS["count"] += 1
+        log.warning("Error extraction returned a non-list errors field")
+        return []
+    for item in items:
         try:
             errors.append(LearnerError(**item))
-        except ValidationError:
-            # Skip malformed items instead of failing the whole session.
-            # TODO: log these so we can count them in the evaluation.
+        except (ValidationError, TypeError):
+            MALFORMED_ITEMS["count"] += 1
+            log.warning("Skipping malformed error extraction item")
             continue
     return errors
