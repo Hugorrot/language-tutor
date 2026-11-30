@@ -8,6 +8,9 @@ For each mistake below, create 1 or 2 cards:
 Rules:
 - Keep sentences short and at {level} level.
 - Every "back" must be unambiguous: only one correct answer.
+- For a cloze, include exactly one "___" and enough context to make its missing words unique.
+- Do not offer alternatives separated by "/" or "or". If the context permits several answers,
+  choose a different sentence or a reverse card.
 - "explanation" is one short sentence in {explanation_language}.
 - "error_index" is the number of the mistake the card comes from.
 

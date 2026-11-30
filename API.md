@@ -27,7 +27,7 @@ Response:
 Response:
 ```json
 { "learner_id": 1, "name": "Lucía", "target_language": "Italian", "explanation_language": "English",
-  "goal": "Erasmus", "level": "A2", "languages": ["Italian", "French"],
+  "goal": "Erasmus", "level": "A2", "voice_enabled": true, "languages": ["Italian", "French"],
   "supported_languages": ["Italian", "Spanish", "French", "English", "German", "Portuguese"] }
 ```
 A learner can practise several languages. `target_language` is the language of their most recent
@@ -61,6 +61,8 @@ An unknown level is refused (422), an unsupported language too (400).
 
 ### `POST /api/session/start`
 Starts a session. The planner picks today's targets (due cards, failed cards, weak points) and the tutor greets.
+Use `scenario: "placement conversation"` to start a four-question placement conversation. Its
+questions increase in difficulty; it has no practice targets and does not create cards.
 
 Request (`target_language` optional: default = the learner's last language; 400 if not supported):
 ```json
@@ -87,8 +89,18 @@ Response:
 ```
 `memory` = time to retrieve related memories from the vector DB for this turn (0 when `MEMORY_MODE` is not `vector`).
 
+### `POST /api/session/turn/stream`
+Accepts the same multipart fields as `/api/session/turn`. Returns newline-delimited JSON events:
+`{"type":"reply","user_text":"...","tutor_text":"..."}` followed by one
+`{"type":"audio","audio_b64":"..."}` per tutor sentence, then
+`{"type":"done","timings_ms":{...}}`. An `audio_error` event means speech failed but the text
+turn was saved. The browser plays the first sentence while later sentences are synthesized.
+
 ### `POST /api/session/end`
 Ends the session: extracts errors, updates the learner profile, generates cards.
+For placement, the response also includes `placement_result: {"level":"B1","language":"Italian"}`
+after at least four learner answers and twelve words in total. The level is saved for this language.
+An early exit returns `placement_result: null` and leaves the level unchanged.
 
 Request:
 ```json

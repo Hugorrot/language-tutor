@@ -481,13 +481,21 @@ const STRINGS = {
 };
 
 let ui = "English";
+const PLACEMENT = {
+  English: { sc_placement: "Find my level", placement_done: "Your estimated level is {level}. It is saved in your profile.", placement_incomplete: "Answer four questions to get a level estimate. Your level was not changed.", t_audio_fail: "Audio unavailable", t_review_load_fail: "Could not load your cards", retry: "Retry", text_only_hint: "Voice needs a speech provider. Please type your message in text-only mode." },
+  Italian: { sc_placement: "Scopri il mio livello", placement_done: "Il tuo livello stimato è {level}. È salvato nel profilo.", placement_incomplete: "Rispondi a quattro domande per stimare il livello. Il livello non è cambiato." },
+  Spanish: { sc_placement: "Descubrir mi nivel", placement_done: "Tu nivel estimado es {level}. Se guardó en tu perfil.", placement_incomplete: "Responde a cuatro preguntas para estimar tu nivel. Tu nivel no cambió." },
+  French: { sc_placement: "Évaluer mon niveau", placement_done: "Ton niveau estimé est {level}. Il est enregistré dans ton profil.", placement_incomplete: "Réponds à quatre questions pour estimer ton niveau. Il n'a pas changé." },
+  German: { sc_placement: "Mein Niveau bestimmen", placement_done: "Dein geschätztes Niveau ist {level}. Es ist im Profil gespeichert.", placement_incomplete: "Beantworte vier Fragen für eine Einstufung. Dein Niveau wurde nicht geändert." },
+  Portuguese: { sc_placement: "Descobrir meu nível", placement_done: "Seu nível estimado é {level}. Ele foi salvo no perfil.", placement_incomplete: "Responda a quatro perguntas para estimar seu nível. Seu nível não mudou." },
+};
 const listeners = [];
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];
 
 export function t(key, vars = {}) {
-  const s = STRINGS[ui][key] ?? STRINGS.English[key] ?? key;
+  const s = PLACEMENT[ui]?.[key] ?? STRINGS[ui][key] ?? PLACEMENT.English[key] ?? STRINGS.English[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 }
 

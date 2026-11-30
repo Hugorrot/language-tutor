@@ -40,7 +40,18 @@ Open <http://localhost:8000>.
 
 - **No API key, or you don't want to spend money?** Put `FAKE_LLM=1` in `backend/.env`: everything works
   with canned answers (see [Offline mode](#offline-mode-no-api-key-no-cost)).
+- **Free real chat, typed messages:** set `TEXT_ONLY=1`, `OPENROUTER_API_KEY=...`, and
+  `LLM_MODEL=openrouter/free` in `backend/.env`. The conversation and extraction use a free
+  OpenRouter model; embeddings are local approximations and voice input/output is unavailable.
+  Data is isolated under `backend/data/text_only/`. Free model quotas are limited and
+  `openrouter/free` can route to different models, so do not use this mode for final evaluation.
 - **Real tutor:** put the shared key in `OPENAI_API_KEY` in `backend/.env` and remove `FAKE_LLM`.
+
+To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
+screen, answer four questions, and check Profile; then start a normal session, make a mistake,
+end it, and review the resulting card. Real speech streaming and latency require a real voice
+provider. With the backend running, `python eval/compare_streaming.py` compares three identical
+text turns with whole-reply and sentence-by-sentence audio; it makes paid calls.
 - **Black, empty page?** The frontend is not built: step 2 creates `frontend/generated/`, which is not in git.
 
 The sections below explain each step in more detail.

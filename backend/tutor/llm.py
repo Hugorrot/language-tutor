@@ -17,6 +17,18 @@ import config
 from tutor import fake_llm
 
 _client: OpenAI | None = None
+_chat_client: OpenAI | None = None
+
+
+def chat_client() -> OpenAI:
+    global _chat_client
+    if config.TEXT_ONLY and not config.FAKE_LLM:
+        if not config.OPENROUTER_API_KEY:
+            raise RuntimeError("OPENROUTER_API_KEY is missing. Set it in backend/.env for text-only mode.")
+        if _chat_client is None:
+            _chat_client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.OPENROUTER_API_KEY)
+        return _chat_client
+    return client()
 
 
 def client() -> OpenAI:
@@ -43,7 +55,7 @@ def call_llm(messages: list[dict], model: str | None = None, json_mode: bool = F
     kwargs = {"model": model or config.LLM_MODEL, "messages": messages}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
-    resp = client().chat.completions.create(**kwargs)
+    resp = chat_client().chat.completions.create(**kwargs)
     usage = getattr(resp, "usage", None)
     _record("chat", kwargs["model"], getattr(usage, "prompt_tokens", 0) or 0,
             getattr(usage, "completion_tokens", 0) or 0)
@@ -87,6 +99,8 @@ def synthesize(text: str, instructions: str | None = None) -> bytes:
     if config.FAKE_LLM:
         _record("tts", "fake", chars=len(text), estimated=True)
         return b""
+    if config.TEXT_ONLY:
+        return b""  # real chat, no paid TTS; learner can read the response
     _record("tts", config.TTS_MODEL, chars=len(text))
     kwargs = {"model": config.TTS_MODEL, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
     if instructions:
@@ -102,6 +116,9 @@ def embed(texts: list[str]) -> list[list[float]]:
     if config.FAKE_LLM:
         _record_estimate("embedding", "".join(texts), "")
         return fake_llm.embed(texts)
+    if config.TEXT_ONLY:
+        _record_estimate("embedding", "".join(texts), "")
+        return fake_llm.embed(texts)  # local vectors; separate DB from real OpenAI embeddings
     resp = client().embeddings.create(model=config.EMBEDDING_MODEL, input=texts)
     _record("embedding", config.EMBEDDING_MODEL, getattr(getattr(resp, "usage", None), "prompt_tokens", 0) or 0)
     return [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]

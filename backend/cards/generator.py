@@ -1,10 +1,25 @@
 """Errors -> flashcards. Owner: errors & cards."""
 import json
+import logging
+import re
 
 from pydantic import ValidationError
 
 from schemas import CardDraft, LearnerError
 from tutor import llm
+
+log = logging.getLogger(__name__)
+
+
+def _usable_card(card: CardDraft) -> bool:
+    """Reject structurally ambiguous cards before they reach the review queue."""
+    front, back = card.front.strip(), card.back.strip()
+    if not front or not back or front == back:
+        return False
+    if card.kind == "cloze":
+        # Exactly one gap, with a single answer rather than alternatives.
+        return front.count("___") == 1 and not re.search(r"\s(?:or|oppure)\s|[/|]", back, re.I)
+    return "___" not in front
 
 
 def generate_cards(errors: list[LearnerError], error_ids: list[int], target_language: str,
@@ -23,13 +38,26 @@ def generate_cards(errors: list[LearnerError], error_ids: list[int], target_lang
     data = llm.call_llm_json([{"role": "user", "content": prompt}])
 
     cards: list[CardDraft] = []
-    for item in data.get("cards", []):
-        idx = item.pop("error_index", None)
-        try:
-            card = CardDraft(**item)
-        except ValidationError:
+    items = data.get("cards", []) if isinstance(data, dict) else []
+    if not isinstance(items, list):
+        log.warning("Skipping non-list flashcard output")
+        return []
+    for item in items:
+        if not isinstance(item, dict):
+            log.warning("Skipping malformed flashcard item")
             continue
-        if isinstance(idx, int) and 0 <= idx < len(error_ids):
-            card.error_id = error_ids[idx]
+        idx = item.get("error_index")
+        if type(idx) is not int or not 0 <= idx < len(error_ids):
+            log.warning("Skipping flashcard with missing or invalid error_index")
+            continue
+        try:
+            card = CardDraft(**{k: v for k, v in item.items() if k != "error_index"})
+        except ValidationError:
+            log.warning("Skipping malformed flashcard fields")
+            continue
+        if not _usable_card(card):
+            log.warning("Skipping empty or structurally ambiguous flashcard")
+            continue
+        card.error_id = error_ids[idx]
         cards.append(card)
     return cards

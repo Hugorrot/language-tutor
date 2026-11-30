@@ -2,12 +2,27 @@
 import json
 
 import config
+from analysis import placement
 from data import db
 from tutor import llm, planner
 
 
 def build_system_prompt(learner: dict, session: dict, extra_memory: str = "") -> str:
     """extra_memory: memories retrieved for this turn (see planner.turn_memory)."""
+    if session["scenario"] == placement.SCENARIO:
+        turns = sum(m["role"] == "user" for m in db.get_messages(session["id"]))
+        stage = min(turns + 1, 4)
+        return (
+            f"You are a warm, patient {learner['target_language']} tutor having a spoken conversation "
+            "for a short CEFR placement assessment.\n"
+            f"- Name: {learner['name']}\n- Scenario: {placement.SCENARIO}\n"
+            "Ask one open question at a time in the target language. Do not reveal or guess a level. "
+            "Do not correct or answer for the learner. Keep replies short. "
+            "Stage 1: introduce yourself and daily life (A1). Stage 2: describe yesterday (A2). "
+            "Stage 3: explain an opinion or experience (B1). Stage 4: discuss a hypothetical choice "
+            "and give reasons (B2). Adapt wording naturally but increase difficulty. "
+            f"The next question is stage {stage}. Ask it without naming the stage."
+        )
     targets = json.loads(session.get("targets") or "[]")
     memory = "\n\n".join(part for part in (session.get("memory") or "", extra_memory) if part)
     return llm.load_prompt(
