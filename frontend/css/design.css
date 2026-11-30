@@ -381,17 +381,18 @@ select[hidden] { display: none !important; }
 .home .eyebrow { font-size: 14px; color: var(--muted); text-transform: capitalize; margin: 0; }
 .home .title { font-size: clamp(54px, 7vw, 96px); margin: 14px 0 12px; }
 #home-sub { font-size: 16px; margin: 0 0 52px; }
-.home-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.home-cards { display: block; border-top: 1px solid var(--line-strong); }
 .home-card {
-  position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 170px; padding: 24px 24px 22px;
-  border: 1px solid var(--line); border-radius: 5px; background: #15363acc; color: var(--ink); text-decoration: none;
-  transition: border-color .2s, background .2s, transform .2s;
+  position: relative; display: grid; grid-template-columns: minmax(115px, .6fr) minmax(0, 2fr) auto;
+  align-items: baseline; gap: 22px; min-height: 85px; padding: 19px 8px;
+  border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
+  transition: background .2s, padding .2s;
 }
-.home-card:hover { border-color: var(--accent); background: #1b4044; transform: translateY(-2px); }
+.home-card:hover, .home-card:focus-visible { background: #1b404477; padding-left: 16px; }
 .home-card-label { font-size: 13px; color: var(--muted); letter-spacing: .02em; }
-.home-card strong { font-family: 'Instrument Serif', Georgia, serif; font-size: 27px; font-weight: 400; line-height: 1.2; }
-.home-card-meta { margin-top: auto; font-size: 13px; color: var(--accent-2); }
-.home-card-arrow { position: absolute; top: 20px; right: 22px; color: var(--muted); font-size: 18px; }
+.home-card strong { font-family: 'Instrument Serif', Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.2; }
+.home-card-meta { grid-column: 2; font-size: 13px; color: var(--accent-2); }
+.home-card-arrow { grid-column: 3; grid-row: 1; color: var(--muted); font-size: 18px; }
 .home-card:hover .home-card-arrow { color: var(--accent-2); }
 .home-api-settings { position: absolute; top: 4vh; right: 0; z-index: 15; }
 .home-api-settings > summary { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; cursor: pointer; color: var(--muted); border: 1px solid transparent; border-radius: 50%; list-style: none; }
@@ -420,7 +421,8 @@ select[hidden] { display: none !important; }
 .learning-record-details dd { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; }
 @media (max-width: 760px) {
   .learning-record { grid-template-columns: 1fr; gap: 12px; }
-  .home-cards { grid-template-columns: 1fr; }
-  .home-card { min-height: 0; }
+  .home-card { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; min-height: 0; }
+  .home-card strong, .home-card-meta { grid-column: 1; }
+  .home-card-arrow { grid-column: 2; grid-row: 1 / span 2; }
   .home .title { font-size: 50px; }
 }
