@@ -590,6 +590,12 @@ Object.assign(PLACEMENT.Spanish, { interface_language: "Idioma de la interfaz" }
 Object.assign(PLACEMENT.French, { interface_language: "Langue de l'interface" });
 Object.assign(PLACEMENT.German, { interface_language: "Sprache der Oberfläche" });
 Object.assign(PLACEMENT.Portuguese, { interface_language: "Idioma da interface" });
+Object.assign(PLACEMENT.English, { mistake_count_one: "1 time", mistake_count_other: "{n} times" });
+Object.assign(PLACEMENT.Italian, { mistake_count_one: "1 volta", mistake_count_other: "{n} volte" });
+Object.assign(PLACEMENT.Spanish, { mistake_count_one: "1 vez", mistake_count_other: "{n} veces" });
+Object.assign(PLACEMENT.French, { mistake_count_one: "1 fois", mistake_count_other: "{n} fois" });
+Object.assign(PLACEMENT.German, { mistake_count_one: "1 Mal", mistake_count_other: "{n} Mal" });
+Object.assign(PLACEMENT.Portuguese, { mistake_count_one: "1 vez", mistake_count_other: "{n} vezes" });
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];

@@ -36,7 +36,6 @@ export async function loadProgress(choice = null) {
   renderChips($("progress-languages"),
     p.languages.length > 1 ? p.languages.map((l) => ({ value: l, label: langName(l) })) : [],
     language, (v) => { setLanguage(v); loadProgress(v); });     // stays chosen in every section
-  $("progress-title").textContent = t("level_title", { lang: langName(p.language), level: p.level });
 
   last = p;
   renderStats(p);
@@ -59,9 +58,8 @@ export async function loadProgress(choice = null) {
     const rule = document.createElement("span");
     rule.textContent = e.rule;
     const meta = document.createElement("span");
-    meta.className = "chip" + (e.fixed ? " fixed" : "");
-    const where = e.sessions > 1 ? ` · ${t("in_sessions", { n: e.sessions })}` : "";
-    meta.textContent = e.fixed ? t("fixed") : `${e.count}×${where}`;
+    meta.className = "mistake-count";
+    meta.textContent = e.fixed ? t("fixed") : t(e.count === 1 ? "mistake_count_one" : "mistake_count_other", { n: e.count });
     head.append(rule, meta);
     const details = document.createElement("ul");
     details.className = "occurrences hidden";
