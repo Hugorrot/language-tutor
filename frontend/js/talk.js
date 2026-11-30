@@ -196,6 +196,7 @@ async function startSession() {
 async function sendTurn(payload) {
   if (busy || recording || !sessionId) return;
   busy = true;
+  let playedAudioChunk = false;
   setOrb("thinking");
   setStatus("");
   if (payload.text) caption("caption-user", payload.text);
@@ -211,9 +212,10 @@ async function sendTurn(payload) {
           await speakInBrowser(event.tutor_text, getLanguage(), getAudioPreferences().playbackRate);
           setOrb("thinking");
         }
-      } else if (event.type === "audio" && event.audio_b64 && getAudioPreferences().autoPlay) {
+      } else if (event.type === "audio" && event.audio_b64 && !browserFallback && getAudioPreferences().autoPlay) {
         setOrb("speaking");
         await playBase64(event.audio_b64);
+        playedAudioChunk = true;
         setOrb("thinking");
       } else if (event.type === "done") {
         setStatus(`${(event.timings_ms.total / 1000).toFixed(1)} s`);
@@ -221,7 +223,8 @@ async function sendTurn(payload) {
         const canSwitch = !browserFallback && browserSpeechAvailable();
         if (canSwitch) {
           browserFallback = true;
-          await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
+          if (!playedAudioChunk && getAudioPreferences().autoPlay)
+            await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
         }
         notify(t("t_audio_fail"), event.message || t("voice_fallback"), "failed");
       }
