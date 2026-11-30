@@ -100,6 +100,14 @@ turn was saved. The browser plays the first sentence while later sentences are s
 Ends the session: extracts errors, updates the learner profile, generates cards.
 For placement, the response also includes `placement_result: {"level":"B1","language":"Italian"}`
 after at least four learner answers and twelve words in total. The level is saved for this language.
+  Completed results are cached: retrying the same session returns the original result without
+  generating duplicate errors or cards. A failed request can be retried from the live conversation.
+
+### `GET /api/session/active?learner_id=1`
+  Returns the most recent unfinished conversation and its messages, or `{ "session": null }`.
+
+### `DELETE /api/session/{session_id}?learner_id=1`
+  Discards an unfinished conversation. A partially analysed session must be finished instead.
 An early exit returns `placement_result: null` and leaves the level unchanged.
 
 Request:
@@ -126,6 +134,10 @@ changes until the learner accepts it with `PATCH /api/learner/{learner_id}`.
 
 ### `DELETE /api/cards/{card_id}`
 The learner removes a generated card they don't want. Response: `{ "ok": true }`
+
+### `PATCH /api/cards/{card_id}`
+  Updates `front`, `back`, and `explanation` while preserving the card's review schedule.
+  A cloze card must have exactly one `___` gap.
 
 ---
 

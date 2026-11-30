@@ -57,3 +57,9 @@ class SessionEnd(BaseModel):
 class ReviewAnswer(BaseModel):
     card_id: int
     rating: Literal[1, 2, 3, 4]   # 1 Again, 2 Hard, 3 Good, 4 Easy
+
+
+class CardUpdate(BaseModel):
+    front: str
+    back: str
+    explanation: str = ""

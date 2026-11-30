@@ -26,7 +26,8 @@ def text_to_speech_b64(text: str, language: str) -> str:
 def cached_tts_b64(text: str, language: str) -> str:
     """Same as text_to_speech_b64 but cached on disk. Use it for flashcards, which are replayed."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha1(f"{language}|{config.TTS_VOICE}|{text}".encode()).hexdigest()
+    model = config.OPENROUTER_TTS_MODEL if config.TEXT_ONLY and config.OPENROUTER_VOICE else config.TTS_MODEL
+    key = hashlib.sha1(f"{model}|{language}|{config.TTS_VOICE}|{text}".encode()).hexdigest()
     path = CACHE_DIR / f"{key}.mp3"
     if not path.exists():
         path.write_bytes(text_to_speech(text, language))

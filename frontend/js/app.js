@@ -1,6 +1,6 @@
 // Entry point: profiles, onboarding, interface language and tab switching. Each tab lives in its own file.
 import { api, USE_MOCK } from "./api.js";
-import { initTalk, leaveConversation, renderLanguagePicker } from "./talk.js";
+import { initTalk, leaveConversation, loadActiveConversation, renderLanguagePicker } from "./talk.js";
 import { initReview, loadReview } from "./review.js";
 import { loadProgress } from "./progress.js";
 import { initProfile, loadProfile } from "./profile.js";
@@ -92,7 +92,10 @@ function showTab(name) {
   window.dispatchEvent(new CustomEvent("tutor:view", { detail: name }));
   if (!getLearnerId()) return;
   if (name === "home") loadHome();
-  if (name === "talk" && !$("talk-setup").classList.contains("hidden")) renderLanguagePicker();   // language chosen elsewhere
+  if (name === "talk" && !$("talk-setup").classList.contains("hidden")) {
+    renderLanguagePicker();
+    loadActiveConversation();
+  }
   if (name === "review") loadReview();
   if (name === "progress") loadProgress();
   if (name === "profile") loadProfile();

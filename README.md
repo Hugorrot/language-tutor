@@ -42,9 +42,21 @@ Open <http://localhost:8000>.
   with canned answers (see [Offline mode](#offline-mode-no-api-key-no-cost)).
 - **Free real chat, typed messages:** set `TEXT_ONLY=1`, `OPENROUTER_API_KEY=...`, and
   `LLM_MODEL=openrouter/free` in `backend/.env`. The conversation and extraction use a free
-  OpenRouter model; embeddings are local approximations and voice input/output is unavailable.
+  OpenRouter model; embeddings are local approximations. Voice is off until enabled below.
   Data is isolated under `backend/data/text_only/`. Free model quotas are limited and
   `openrouter/free` can route to different models, so do not use this mode for final evaluation.
+- **Voice with the same OpenRouter key:** add `OPENROUTER_VOICE=1` to the above settings.
+  Audio uses `openai/whisper-1` for transcription and `openai/gpt-4o-mini-tts-2025-12-15`
+  for speech. These models are billed separately; free chat quotas do not cover speech.
+  The default voice is `alloy`. You can override `OPENROUTER_ASR_MODEL`,
+  `OPENROUTER_TTS_MODEL`, and `TTS_VOICE` with compatible models and voices.
+  If the speech account has no balance, typed chat still works; a failed opening audio request
+  leaves the conversation usable. Restart the backend after changing `.env`.
+
+Unfinished conversations appear on Talk after a refresh. Resume or discard one before starting
+a new session. If finishing fails because the provider is unavailable, use **Finish & save** again:
+the backend reuses saved errors and cards and returns the same result after completion. Review
+cards can be edited from the Review screen without resetting their scheduling history.
 - **Real tutor:** put the shared key in `OPENAI_API_KEY` in `backend/.env` and remove `FAKE_LLM`.
 
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk

@@ -10,6 +10,9 @@ load_dotenv(BASE_DIR / ".env")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 TEXT_ONLY = os.getenv("TEXT_ONLY", "0").strip().lower() in ("1", "true", "yes")
+OPENROUTER_VOICE = os.getenv("OPENROUTER_VOICE", "0").strip().lower() in ("1", "true", "yes")
+OPENROUTER_ASR_MODEL = os.getenv("OPENROUTER_ASR_MODEL", "openai/whisper-1")
+OPENROUTER_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15")
 
 # Offline mode: FAKE_LLM=1 replaces every OpenAI call with canned, rule-based answers
 # (tutor/fake_llm.py). No key needed and no cost: it tests the plumbing, not the tutor's quality.

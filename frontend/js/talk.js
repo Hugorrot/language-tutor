@@ -16,6 +16,7 @@ let recording = false;
 let recordingTask = null;
 let scenario = "free conversation";
 let language = null;          // chosen in the setup screen
+let pendingSession = null;
 
 const ALL_LANGUAGES = ["Italian", "Spanish", "French", "German", "Portuguese", "English"];
 
@@ -94,6 +95,44 @@ function showView(view) {
   window.dispatchEvent(new CustomEvent("tutor:view"));
 }
 
+export async function loadActiveConversation() {
+  if (sessionId || !getLearnerId()) return;
+  try {
+    pendingSession = (await api.activeSession(getLearnerId())).session;
+    if (sessionId) return;
+    $("resume-session").classList.toggle("hidden", !pendingSession);
+    if (pendingSession) $("resume-description").textContent =
+      t("resume_description", { scenario: pendingSession.scenario, lang: langName(pendingSession.language) });
+  } catch (err) { $("setup-status").textContent = t("err_prefix") + err.message; }
+}
+
+function resumeConversation() {
+  if (!pendingSession) return;
+  sessionId = pendingSession.session_id;
+  scenario = pendingSession.scenario;
+  language = pendingSession.language;
+  setLanguage(language);
+  $("live-language").dataset.lang = language;
+  $("live-language").textContent = t("speak_lang", { lang: langName(language, { inSentence: true }) });
+  $("chat").innerHTML = "";
+  for (const message of pendingSession.messages) addMessage(message.role, message.text);
+  caption("caption-tutor", pendingSession.messages.filter((m) => m.role === "tutor").at(-1)?.text || "");
+  caption("caption-user", pendingSession.messages.filter((m) => m.role === "user").at(-1)?.text || "");
+  pendingSession = null;
+  $("resume-session").classList.add("hidden");
+  showView("talk-live");
+}
+
+async function discardPending() {
+  if (!pendingSession) return;
+  try {
+    await api.discardSession(pendingSession.session_id, getLearnerId());
+    pendingSession = null;
+    $("resume-session").classList.add("hidden");
+    await loadActiveConversation();
+  } catch (err) { notify(t("t_end_fail"), err.message, "failed"); }
+}
+
 async function speak(b64) {
   if (!b64 || !getAudioPreferences().autoPlay) { setOrb("idle"); return; }
   setOrb("speaking");
@@ -102,6 +141,13 @@ async function speak(b64) {
 }
 
 async function startSession() {
+  if (pendingSession) {
+    const replace = await confirmDialog({ title: t("leave_title"), body: t("replace_session"),
+                                          ok: t("discard_session"), cancel: t("btn_cancel") });
+    if (!replace) return;
+    await discardPending();
+    if (pendingSession) return;
+  }
   $("setup-status").textContent = "";
   $("start-session").disabled = true;
   $("start-placement").disabled = true;
@@ -110,6 +156,8 @@ async function startSession() {
   try {
     const res = await api.startSession(getLearnerId(), scenario, language);
     sessionId = res.session_id;
+    pendingSession = null;
+    $("resume-session").classList.add("hidden");
     setLanguage(res.target_language);
     $("live-language").dataset.lang = res.target_language;
     $("live-language").textContent = t("speak_lang", { lang: langName(res.target_language, { inSentence: true }) });
@@ -119,6 +167,7 @@ async function startSession() {
     setStatus("");
     showView("talk-live");
     addMessage("tutor", res.tutor_text);
+    if (res.audio_error) notify(t("t_audio_fail"), t("voice_fallback"), "failed");
     await speak(res.audio_b64);
   } catch (e) {
     $("setup-status").textContent = t("err_prefix") + e.message;
@@ -282,6 +331,8 @@ export async function leaveConversation() {
   if (live) {
     await endTalking({ reason: "cancel" });
     stopPlayback();
+    try { await api.discardSession(sessionId, getLearnerId()); }
+    catch (err) { notify(t("t_end_fail"), err.message, "failed"); return false; }
     sessionId = null;
     busy = false;
     setOrb("idle");
@@ -312,6 +363,8 @@ export function initTalk() {
   $("start-placement").onclick = () => { scenario = "placement conversation"; renderScenarios(); startSession(); };
   $("end-session").onclick = endSession;
   $("new-session").onclick = () => { renderLanguagePicker(); showView("talk-setup"); };
+  $("resume-button").onclick = resumeConversation;
+  $("discard-button").onclick = discardPending;
   $("toggle-transcript").onclick = () => toggleTranscript();
   $("close-transcript").onclick = () => toggleTranscript(false);
 
@@ -326,6 +379,7 @@ export function initTalk() {
 
   renderLanguagePicker();
   setOrb("idle");
+  loadActiveConversation();
 
   // Interface language changed: redraw the parts written by JS
   onUiLanguageChange(() => {

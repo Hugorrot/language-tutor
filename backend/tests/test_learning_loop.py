@@ -16,6 +16,7 @@ from schemas import LearnerError
 from voice.tts import sentences
 from data import db
 from tutor import llm
+from fastapi import HTTPException
 
 
 def complete(coroutine):
@@ -62,12 +63,34 @@ class LearningLoopTests(unittest.TestCase):
 
     def test_openrouter_text_mode_routes_chat_and_uses_local_embeddings(self):
         with patch.object(config, "TEXT_ONLY", True), patch.object(config, "FAKE_LLM", False), \
+             patch.object(config, "OPENROUTER_VOICE", False), \
              patch.object(config, "OPENROUTER_API_KEY", "test-key"), \
              patch.object(llm, "_chat_client", None), patch.object(llm, "OpenAI") as sdk:
             llm.chat_client()
             sdk.assert_called_once_with(base_url="https://openrouter.ai/api/v1", api_key="test-key")
             self.assertTrue(llm.embed(["ciao"])[0])
             self.assertEqual(llm.synthesize("ciao"), b"")
+
+    def test_openrouter_voice_uses_speech_and_transcription_endpoints(self):
+        paths = []
+        def respond(request):
+            paths.append(request.url.path)
+            self.assertEqual(request.headers["authorization"], "Bearer test-key")
+            if request.url.path.endswith("/transcriptions"):
+                self.assertIn(b'openai/whisper-1', request.content)
+                return httpx.Response(200, json={"text": "Ciao!"})
+            payload = json.loads(request.content)
+            self.assertEqual(payload["model"], "openai/gpt-4o-mini-tts-2025-12-15")
+            self.assertEqual(payload["voice"], "alloy")
+            return httpx.Response(200, content=b"mp3-bytes", headers={"content-type": "audio/mpeg"})
+        with httpx.Client(transport=httpx.MockTransport(respond)) as http_client:
+            client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key="test-key", http_client=http_client)
+            with patch.object(config, "TEXT_ONLY", True), patch.object(config, "FAKE_LLM", False), \
+                 patch.object(config, "OPENROUTER_VOICE", True), \
+                 patch.object(llm, "chat_client", return_value=client):
+                self.assertEqual(llm.transcribe(b"audio", "speech.webm", "it"), "Ciao!")
+                self.assertEqual(llm.synthesize("Ciao!"), b"mp3-bytes")
+        self.assertEqual(paths, ["/api/v1/audio/transcriptions", "/api/v1/audio/speech"])
 
     def test_openrouter_chat_request_and_response_contract(self):
         requests = []
@@ -162,6 +185,50 @@ class LearningLoopTests(unittest.TestCase):
             batch = api.review_due(learner_id, "Italian")
             self.assertEqual(len(batch["cards"]), 20)
             self.assertGreater(batch["due_count"], 20)
+
+    def test_resume_retry_and_edit_without_duplicate_cards(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, \
+             patch.object(db, "DB_PATH", Path(tmp) / "test.db"), \
+             patch.object(config, "FAKE_LLM", True), patch.object(config, "MEMORY_MODE", "sql"):
+            api.startup()
+            learner_id = api.create_learner(api.LearnerCreate(name="Test"))["learner_id"]
+            session_id = api.start_session(api.SessionStart(learner_id=learner_id))["session_id"]
+            complete(api.session_turn(session_id=session_id, text="Ieri ho andato al cinema.", audio=None))
+            active = api.active_session(learner_id)["session"]
+            self.assertEqual(active["session_id"], session_id)
+            self.assertEqual(len(active["messages"]), 3)
+            with patch.object(api, "generate_cards", side_effect=RuntimeError("Provider unavailable")):
+                with self.assertRaises(RuntimeError):
+                    api.end_session(api.SessionEnd(session_id=session_id))
+            self.assertEqual(db.query_one("SELECT COUNT(*) AS n FROM errors")["n"], 1)
+            first = api.end_session(api.SessionEnd(session_id=session_id))
+            again = api.end_session(api.SessionEnd(session_id=session_id))
+            self.assertEqual(first, again)
+            self.assertEqual(db.query_one("SELECT COUNT(*) AS n FROM errors")["n"], 1)
+            self.assertEqual(db.query_one("SELECT COUNT(*) AS n FROM cards")["n"], len(first["cards"]))
+            self.assertIsNone(api.active_session(learner_id)["session"])
+            card_id = first["cards"][0]["card_id"]
+            updated = api.update_card(card_id, api.CardUpdate(front="___ andato", back="sono", explanation="Corrected"))
+            self.assertEqual(updated["explanation"], "Corrected")
+            with self.assertRaises(HTTPException):
+                api.update_card(card_id, api.CardUpdate(front="No gap", back="sono"))
+
+            discarded_id = api.start_session(api.SessionStart(learner_id=learner_id))["session_id"]
+            self.assertTrue(api.discard_session(discarded_id, learner_id)["ok"])
+            self.assertEqual(api.progress(learner_id)["sessions"], 1)
+            self.assertIsNone(api.active_session(learner_id)["session"])
+
+            with patch.object(api.tts, "text_to_speech_b64", side_effect=RuntimeError("Speech unavailable")):
+                next_session = api.start_session(api.SessionStart(learner_id=learner_id))
+            self.assertTrue(next_session["audio_error"])
+            self.assertEqual(api.active_session(learner_id)["session"]["session_id"], next_session["session_id"])
+            complete(api.session_turn(session_id=next_session["session_id"], text="Ieri ho andato al cinema.", audio=None))
+            with patch.object(api, "session_summary", side_effect=RuntimeError("Provider outage")):
+                with self.assertRaises(RuntimeError):
+                    api.end_session(api.SessionEnd(session_id=next_session["session_id"]))
+            cards_before = db.query_one("SELECT COUNT(*) AS n FROM cards")["n"]
+            api.end_session(api.SessionEnd(session_id=next_session["session_id"]))
+            self.assertEqual(db.query_one("SELECT COUNT(*) AS n FROM cards")["n"], cards_before)
 
 if __name__ == "__main__":
     unittest.main()

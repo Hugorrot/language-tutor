@@ -84,12 +84,16 @@ def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = No
         text = fake_llm.transcribe()
         _record_estimate("asr", "", text)
         return text
-    kwargs = {"model": config.ASR_MODEL, "file": (filename, audio_bytes)}
+    router = config.TEXT_ONLY and config.OPENROUTER_VOICE
+    if config.TEXT_ONLY and not router:
+        raise RuntimeError("Voice is disabled. Set OPENROUTER_VOICE=1 to use OpenRouter speech models.")
+    model = config.OPENROUTER_ASR_MODEL if router else config.ASR_MODEL
+    kwargs = {"model": model, "file": (filename, audio_bytes)}
     if language_code:
         kwargs["language"] = language_code
-    resp = client().audio.transcriptions.create(**kwargs)
+    resp = (chat_client() if router else client()).audio.transcriptions.create(**kwargs)
     usage = getattr(resp, "usage", None)    # token usage is reported by the gpt-4o-*-transcribe models
-    _record("asr", config.ASR_MODEL, getattr(usage, "input_tokens", 0) or 0,
+    _record("asr", model, getattr(usage, "input_tokens", 0) or 0,
             getattr(usage, "output_tokens", 0) or 0)
     return resp.text.strip()
 
@@ -99,13 +103,15 @@ def synthesize(text: str, instructions: str | None = None) -> bytes:
     if config.FAKE_LLM:
         _record("tts", "fake", chars=len(text), estimated=True)
         return b""
-    if config.TEXT_ONLY:
+    if config.TEXT_ONLY and not config.OPENROUTER_VOICE:
         return b""  # real chat, no paid TTS; learner can read the response
-    _record("tts", config.TTS_MODEL, chars=len(text))
-    kwargs = {"model": config.TTS_MODEL, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
-    if instructions:
+    router = config.TEXT_ONLY and config.OPENROUTER_VOICE
+    model = config.OPENROUTER_TTS_MODEL if router else config.TTS_MODEL
+    _record("tts", model, chars=len(text))
+    kwargs = {"model": model, "voice": config.TTS_VOICE, "input": text, "response_format": "mp3"}
+    if instructions and not router:
         kwargs["instructions"] = instructions   # supported by the gpt-4o-mini-tts family
-    resp = client().audio.speech.create(**kwargs)
+    resp = (chat_client() if router else client()).audio.speech.create(**kwargs)
     return resp.content
 
 

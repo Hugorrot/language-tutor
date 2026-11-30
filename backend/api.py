@@ -4,6 +4,7 @@ Run from the backend/ folder:  uvicorn api:app --reload
 """
 import json
 import time
+import threading
 
 from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,13 +19,14 @@ from cards import scheduler
 from cards.generator import generate_cards
 from data import db
 from memory import concepts, retrieval
-from schemas import LearnerCreate, LearnerUpdate, ReviewAnswer, SessionEnd, SessionStart
+from schemas import CardUpdate, LearnerCreate, LearnerError, LearnerUpdate, ReviewAnswer, SessionEnd, SessionStart
 from tutor import conversation, planner
 from tutor.llm import Timer
 from voice import asr, tts
 
 app = FastAPI(title="Voice Language Tutor")
 api = APIRouter(prefix="/api")
+_finish_lock = threading.Lock()
 
 # Lets the frontend run on another local dev server (e.g. VS Code Live Server) during development.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -82,7 +84,7 @@ def get_learner(learner_id: int):
     return {"learner_id": l["id"], "name": l["name"], "target_language": l["target_language"],
             "explanation_language": l["explanation_language"], "goal": l["goal"],
             "level": db.get_level(l["id"], l["target_language"]),
-            "voice_enabled": not (config.TEXT_ONLY and not config.FAKE_LLM),
+            "voice_enabled": config.FAKE_LLM or not config.TEXT_ONLY or config.OPENROUTER_VOICE,
             "languages": db.languages_of(l["id"]),
             "supported_languages": list(config.SUPPORTED_LANGUAGES)}
 
@@ -132,9 +134,39 @@ def start_session(body: SessionStart):
 
     tutor_text = conversation.opening_line(learner, session)
     db.add_message(session_id, "tutor", tutor_text)
-    audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
+    try:
+        audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
+        audio_error = False
+    except Exception:
+        audio_b64 = ""  # a speech provider outage must not strand a started conversation
+        audio_error = True
     return {"session_id": session_id, "tutor_text": tutor_text, "audio_b64": audio_b64, "targets": targets,
-            "target_language": language, "level": learner["level"]}
+            "target_language": language, "level": learner["level"], "audio_error": audio_error}
+
+
+@api.get("/session/active")
+def active_session(learner_id: int):
+    _learner_or_404(learner_id)
+    session = db.query_one("""SELECT * FROM sessions WHERE learner_id = ? AND ended_at IS NULL
+                              AND discarded = 0 ORDER BY id DESC LIMIT 1""", (learner_id,))
+    if not session:
+        return {"session": None}
+    return {"session": {"session_id": session["id"], "scenario": session["scenario"],
+                        "language": session["language"], "messages": db.get_messages(session["id"]),
+                        "targets": json.loads(session.get("targets") or "[]")}}
+
+
+@api.delete("/session/{session_id}")
+def discard_session(session_id: int, learner_id: int):
+    session = _session_or_404(session_id)
+    if session["learner_id"] != learner_id:
+        raise HTTPException(404, "Session not found")
+    if session["ended_at"]:
+        raise HTTPException(409, "This conversation is already finished")
+    if db.query_one("SELECT id FROM errors WHERE session_id = ? LIMIT 1", (session_id,)):
+        raise HTTPException(409, "This conversation has analysis in progress. Retry finishing it instead.")
+    db.execute("UPDATE sessions SET discarded = 1, ended_at = datetime('now') WHERE id = ?", (session_id,))
+    return {"ok": True}
 
 
 @api.post("/session/turn")
@@ -157,7 +189,7 @@ async def _prepare_turn(session_id: int, text: str | None, audio: UploadFile | N
                         session: dict, learner: dict) -> tuple[str, str, dict]:
     timings = {"asr": 0, "memory": 0, "llm": 0, "tts": 0}
     if audio is not None:
-        if config.TEXT_ONLY and not config.FAKE_LLM:
+        if config.TEXT_ONLY and not config.FAKE_LLM and not config.OPENROUTER_VOICE:
             raise HTTPException(400, "Microphone input needs a speech-to-text provider. Type your message in text-only mode.")
         audio_bytes = await audio.read()
         with Timer() as t:
@@ -211,7 +243,19 @@ async def session_turn_stream(session_id: int = Form(...), text: str | None = Fo
 
 @api.post("/session/end")
 def end_session(body: SessionEnd):
+    # A retry must return the same result; concurrent clicks must not create duplicate cards.
+    with _finish_lock:
+        return _finish_session(body)
+
+
+def _finish_session(body: SessionEnd):
     session = _session_or_404(body.session_id)
+    if session["discarded"]:
+        raise HTTPException(409, "This conversation was discarded")
+    if session["result_json"]:
+        return json.loads(session["result_json"])
+    if session["ended_at"]:
+        raise HTTPException(409, "This conversation was already finished")
     learner = db.learner_for_session(session)
     lang, expl, level = learner["target_language"], learner["explanation_language"], learner["level"]
 
@@ -219,27 +263,36 @@ def end_session(body: SessionEnd):
     if session["scenario"] == placement.SCENARIO:
         learner_turns = [m["text"] for m in db.get_messages(session["id"]) if m["role"] == "user"]
         result = placement.finish_placement(learner["id"], lang, transcript, learner_turns)
-        db.execute("UPDATE sessions SET ended_at = datetime('now'), summary = ? WHERE id = ?",
-                   (f"Placement estimate: {result['level']}" if result else "Placement incomplete", session["id"]))
-        return {"summary": "", "errors": [], "cards": [], "level_suggestion": None,
-                "placement_result": result}
+        output = {"summary": "", "errors": [], "cards": [], "level_suggestion": None,
+                  "placement_result": result}
+        db.execute("UPDATE sessions SET ended_at = datetime('now'), summary = ?, result_json = ? WHERE id = ?",
+                   (f"Placement estimate: {result['level']}" if result else "Placement incomplete",
+                    json.dumps(output), session["id"]))
+        return output
     if "LEARNER:" not in transcript:
-        db.execute("UPDATE sessions SET ended_at = datetime('now') WHERE id = ?", (session["id"],))
-        return {"summary": "", "errors": [], "cards": [], "level_suggestion": None}
+        output = {"summary": "", "errors": [], "cards": [], "level_suggestion": None}
+        db.execute("UPDATE sessions SET ended_at = datetime('now'), result_json = ? WHERE id = ?",
+                   (json.dumps(output), session["id"]))
+        return output
 
     # 1. Errors -> database
-    errors = extract_errors(transcript, lang, expl, level)
-    error_ids = [
-        db.execute(
+    saved_errors = db.query("SELECT * FROM errors WHERE session_id = ? ORDER BY id", (session["id"],))
+    if saved_errors:
+        errors = [LearnerError(**r) for r in saved_errors]
+        error_ids = [r["id"] for r in saved_errors]
+    else:
+        errors = extract_errors(transcript, lang, expl, level)
+        error_ids = [db.execute(
             """INSERT INTO errors (session_id, learner_id, language, type, original, correction, rule, target_word)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (session["id"], learner["id"], lang, e.type, e.original, e.correction, e.rule, e.target_word),
-        )
-        for e in errors
-    ]
+            (session["id"], learner["id"], lang, e.type, e.original, e.correction, e.rule, e.target_word))
+            for e in errors]
 
     # 2. Same mistake as before? Group it with past errors (vector DB), so it is counted once.
-    concept_ids = concepts.assign_concepts(learner["id"], lang, session["id"], errors, error_ids)
+    if saved_errors and all(r["concept_id"] is not None for r in saved_errors):
+        concept_ids = [r["concept_id"] for r in saved_errors]
+    else:
+        concept_ids = concepts.assign_concepts(learner["id"], lang, session["id"], errors, error_ids)
 
     # 3. Cards. With the vector DB, a mistake that already has cards gets those cards back
     #    for review instead of near-duplicate new ones.
@@ -248,22 +301,26 @@ def end_session(body: SessionEnd):
         known = concepts.concepts_with_cards(learner["id"], lang, session["id"])
         concepts.refresh_cards(learner["id"], known & set(concept_ids), scheduler.now_iso())
         to_card = [(e, i) for e, i, c in zip(errors, error_ids, concept_ids) if c not in known]
+    existing_ids = {r["error_id"] for r in db.query(
+        "SELECT error_id FROM cards WHERE learner_id = ? AND error_id IN (SELECT id FROM errors WHERE session_id = ?)",
+        (learner["id"], session["id"]))}
+    to_card = [(e, i) for e, i in to_card if i not in existing_ids]
     drafts = generate_cards([e for e, _ in to_card], [i for _, i in to_card], lang, expl, level)
-    cards_out = []
     for c in drafts:
         state, due = scheduler.new_card_state()
-        card_id = db.execute(
+        db.execute(
             """INSERT INTO cards (learner_id, error_id, language, kind, front, back, explanation, fsrs_state, due)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (learner["id"], c.error_id, lang, c.kind, c.front, c.back, c.explanation, state, due),
         )
-        cards_out.append({"card_id": card_id, "kind": c.kind, "front": c.front,
-                          "back": c.back, "explanation": c.explanation})
+    cards_out = [{"card_id": c["id"], "kind": c["kind"], "front": c["front"],
+                  "back": c["back"], "explanation": c["explanation"]} for c in db.query(
+        """SELECT c.* FROM cards c JOIN errors e ON e.id = c.error_id
+           WHERE e.session_id = ? AND c.deleted = 0 ORDER BY c.id""", (session["id"],))]
 
     # 4. Summary
-    summary = session_summary(transcript, lang, expl)
-    db.execute("UPDATE sessions SET summary = ?, ended_at = datetime('now') WHERE id = ?",
-               (summary, session["id"]))
+    summary = session["summary"] if session["summary"] is not None else session_summary(transcript, lang, expl)
+    db.execute("UPDATE sessions SET summary = ? WHERE id = ?", (summary, session["id"]))
 
     # 5. Fixed mistakes: a targeted concept that did not come back is marked fixed, but only
     #    if the session was long enough and, for single-word targets, the learner used the word.
@@ -279,7 +336,10 @@ def end_session(body: SessionEnd):
         concepts.update_fixed(learner["id"], targeted, set(concept_ids), practised)
 
     # 6. Long-term memory: what the learner said and the summary go into the vector DB.
-    retrieval.index_session(learner["id"], lang, session["id"], summary)
+    try:
+        retrieval.index_session(learner["id"], lang, session["id"], summary)
+    except Exception as exc:
+        print(f"optional memory indexing skipped: {exc!r}")
 
     # 7. Ready for the next level? Only a suggestion: the learner decides (PATCH /api/learner).
     try:
@@ -288,16 +348,33 @@ def end_session(body: SessionEnd):
         print(f"level suggestion skipped: {exc!r}")
         level_suggestion = None
 
-    return {"summary": summary,
+    output = {"summary": summary,
             "errors": [e.model_dump() for e in errors[: config.MAX_ERRORS_IN_SUMMARY]],
             "cards": cards_out,
             "level_suggestion": level_suggestion}
+    db.execute("UPDATE sessions SET ended_at = datetime('now'), result_json = ? WHERE id = ?",
+               (json.dumps(output), session["id"]))
+    return output
 
 
 @api.delete("/cards/{card_id}")
 def delete_card(card_id: int):
     db.execute("UPDATE cards SET deleted = 1 WHERE id = ?", (card_id,))
     return {"ok": True}
+
+
+@api.patch("/cards/{card_id}")
+def update_card(card_id: int, body: CardUpdate):
+    card = db.query_one("SELECT kind FROM cards WHERE id = ? AND deleted = 0", (card_id,))
+    if not card:
+        raise HTTPException(404, "Card not found")
+    front, back = body.front.strip(), body.back.strip()
+    if not front or not back or front == back or (card["kind"] == "cloze" and front.count("___") != 1):
+        raise HTTPException(400, "Enter a question and answer; gap cards need exactly one ___.")
+    db.execute("UPDATE cards SET front = ?, back = ?, explanation = ? WHERE id = ?",
+               (front, back, body.explanation.strip(), card_id))
+    return {"card_id": card_id, "kind": card["kind"], "front": front, "back": back,
+            "explanation": body.explanation.strip()}
 
 
 # ---------------- Review ----------------
@@ -378,7 +455,7 @@ def progress(learner_id: int, language: str | None = None):
     learner = db.learner_in(learner_id, language)
     lang = learner["target_language"]
     sessions = db.query_one(
-        "SELECT COUNT(*) AS n FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NOT NULL",
+        "SELECT COUNT(*) AS n FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NOT NULL AND discarded = 0",
         (learner_id, lang))["n"]
     sessions_in_progress = db.query_one(
         "SELECT COUNT(*) AS n FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NULL",
@@ -386,7 +463,7 @@ def progress(learner_id: int, language: str | None = None):
     words = db.query_one(
         """SELECT COALESCE(SUM(LENGTH(m.text) - LENGTH(REPLACE(m.text, ' ', '')) + 1), 0) AS w
            FROM messages m JOIN sessions s ON s.id = m.session_id
-           WHERE s.learner_id = ? AND s.language = ? AND s.ended_at IS NOT NULL AND m.role = 'user'""",
+           WHERE s.learner_id = ? AND s.language = ? AND s.ended_at IS NOT NULL AND s.discarded = 0 AND m.role = 'user'""",
         (learner_id, lang))["w"]
     cards_total = db.query_one(
         "SELECT COUNT(*) AS n FROM cards WHERE learner_id = ? AND language = ? AND deleted = 0",

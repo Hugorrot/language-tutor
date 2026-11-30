@@ -34,6 +34,8 @@ export const api = {
 
   startSession: (learnerId, scenario, targetLanguage) =>
     request("POST", "/session/start", { learner_id: learnerId, scenario, target_language: targetLanguage }),
+  activeSession: (learnerId) => request("GET", `/session/active?learner_id=${learnerId}`),
+  discardSession: (sessionId, learnerId) => request("DELETE", `/session/${sessionId}?learner_id=${learnerId}`),
 
   // Pass either an audio Blob or a text string.
   sendTurn: (sessionId, { audioBlob, text }) => {
@@ -100,6 +102,7 @@ export const api = {
 
   endSession: (sessionId) => request("POST", "/session/end", { session_id: sessionId }),
   deleteCard: (cardId) => request("DELETE", `/cards/${cardId}`),
+  updateCard: (cardId, changes) => request("PATCH", `/cards/${cardId}`, changes),
 
   dueCards: (learnerId, language) =>
     request("GET", `/review/due?learner_id=${learnerId}${language ? `&language=${encodeURIComponent(language)}` : ""}`),
@@ -132,6 +135,8 @@ async function mock(method, path, body) {
   if (path === "/session/start")
     return { session_id: 1, tutor_text: "Ciao! Benvenuto al ristorante. Cosa vuoi ordinare?", audio_b64: null, targets: ["prenotare"],
              target_language: body?.target_language || "Italian", level: "A2" };
+  if (path.startsWith("/session/active")) return { session: null };
+  if (method === "DELETE" && path.startsWith("/session/")) return { ok: true };
   if (path === "/session/turn")
     return { user_text: "Io voglio una pizza margherita", tutor_text: "Ottimo, vuoi una pizza margherita! E da bere?",
              audio_b64: null, timings_ms: { asr: 300, llm: 500, tts: 300, total: 1100 } };
@@ -145,6 +150,7 @@ async function mock(method, path, body) {
       level_suggestion: null,
     };
   if (path.startsWith("/cards/") && path.endsWith("/audio")) return { audio_b64: null };
+  if (method === "PATCH" && path.startsWith("/cards/")) return { card_id: Number(path.split("/")[2]), ...body };
   if (path.startsWith("/cards/")) return { ok: true };
   if (path.startsWith("/review/due"))
     return { cards: [{ card_id: 1, kind: "cloze", front: "Sono andato al cinema con ___ mia amica.", back: "la",
