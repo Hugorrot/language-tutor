@@ -61,6 +61,25 @@ class PersonalProviderTests(unittest.TestCase):
             finally:
                 current_provider.reset(token)
 
+    def test_switching_providers_keeps_vector_dimensions_separate(self):
+        import config
+        from memory import store
+
+        with patch.object(config, "FAKE_LLM", False), patch.object(config, "TEXT_ONLY", False):
+            self.assertEqual(store.collection_name("memories"), "memories")
+            token = current_provider.set(Provider("openrouter", "router-key"))
+            try:
+                self.assertEqual(store.collection_name("memories"), "memories_local")
+            finally:
+                current_provider.reset(token)
+        with patch.object(config, "FAKE_LLM", False), patch.object(config, "TEXT_ONLY", True):
+            self.assertEqual(store.collection_name("errors"), "errors")
+            token = current_provider.set(Provider("openai", "openai-key"))
+            try:
+                self.assertEqual(store.collection_name("errors"), "errors_openai")
+            finally:
+                current_provider.reset(token)
+
 
 if __name__ == "__main__":
     unittest.main()
