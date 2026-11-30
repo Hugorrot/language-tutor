@@ -120,6 +120,12 @@ def synthesize(text: str, instructions: str | None = None) -> bytes:
             with urlopen(request, timeout=30) as response:
                 audio = response.read()
         except HTTPError as exc:
+            try:
+                status = json.load(exc).get("detail", {}).get("status")
+            except (ValueError, AttributeError, OSError):
+                status = None
+            if status == "quota_exceeded":
+                raise RuntimeError("ElevenLabs API key has no available credit quota. Edit its credit limit under Developers > API Keys.") from exc
             raise RuntimeError(f"ElevenLabs speech failed (HTTP {exc.code}); check the key, voice ID and free credits.") from exc
         except URLError as exc:
             raise RuntimeError("ElevenLabs speech could not be reached.") from exc
