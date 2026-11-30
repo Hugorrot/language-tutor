@@ -532,6 +532,33 @@ Object.assign(PLACEMENT.Portuguese, {
   s_accuracy: "Avaliações Bom / Fácil",
 });
 const listeners = [];
+const CONTINUITY = {
+  English: { resume_session: "Resume conversation", discard_session: "Discard", resume_description: "Unfinished {scenario} in {lang}.",
+    replace_session: "Discard the unfinished conversation before starting a new one?", edit_card: "Edit card",
+    card_question: "Question", card_answer: "Answer", card_explanation: "Explanation", card_saved: "Card saved",
+    voice_fallback: "Speech is unavailable; you can continue by typing." },
+  Italian: { resume_session: "Riprendi conversazione", discard_session: "Scarta", resume_description: "Conversazione non terminata: {scenario} in {lang}.",
+    replace_session: "Scartare la conversazione prima di iniziarne una nuova?", edit_card: "Modifica carta",
+    card_question: "Domanda", card_answer: "Risposta", card_explanation: "Spiegazione", card_saved: "Carta salvata",
+    voice_fallback: "Audio non disponibile; puoi continuare scrivendo." },
+  Spanish: { resume_session: "Reanudar conversación", discard_session: "Descartar", resume_description: "Conversación sin terminar: {scenario} en {lang}.",
+    replace_session: "¿Descartar la conversación antes de empezar otra?", edit_card: "Editar tarjeta",
+    card_question: "Pregunta", card_answer: "Respuesta", card_explanation: "Explicación", card_saved: "Tarjeta guardada",
+    voice_fallback: "Audio no disponible; puedes seguir escribiendo." },
+  French: { resume_session: "Reprendre la conversation", discard_session: "Abandonner", resume_description: "Conversation inachevée : {scenario} en {lang}.",
+    replace_session: "Abandonner la conversation avant d'en commencer une autre ?", edit_card: "Modifier la carte",
+    card_question: "Question", card_answer: "Réponse", card_explanation: "Explication", card_saved: "Carte enregistrée",
+    voice_fallback: "Audio indisponible ; tu peux continuer par écrit." },
+  German: { resume_session: "Gespräch fortsetzen", discard_session: "Verwerfen", resume_description: "Unfertiges Gespräch: {scenario} auf {lang}.",
+    replace_session: "Das unfertige Gespräch verwerfen und ein neues beginnen?", edit_card: "Karte bearbeiten",
+    card_question: "Frage", card_answer: "Antwort", card_explanation: "Erklärung", card_saved: "Karte gespeichert",
+    voice_fallback: "Audio nicht verfügbar; du kannst weiterschreiben." },
+  Portuguese: { resume_session: "Retomar conversa", discard_session: "Descartar", resume_description: "Conversa inacabada: {scenario} em {lang}.",
+    replace_session: "Descartar a conversa antes de iniciar outra?", edit_card: "Editar cartão",
+    card_question: "Pergunta", card_answer: "Resposta", card_explanation: "Explicação", card_saved: "Cartão salvo",
+    voice_fallback: "Áudio indisponível; você pode continuar digitando." },
+};
+for (const [language, strings] of Object.entries(CONTINUITY)) Object.assign(PLACEMENT[language], strings);
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];

@@ -20,7 +20,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     memory      TEXT DEFAULT '',                       -- memories retrieved at session start (prompt text)
     summary     TEXT,
     started_at  TEXT DEFAULT (datetime('now')),
-    ended_at    TEXT
+    ended_at    TEXT,
+    result_json TEXT,
+    discarded INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS messages (

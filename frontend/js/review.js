@@ -86,6 +86,7 @@ function showCard() {
   $("review-empty").classList.toggle("hidden", !!current);
   $("review-card").classList.toggle("hidden", !current);
   if (!current) return;
+  $("edit-card-form").classList.add("hidden");
 
   renderFront(current.front);
   renderLabels(current);
@@ -195,6 +196,34 @@ export function initReview() {
   });
   $("show-answer").onclick = () => reveal("");
   $("play-audio").onclick = playCurrent;
+  $("edit-card").onclick = () => {
+    if (!current) return;
+    const form = $("edit-card-form");
+    form.elements.front.value = current.front;
+    form.elements.back.value = current.back;
+    form.elements.explanation.value = current.explanation || "";
+    form.classList.remove("hidden");
+    form.elements.front.focus();
+  };
+  $("cancel-card-edit").onclick = () => $("edit-card-form").classList.add("hidden");
+  $("edit-card-form").onsubmit = async (event) => {
+    event.preventDefault();
+    if (!current) return;
+    const form = $("edit-card-form");
+    try {
+      const updated = await api.updateCard(current.card_id, Object.fromEntries(new FormData(form)));
+      Object.assign(current, updated);
+      delete current.audio_b64;
+      renderFront(current.front);
+      renderLabels(current);
+      $("card-back").textContent = current.back;
+      $("card-explanation").textContent = current.explanation;
+      $("card-sentence").textContent = current.kind === "cloze" ? current.front.replace("___", current.back) : "";
+      form.classList.add("hidden");
+      if ($("flashcard").classList.contains("flipped")) reveal($("answer-input").value.trim());
+      notify(t("card_saved"));
+    } catch (err) { notify(t("t_card_fail"), err.message, "failed"); }
+  };
   $("retry-review").onclick = () => loadReview(language);
   document.querySelectorAll("#ratings button").forEach((b) => { b.onclick = () => rate(Number(b.dataset.rating)); });
 

@@ -82,6 +82,11 @@
         <div class="session-launch reveal"><button id="start-session" class="btn primary big" data-i18n="start_session">Start session</button>
           <button id="start-placement" class="btn ghost" data-i18n="sc_placement">Find my level</button></div>
         <p id="setup-status" class="status" role="status"></p>
+          <div id="resume-session" class="glass panel hidden">
+            <p id="resume-description"></p>
+            <button id="resume-button" type="button" class="btn primary" data-i18n="resume_session">Resume conversation</button>
+            <button id="discard-button" type="button" class="btn ghost" data-i18n="discard_session">Discard</button>
+          </div>
         <details id="session-customization" class="session-customization">
           <summary data-i18n="settings">Settings</summary>
         <div class="practice-config">
@@ -196,7 +201,15 @@
         <div class="card-actions">
           <button id="play-audio" class="btn ghost" data-i18n="play_audio">Play audio</button>
           <button id="show-answer" class="btn ghost" data-i18n="dont_know">I don't know: show answer</button>
+          <button id="edit-card" class="btn ghost" data-i18n="edit_card">Edit card</button>
         </div>
+        <form id="edit-card-form" class="form hidden" aria-label="Edit card">
+          <label><span data-i18n="card_question">Question</span><input name="front" required></label>
+          <label><span data-i18n="card_answer">Answer</span><input name="back" required></label>
+          <label><span data-i18n="card_explanation">Explanation</span><input name="explanation"></label>
+          <div><button type="submit" class="btn primary" data-i18n="save">Save</button>
+          <button id="cancel-card-edit" type="button" class="btn ghost" data-i18n="btn_cancel">Cancel</button></div>
+        </form>
         <p id="rating-help" class="hint hidden" data-i18n="rating_help">How well did you know it? This decides when the card comes back.</p>
         <div id="ratings" class="ratings hidden">
           <button data-rating="1" class="again" data-i18n-title="again_t"><span data-i18n="again">Again</span> <small>1</small></button>
@@ -272,6 +285,6 @@
         '<a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
     }
   </script>
-  <script type="module" src="generated/app.js?v=1266b667b88b"></script>
+  <script type="module" src="generated/app.js?v=3ed4c282a17d"></script>
 </body>
 </html>

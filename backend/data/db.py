@@ -25,6 +25,8 @@ _MIGRATIONS = [
     ("errors", "language", "TEXT"),
     ("cards", "language", "TEXT"),
     ("learner_levels", "changed_at", "TEXT"),
+    ("sessions", "result_json", "TEXT"),
+    ("sessions", "discarded", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 # Rows created before languages were tracked per session belong to the learner's language.
