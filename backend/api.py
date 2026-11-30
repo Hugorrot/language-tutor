@@ -27,7 +27,7 @@ from tutor import conversation, planner
 from tutor.llm import Timer
 from voice import asr, tts
 
-app = FastAPI(title="Voice Language Tutor")
+app = FastAPI(title="Yapper")
 api = APIRouter(prefix="/api")
 _finish_lock = threading.Lock()
 log = logging.getLogger(__name__)
