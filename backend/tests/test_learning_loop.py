@@ -17,6 +17,7 @@ from voice.tts import sentences
 from data import db
 from tutor import llm
 from fastapi import HTTPException
+from openai import APIStatusError
 
 
 def complete(coroutine):
@@ -91,6 +92,33 @@ class LearningLoopTests(unittest.TestCase):
                 self.assertEqual(llm.transcribe(b"audio", "speech.webm", "it"), "Ciao!")
                 self.assertEqual(llm.synthesize("Ciao!"), b"mp3-bytes")
         self.assertEqual(paths, ["/api/v1/audio/transcriptions", "/api/v1/audio/speech"])
+
+    def test_voice_provider_failure_is_reported_without_asgi_exception(self):
+        class Audio:
+            filename = "speech.webm"
+            async def read(self):
+                return b"audio"
+
+        request = httpx.Request("POST", "https://openrouter.ai/api/v1/audio/transcriptions")
+        error = APIStatusError("payment required", response=httpx.Response(402, request=request), body={})
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, \
+             patch.object(db, "DB_PATH", Path(tmp) / "test.db"), \
+             patch.object(config, "FAKE_LLM", True), patch.object(config, "MEMORY_MODE", "sql"):
+            api.startup()
+            learner_id = api.create_learner(api.LearnerCreate(name="Test"))["learner_id"]
+            session_id = api.start_session(api.SessionStart(learner_id=learner_id))["session_id"]
+            with patch.object(api.asr, "speech_to_text", side_effect=error):
+                with self.assertRaises(HTTPException) as raised:
+                    complete(api.session_turn(session_id=session_id, text=None,
+                                              audio=Audio()))
+            self.assertEqual(raised.exception.status_code, 502)
+            self.assertIn("credits", raised.exception.detail)
+            self.assertEqual(len(db.get_messages(session_id)), 1)
+            with patch.object(api.tts, "text_to_speech_b64", side_effect=error):
+                # The typed message still succeeds, and the stream carries a useful audio error.
+                with patch.object(api, "StreamingResponse", side_effect=lambda events, media_type: events):
+                    events = complete(api.session_turn_stream(session_id=session_id, text="Ciao!", audio=None))
+                    self.assertTrue(any("credits" in json.loads(line).get("message", "") for line in events))
 
     def test_openrouter_chat_request_and_response_contract(self):
         requests = []

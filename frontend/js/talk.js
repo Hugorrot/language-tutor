@@ -1,6 +1,7 @@
 // Talk tab: pick a scenario, voice/text turns around the orb, end-of-session summary.
 import { api } from "./api.js";
 import { playBase64, readLevels, startRecording, stopPlayback, stopRecording, unlockAudio } from "./audio.js";
+import { browserRecognitionAvailable, browserSpeechAvailable, listenInBrowser, speakInBrowser, stopBrowserSpeech } from "./browserVoice.js";
 import { getExplanationLanguage, getLanguage, getLearner, getLearnerId, refreshDueBadge, setExplanationLanguage, updateProfile,
          setLanguage } from "./app.js";
 import { createOrb } from "./orb.js";        // sphere of glowing particles on a <canvas>
@@ -14,6 +15,8 @@ let sessionId = null;
 let busy = false;
 let recording = false;
 let recordingTask = null;
+let browserTask = null;
+let browserFallback = false;
 let scenario = "free conversation";
 let language = null;          // chosen in the setup screen
 let pendingSession = null;
@@ -134,9 +137,11 @@ async function discardPending() {
 }
 
 async function speak(b64) {
-  if (!b64 || !getAudioPreferences().autoPlay) { setOrb("idle"); return; }
+  if (!getAudioPreferences().autoPlay) { setOrb("idle"); return; }
   setOrb("speaking");
-  await playBase64(b64);
+  if (b64) await playBase64(b64);
+  else if ((browserFallback || getLearner()?.voice_enabled === false) && browserSpeechAvailable())
+    await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
   if (orb?.state === "speaking") setOrb("idle");
 }
 
@@ -167,7 +172,10 @@ async function startSession() {
     setStatus("");
     showView("talk-live");
     addMessage("tutor", res.tutor_text);
-    if (res.audio_error) notify(t("t_audio_fail"), t("voice_fallback"), "failed");
+    if (res.audio_error) {
+      if (res.audio_error.includes("credits")) browserFallback = true;
+      notify(t("t_audio_fail"), res.audio_error, "failed");
+    }
     await speak(res.audio_b64);
   } catch (e) {
     $("setup-status").textContent = t("err_prefix") + e.message;
@@ -192,6 +200,11 @@ async function sendTurn(payload) {
         addMessage("tutor", event.tutor_text);
         caption("caption-user", event.user_text);
         caption("caption-tutor", event.tutor_text);
+        if ((browserFallback || getLearner()?.voice_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
+          setOrb("speaking");
+          await speakInBrowser(event.tutor_text, getLanguage(), getAudioPreferences().playbackRate);
+          setOrb("thinking");
+        }
       } else if (event.type === "audio" && event.audio_b64 && getAudioPreferences().autoPlay) {
         setOrb("speaking");
         await playBase64(event.audio_b64);
@@ -199,7 +212,12 @@ async function sendTurn(payload) {
       } else if (event.type === "done") {
         setStatus(`${(event.timings_ms.total / 1000).toFixed(1)} s`);
       } else if (event.type === "audio_error") {
-        notify(t("t_audio_fail"), "", "failed");
+        const canSwitch = !browserFallback && event.message?.includes("credits") && browserSpeechAvailable();
+        if (canSwitch) {
+          browserFallback = true;
+          await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
+        }
+        notify(t("t_audio_fail"), event.message || t("voice_fallback"), "failed");
       }
     });
     setOrb("idle");
@@ -215,15 +233,39 @@ async function sendTurn(payload) {
 
 async function beginTalking() {
   if (busy || recording || !sessionId) return false;
-  if (getLearner()?.voice_enabled === false) {
+  const browserMode = browserFallback || getLearner()?.voice_enabled === false;
+  if (browserMode && !browserRecognitionAvailable()) {
     setStatus(t("text_only_hint"), "pending");
     notify(t("text_only_hint"));
     return false;
   }
   stopPlayback();
+  stopBrowserSpeech();
   recording = true;
   setStatus("");
   setOrb("listening");
+  if (browserMode) {
+    try {
+      browserTask = listenInBrowser(getLanguage());
+      const task = browserTask;
+      task.result.then(() => {
+        if (recording && browserTask === task) endTalking({ reason: "tap" });
+      }).catch((err) => {
+        if (recording && browserTask === task) {
+          recording = false;
+          browserTask = null;
+          setOrb("idle");
+          setStatus(err.message, "failed");
+        }
+      });
+      return true;
+    } catch (err) {
+      recording = false;
+      setOrb("idle");
+      setStatus(err.message, "failed");
+      return false;
+    }
+  }
   recordingTask = startRecording();
   try {
     await recordingTask;
@@ -241,6 +283,17 @@ async function endTalking({ reason = 'release' } = {}) {
   recording = false;
   const shouldSend = ['release', 'tap', 'key'].includes(reason);
   setOrb("thinking");
+  if (browserTask) {
+    const task = browserTask;
+    browserTask = null;
+    if (shouldSend) task.stop(); else task.cancel();
+    try {
+      const text = await task.result;
+      if (shouldSend && text) await sendTurn({ text });
+      else { setOrb("idle"); if (shouldSend) setStatus(t("too_short"), "pending"); }
+    } catch (err) { setOrb("idle"); setStatus(err.message, "failed"); }
+    return;
+  }
   try {
     await recordingTask;
     const blob = await stopRecording();
@@ -257,6 +310,7 @@ async function endSession() {
   if (busy) return;
   await endTalking({ reason: "cancel" });
   stopPlayback();
+  stopBrowserSpeech();
   busy = true;
   setOrb("thinking");
   setStatus(t("analysing"), "running");
@@ -331,6 +385,7 @@ export async function leaveConversation() {
   if (live) {
     await endTalking({ reason: "cancel" });
     stopPlayback();
+    stopBrowserSpeech();
     try { await api.discardSession(sessionId, getLearnerId()); }
     catch (err) { notify(t("t_end_fail"), err.message, "failed"); return false; }
     sessionId = null;
