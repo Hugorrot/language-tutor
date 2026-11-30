@@ -1,9 +1,11 @@
 """Focused checks for generated study material, placement, and streamed speech chunks."""
 import unittest
 import json
+from io import BytesIO
 import os
 import subprocess
 import sys
+from urllib.error import HTTPError
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -123,6 +125,16 @@ class LearningLoopTests(unittest.TestCase):
              patch.object(config, "ELEVENLABS_VOICE_ID", "test-voice"), \
              patch.object(llm, "urlopen", side_effect=respond):
             self.assertEqual(llm.synthesize("Ciao!"), b"eleven-mp3")
+
+    def test_elevenlabs_key_quota_error_is_actionable(self):
+        error = HTTPError("https://api.elevenlabs.io", 401, "Unauthorized", {},
+                          BytesIO(b'{"detail":{"status":"quota_exceeded"}}'))
+        with patch.object(config, "FAKE_LLM", False), patch.object(config, "TTS_PROVIDER", "elevenlabs"), \
+             patch.object(config, "ELEVENLABS_API_KEY", "test-key"), \
+             patch.object(config, "ELEVENLABS_VOICE_ID", "test-voice"), \
+             patch.object(llm, "urlopen", side_effect=error):
+            with self.assertRaisesRegex(RuntimeError, "credit limit"):
+                llm.synthesize("Ciao!")
 
     def test_openai_chat_transcription_and_natural_speech(self):
         paths = []
