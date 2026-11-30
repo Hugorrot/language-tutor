@@ -27,10 +27,11 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")   # mem
 # Used only to estimate cost in tutor/llm.py (usage_since) and data/usage.jsonl. Copy them from
 # the OpenAI pricing page; a model without a price is still counted in tokens, with cost "unknown".
 PRICES_PER_1M: dict[str, dict[str, float]] = {
-    # LLM_MODEL: {"input": ..., "output": ...},
-    # EMBEDDING_MODEL: {"input": ...},
-    # ASR_MODEL: {"input": ..., "output": ...},
-    # TTS_MODEL: {"chars": ...},
+    "gpt-6-luna": {"input": 0.1, "output": 0.5},
+    "gpt-6-sol": {"input": 2, "output": 10},
+    "gpt-4o-mini-transcribe": {"input": 1.25, "output": 5},
+    "gpt-4o-mini-tts": {"chars": 16.95},
+    "text-embedding-3-small": {"input": 0.02},
 }
 
 # Languages
