@@ -40,18 +40,22 @@ Open <http://localhost:8000>.
 
 - **No API key, or you don't want to spend money?** Put `FAKE_LLM=1` in `backend/.env`: everything works
   with canned answers (see [Offline mode](#offline-mode-no-api-key-no-cost)).
-- **Free real chat, typed messages:** set `TEXT_ONLY=1`, `OPENROUTER_API_KEY=...`, and
+- **Free real chat, with browser voice where supported:** set `TEXT_ONLY=1`, `OPENROUTER_API_KEY=...`, and
   `LLM_MODEL=openrouter/free` in `backend/.env`. The conversation and extraction use a free
-  OpenRouter model; embeddings are local approximations. Voice is off until enabled below.
+  OpenRouter model; embeddings are local approximations. The microphone uses the browser's
+  speech recognition and tutor audio uses installed browser voices when available, without
+  OpenRouter speech calls. Recognition support and language quality depend on the browser;
+  some browsers process speech on a remote service. Typed messages always work.
   Data is isolated under `backend/data/text_only/`. Free model quotas are limited and
   `openrouter/free` can route to different models, so do not use this mode for final evaluation.
-- **Voice with the same OpenRouter key:** add `OPENROUTER_VOICE=1` to the above settings.
+- **OpenRouter speech with the same key:** add `OPENROUTER_VOICE=1` to the above settings.
   Audio uses `openai/whisper-1` for transcription and `openai/gpt-4o-mini-tts-2025-12-15`
   for speech. These models are billed separately; free chat quotas do not cover speech.
   The default voice is `alloy`. You can override `OPENROUTER_ASR_MODEL`,
   `OPENROUTER_TTS_MODEL`, and `TTS_VOICE` with compatible models and voices.
-  If the speech account has no balance, typed chat still works; a failed opening audio request
-  leaves the conversation usable. Restart the backend after changing `.env`.
+  If the speech account has no balance, the app reports the HTTP 402 and can fall back to
+  browser voice where supported. To avoid paid speech calls, use `OPENROUTER_VOICE=0`.
+  Restart the backend and refresh the page after changing `.env`.
 
 Unfinished conversations appear on Talk after a refresh. Resume or discard one before starting
 a new session. If finishing fails because the provider is unavailable, use **Finish & save** again:

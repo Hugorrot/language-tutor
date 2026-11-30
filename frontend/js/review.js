@@ -5,6 +5,7 @@
 import { notify } from "./preferences.js";
 import { api } from "./api.js";
 import { playBase64 } from "./audio.js";
+import { browserSpeechAvailable, speakInBrowser } from "./browserVoice.js";
 import { getLanguage, getLearnerId, refreshDueBadge, setLanguage } from "./app.js";
 import { renderChips } from "./ui.js";
 import { langName, onUiLanguageChange, t } from "./i18n.js";
@@ -181,9 +182,15 @@ async function playCurrent() {
       const { audio_b64 } = await api.cardAudio(current.card_id);
       current.audio_b64 = audio_b64;
     }
-    await playBase64(current.audio_b64);
+    if (current.audio_b64) await playBase64(current.audio_b64);
+    else if (browserSpeechAvailable()) await speakInBrowser(
+      current.kind === "cloze" ? current.front.replace("___", current.back) :
+        current.kind === "reverse" ? current.back : current.front, current.language);
   } catch (e) {
-    notify(t("t_audio_fail"), e.message, "failed");
+    if (e.message?.includes("credits") && browserSpeechAvailable()) {
+      await speakInBrowser(current.kind === "cloze" ? current.front.replace("___", current.back) :
+        current.kind === "reverse" ? current.back : current.front, current.language);
+    } else notify(t("t_audio_fail"), e.message, "failed");
   } finally {
     button.disabled = false;
   }

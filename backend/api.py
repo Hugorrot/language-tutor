@@ -5,6 +5,9 @@ Run from the backend/ folder:  uvicorn api:app --reload
 import json
 import time
 import threading
+import logging
+
+from openai import APIConnectionError, APIStatusError, APITimeoutError
 
 from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +30,21 @@ from voice import asr, tts
 app = FastAPI(title="Voice Language Tutor")
 api = APIRouter(prefix="/api")
 _finish_lock = threading.Lock()
+log = logging.getLogger(__name__)
+
+
+def _voice_error_detail(exc: Exception) -> str:
+    if isinstance(exc, APIStatusError):
+        if exc.status_code == 401:
+            return "OpenRouter rejected the speech key. Check OPENROUTER_API_KEY."
+        if exc.status_code == 402:
+            return "OpenRouter speech needs paid credits. Add credits or use typed messages."
+        if exc.status_code == 429:
+            return "Speech provider rate limit reached. Wait a moment or type your message."
+        return f"Speech provider rejected the request (HTTP {exc.status_code}). Check the speech model."
+    if isinstance(exc, (APIConnectionError, APITimeoutError)):
+        return "Speech provider could not be reached. Check your connection or type your message."
+    return "Speech provider failed. You can continue by typing."
 
 # Lets the frontend run on another local dev server (e.g. VS Code Live Server) during development.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -137,9 +155,9 @@ def start_session(body: SessionStart):
     try:
         audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
         audio_error = False
-    except Exception:
+    except Exception as exc:
         audio_b64 = ""  # a speech provider outage must not strand a started conversation
-        audio_error = True
+        audio_error = _voice_error_detail(exc)
     return {"session_id": session_id, "tutor_text": tutor_text, "audio_b64": audio_b64, "targets": targets,
             "target_language": language, "level": learner["level"], "audio_error": audio_error}
 
@@ -192,8 +210,18 @@ async def _prepare_turn(session_id: int, text: str | None, audio: UploadFile | N
         if config.TEXT_ONLY and not config.FAKE_LLM and not config.OPENROUTER_VOICE:
             raise HTTPException(400, "Microphone input needs a speech-to-text provider. Type your message in text-only mode.")
         audio_bytes = await audio.read()
-        with Timer() as t:
-            user_text = asr.speech_to_text(audio_bytes, audio.filename or "speech.webm", learner["target_language"])
+        try:
+            with Timer() as t:
+                user_text = asr.speech_to_text(audio_bytes, audio.filename or "speech.webm", learner["target_language"])
+        except APIStatusError as exc:
+            log.warning("Speech transcription provider rejected request: status=%s", exc.status_code)
+            raise HTTPException(502, _voice_error_detail(exc)) from exc
+        except (APIConnectionError, APITimeoutError) as exc:
+            log.warning("Speech transcription provider connection failed: %s", type(exc).__name__)
+            raise HTTPException(503, _voice_error_detail(exc)) from exc
+        except Exception as exc:
+            log.exception("Unexpected speech transcription failure")
+            raise HTTPException(502, "Speech transcription failed. Please type your message and check the server log.") from exc
         timings["asr"] = t.ms
     elif text:
         user_text = text.strip()
@@ -230,9 +258,10 @@ async def session_turn_stream(session_id: int = Form(...), text: str | None = Fo
                         audio_b64 = tts.text_to_speech_b64(sentence, learner["target_language"])
                         yield json.dumps({"type": "audio", "audio_b64": audio_b64}) + "\n"
                 timings["tts"] = speech.ms
-            except Exception:
+            except Exception as exc:
                 # Preserve the transcript and let the learner continue in text mode.
-                yield json.dumps({"type": "audio_error"}) + "\n"
+                log.warning("Speech synthesis failed: %s", _voice_error_detail(exc))
+                yield json.dumps({"type": "audio_error", "message": _voice_error_detail(exc)}) + "\n"
         finally:
             timings["total"] = round((time.perf_counter() - started) * 1000)
             db.add_message(session_id, "tutor", tutor_text, timings=timings)
@@ -432,7 +461,10 @@ def card_audio(card_id: int):
     )
     if not card:
         raise HTTPException(404, "Card not found")
-    return {"audio_b64": tts.cached_tts_b64(_card_audio_text(card), card["target_language"])}
+    try:
+        return {"audio_b64": tts.cached_tts_b64(_card_audio_text(card), card["target_language"])}
+    except Exception as exc:
+        raise HTTPException(502, _voice_error_detail(exc)) from exc
 
 
 @api.post("/review/answer")
