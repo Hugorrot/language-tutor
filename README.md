@@ -1,6 +1,6 @@
-# Voice Language Tutor (AI Frontiers group project)
+# Yapper: voice language tutor (AI Frontiers group project)
 
-A voice-based language tutor that remembers each learner's mistakes, turns them into flashcards
+**Yapper** is a voice-based language tutor that remembers each learner's mistakes, turns them into flashcards
 reviewed inside the app, and reuses them in the next conversation.
 
 - **Backend:** Python + FastAPI (`backend/`)
@@ -20,7 +20,7 @@ You need **Python 3.11+** and **Node.js 22+**. Run from the repository root:
 # 1. Backend dependencies (once)
 cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
 cp .env.example .env               # Windows: copy .env.example .env
 cd ..
@@ -51,7 +51,7 @@ The sections below explain each step in more detail.
 git clone <repo-url>
 cd language-tutor/backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
 cp .env.example .env             # then paste the shared OpenAI key into .env
 ```
@@ -106,13 +106,22 @@ React Bits visual components live in `frontend/src/components/`; provenance and 
 `src/Navigation.jsx` provides the bottom Dock, which shrinks when idle and expands on hover, keyboard focus, or touch. `src/enhancements.jsx` applies Magnet,
 SpotlightCard, CountUp, and one StarBorder primary action per view. `src/orbBridge.jsx` connects the Orb
 to conversation state and audio levels. Cursor effects are limited to fine pointers with no reduced-motion preference.
-The original API contract remains unchanged; database implementation belongs to the backend team.
+The API contract is `API.md`: it changed once (level up: `level_suggestion` in `/session/end`, `level` in
+`PATCH /api/learner`), and the frontend follows it.
 
 VoicePill, WakeSlider, SquishSwitch, StatusMark, SwipeRow, and SwipeToast provide the functional
 voice, preference, status, and feedback controls. Audio preferences are available under
 "Make yourself comfortable" during an active conversation. Language and topic choices live
 under "Settings" before a session. Run `npm test` from `frontend/`
 for the microphone resource-cleanup and playback-rate tests.
+
+### Selection and visual controls
+
+GlideSelect provides the language and topic options, including onboarding and language
+filters. Scanner provides the subtle teal/sage/peach background. The Dock uses larger,
+always-readable labels inside its tiles, and VoicePill reserves its full capsule width so
+its expansion stays centered. Builds version their generated script and stylesheet links
+by content hash to avoid stale browser assets.
 
 
 ## Who owns what
@@ -173,11 +182,3 @@ folder to start over. Other target languages work, but no mistakes are found in 
 2. All OpenAI calls go through `backend/tutor/llm.py`. No other file imports `openai`.
 3. Work on a branch, open a pull request, merge to `main` every evening.
 4. Feature freeze on day 8.
-
-### Selection and visual controls
-
-GlideSelect provides the language and topic options, including onboarding and language
-filters. Scanner provides the subtle teal/sage/peach background. The Dock uses larger,
-always-readable labels inside its tiles, and VoicePill reserves its full capsule width so
-its expansion stays centered. Builds version their generated script and stylesheet links
-by content hash to avoid stale browser assets.

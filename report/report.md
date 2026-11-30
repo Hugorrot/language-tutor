@@ -1,4 +1,4 @@
-# Voice Language Tutor: project report (draft)
+# Yapper: project report (draft)
 
 AI Frontiers: Large Language Models (EM84), Luiss, November 2026.
 
@@ -9,6 +9,9 @@ AI Frontiers: Large Language Models (EM84), Luiss, November 2026.
 > user evidence, and choices only we can make.
 
 ## 1. Problem and user (WHY)
+
+**Yapper** is a voice language tutor that remembers each learner's mistakes, turns them into
+flashcards reviewed inside the app, and brings them back in the next conversation.
 
 **User:** a university student learning Italian for an Erasmus or a job, at A2–B1 level, who
 practises speaking a few times a week.
@@ -89,7 +92,7 @@ flowchart LR
 | Models | `LLM_MODEL` for tutor, errors, cards, summary; `gpt-4o-mini-transcribe` (speech to text); `gpt-4o-mini-tts` (voice); `text-embedding-3-small` (memory). All in `backend/config.py`. |
 | Orchestration | Plain Python pipeline in FastAPI (no agent framework: the steps are fixed) |
 | Data | SQLite (learners, sessions, messages, errors, cards, reviews); Chroma (embeddings) |
-| Interface | Browser app: Talk, Review, Progress, Home, Profile tabs; voice orb; works offline with `FAKE_LLM=1` |
+| Interface | Browser app: Home, Talk, Review, Progress, Profile tabs; voice orb; works offline with `FAKE_LLM=1` |
 | Quality | 7 evaluation experiments (`eval/README.md`); usage and cost of every API call logged |
 
 **TODO:** who built what (one line per person).
@@ -121,7 +124,7 @@ Each question has a metric, a dataset and a baseline. Numbers come from `python 
 | 3 | Does it bring back the right memory? | Recall@3, MRR, false-memory rate | last 3 things said | **TODO** | **TODO** |
 | 4 | Does memory make the tutor better? | target elicitation, invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | **TODO** | **TODO** |
 | 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | **TODO** | **TODO** |
-| 6 | Is it fast enough to talk? | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
+| 6 | Is it fast enough to talk? (needs real voice sessions first) | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
 | 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks) + T6 level up; turns and cost per case | — | **TODO** /11 | |
 
 **Cost per task:** from experiment 7 (`usage` per case) and `backend/data/usage.jsonl` for real

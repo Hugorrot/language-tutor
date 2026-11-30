@@ -28,7 +28,7 @@ const STRINGS = {
   English: {
     nav_talk: "Talk", nav_review: "Review", nav_progress: "Progress",
     welcome: "Welcome", onb_title: "Let's get you talking.",
-    onb_sub: "A voice tutor that remembers your mistakes and turns them into practice.",
+    onb_sub: "Yapper is a voice tutor that remembers your mistakes and turns them into practice.",
     your_name: "Your name", want_learn: "I want to learn", explanations_in: "Explanations in", my_goal: "My goal",
     goal_ph: "Erasmus, travel, work...", start: "Start",
     new_session: "New session", setup_title: "What do you want to practise?", language: "Language", topic: "Topic",
@@ -102,7 +102,7 @@ const STRINGS = {
   Italian: {
     nav_talk: "Parla", nav_review: "Ripasso", nav_progress: "Progressi",
     welcome: "Ciao", onb_title: "Iniziamo a parlare.",
-    onb_sub: "Un tutor vocale che ricorda i tuoi errori e li trasforma in esercizi.",
+    onb_sub: "Yapper è un tutor vocale che ricorda i tuoi errori e li trasforma in esercizi.",
     your_name: "Il tuo nome", want_learn: "Voglio imparare", explanations_in: "Spiegazioni in", my_goal: "Il mio obiettivo",
     goal_ph: "Erasmus, viaggi, lavoro...", start: "Inizia",
     new_session: "Nuova sessione", setup_title: "Cosa vuoi praticare?", language: "Lingua", topic: "Argomento",
@@ -178,7 +178,7 @@ const STRINGS = {
   Spanish: {
     nav_talk: "Hablar", nav_review: "Repaso", nav_progress: "Progreso",
     welcome: "Hola", onb_title: "Empecemos a hablar.",
-    onb_sub: "Un tutor de voz que recuerda tus errores y los convierte en práctica.",
+    onb_sub: "Yapper es un tutor de voz que recuerda tus errores y los convierte en práctica.",
     your_name: "Tu nombre", want_learn: "Quiero aprender", explanations_in: "Explicaciones en", my_goal: "Mi objetivo",
     goal_ph: "Erasmus, viajes, trabajo...", start: "Empezar",
     new_session: "Nueva sesión", setup_title: "¿Qué quieres practicar?", language: "Idioma", topic: "Tema",
@@ -254,7 +254,7 @@ const STRINGS = {
   French: {
     nav_talk: "Parler", nav_review: "Révision", nav_progress: "Progrès",
     welcome: "Bonjour", onb_title: "Commençons à parler.",
-    onb_sub: "Un tuteur vocal qui retient tes erreurs et les transforme en exercices.",
+    onb_sub: "Yapper est un tuteur vocal qui retient tes erreurs et les transforme en exercices.",
     your_name: "Ton prénom", want_learn: "Je veux apprendre", explanations_in: "Explications en", my_goal: "Mon objectif",
     goal_ph: "Erasmus, voyage, travail...", start: "Commencer",
     new_session: "Nouvelle session", setup_title: "Que veux-tu pratiquer ?", language: "Langue", topic: "Sujet",
@@ -330,7 +330,7 @@ const STRINGS = {
   German: {
     nav_talk: "Sprechen", nav_review: "Wiederholen", nav_progress: "Fortschritt",
     welcome: "Hallo", onb_title: "Lass uns loslegen.",
-    onb_sub: "Ein Sprachtutor, der sich deine Fehler merkt und daraus Übungen macht.",
+    onb_sub: "Yapper ist ein Sprachtutor, der sich deine Fehler merkt und daraus Übungen macht.",
     your_name: "Dein Name", want_learn: "Ich möchte lernen", explanations_in: "Erklärungen auf", my_goal: "Mein Ziel",
     goal_ph: "Erasmus, Reisen, Arbeit...", start: "Los geht's",
     new_session: "Neue Sitzung", setup_title: "Was möchtest du üben?", language: "Sprache", topic: "Thema",
@@ -406,7 +406,7 @@ const STRINGS = {
   Portuguese: {
     nav_talk: "Falar", nav_review: "Revisão", nav_progress: "Progresso",
     welcome: "Olá", onb_title: "Vamos começar a falar.",
-    onb_sub: "Um tutor de voz que se lembra dos seus erros e os transforma em prática.",
+    onb_sub: "Yapper é um tutor de voz que se lembra dos seus erros e os transforma em prática.",
     your_name: "Seu nome", want_learn: "Quero aprender", explanations_in: "Explicações em", my_goal: "Meu objetivo",
     goal_ph: "Erasmus, viagens, trabalho...", start: "Começar",
     new_session: "Nova sessão", setup_title: "O que você quer praticar?", language: "Idioma", topic: "Tema",
