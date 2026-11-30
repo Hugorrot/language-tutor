@@ -186,7 +186,8 @@ class LearningLoopTests(unittest.TestCase):
                 # The typed message still succeeds, and the stream carries a useful audio error.
                 with patch.object(api, "StreamingResponse", side_effect=lambda events, media_type: events):
                     events = complete(api.session_turn_stream(session_id=session_id, text="Ciao!", audio=None))
-                    self.assertTrue(any("credits" in json.loads(line).get("message", "") for line in events))
+                    messages = [json.loads(line) for line in events]
+                    self.assertTrue(any("credits" in item.get("message", "") for item in messages))
 
     def test_openrouter_chat_request_and_response_contract(self):
         requests = []

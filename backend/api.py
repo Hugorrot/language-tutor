@@ -9,12 +9,13 @@ import logging
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError
 
-from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 
 import config
+from settings_import import MAX_BYTES, install_environment
 from analysis import placement
 from analysis.error_extractor import extract_errors
 from analysis.summary import session_summary
@@ -31,6 +32,23 @@ app = FastAPI(title="Yapper")
 api = APIRouter(prefix="/api")
 _finish_lock = threading.Lock()
 log = logging.getLogger(__name__)
+
+
+@api.post("/settings/environment")
+async def import_environment(request: Request, file: UploadFile = File(...)):
+    """Local setup only. File contents and credentials are never sent back to the browser."""
+    origin = request.headers.get("origin", "")
+    local_origins = {f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (8000, 5173)}
+    if not request.client or request.client.host not in ("127.0.0.1", "::1") or (origin and origin not in local_origins):
+        raise HTTPException(403, "Environment import is only available on this computer.")
+    if file.filename != ".env":
+        raise HTTPException(400, "Choose a file named .env.")
+    content = await file.read(MAX_BYTES + 1)
+    try:
+        provider = install_environment(config.BASE_DIR / ".env", content)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"provider": provider, "restart_required": True}
 
 
 def _voice_error_detail(exc: Exception) -> str:

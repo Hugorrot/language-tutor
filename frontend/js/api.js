@@ -31,6 +31,11 @@ export const api = {
   getLearner: (id) => request("GET", `/learner/${id}`),
   listLearners: () => request("GET", "/learners"),
   updateLearner: (id, changes) => request("PATCH", `/learner/${id}`, changes),
+  importEnvironment: (file) => {
+    const form = new FormData();
+    form.append("file", file, file.name);
+    return request("POST", "/settings/environment", form, true);
+  },
 
   startSession: (learnerId, scenario, targetLanguage) =>
     request("POST", "/session/start", { learner_id: learnerId, scenario, target_language: targetLanguage }),
