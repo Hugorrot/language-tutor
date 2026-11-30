@@ -4,7 +4,6 @@ import { flushSync } from 'react-dom';
 import Magnet from './components/Magnet';
 import SpotlightCard from './components/SpotlightCard';
 import StarBorder from './components/StarBorder';
-import CountUp from './components/CountUp';
 
 // A leaf owned by React adopts the existing DOM node, preserving native handlers and form semantics.
 function ExistingNode({ node, className = 'adopted-node' }) {
@@ -68,18 +67,18 @@ export function mountExerciseCards() {
 }
 export function mountStats() {
   const root = createRoot(document.getElementById('stats'));
-  // Labels arrive translated from js/progress.js
+  // A readable learning record, with the current level and review work in context.
   window.addEventListener('tutor:progress', ({ detail: p }) => {
     const l = p.labels;
-    const values = [
-      [l.sessions, p.sessions], [l.minutes, p.minutes_spoken],
-      [l.accuracy, p.review_accuracy == null ? null : Math.round(p.review_accuracy * 100), '%'],
-      [l.cards, p.cards_total], [l.due, p.cards_due], [l.level, p.level],
-    ];
-    root.render(<>{values.map(([label, value, suffix = ''], index) => <div className="stat" key={`${p.language}-${index}`}>
-      <div className="value" aria-label={`${value ?? 'No data'}${suffix}`}>
-        {typeof value === 'number' ? <span aria-hidden="true"><CountUp to={value} from={0} duration={1.2} delay={index * 0.09} suffix={suffix} trigger="view" /></span> : value ?? '—'}
-      </div><div className="label">{label}</div>
-    </div>)}</>);
+    root.render(<section className="learning-record" aria-label={l.level}>
+      <div className="learning-record-level"><span>{l.level}</span><strong>{p.level}</strong><small>{p.language}</small></div>
+      <dl className="learning-record-details">
+        <div><dt>{l.sessions}</dt><dd>{p.sessions}</dd></div>
+        <div><dt>{l.minutes}</dt><dd>{p.minutes_spoken}</dd></div>
+        <div><dt>{l.cards}</dt><dd>{p.cards_total}</dd></div>
+        <div><dt>{l.due}</dt><dd>{p.cards_due}</dd></div>
+        <div><dt>{l.accuracy}</dt><dd>{p.review_accuracy == null ? '—' : `${Math.round(p.review_accuracy * 100)}%`}</dd></div>
+      </dl>
+    </section>);
   });
 }

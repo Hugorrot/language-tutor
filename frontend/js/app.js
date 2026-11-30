@@ -34,10 +34,19 @@ export function setLanguage(language) {
 }
 export const getExplanationLanguage = () => learner?.explanation_language || "English";
 
-// Change profile fields (name, goal, explanation_language). The whole interface follows the explanation language.
+// Interface language is a local display preference, independent of the language used for explanations.
+const interfaceKey = () => `interface_language_${getLearnerId()}`;
+export const getInterfaceLanguage = () => storage.getItem(interfaceKey()) || getExplanationLanguage();
+export function setInterfaceLanguage(language) {
+  if (!LANGUAGES.includes(language)) return;
+  storage.setItem(interfaceKey(), language);
+  setUiLanguage(language);
+}
+
+// Change profile fields (name, goal, explanation_language).
 export async function updateProfile(changes) {
   learner = { ...learner, ...(await api.updateLearner(getLearnerId(), changes)) };
-  if (changes.explanation_language) setUiLanguage(learner.explanation_language);
+  if (changes.explanation_language && !storage.getItem(interfaceKey())) setUiLanguage(learner.explanation_language);
   return learner;
 }
 export const setExplanationLanguage = (language) => updateProfile({ explanation_language: language });
@@ -63,7 +72,7 @@ export async function switchProfile(learnerId) {
   storage.setItem(learnerKey, learnerId);
   newProfile = false;
   await loadLearner();
-  setUiLanguage(getExplanationLanguage());
+  setUiLanguage(getInterfaceLanguage());
   renderLanguagePicker();
   refreshDueBadge();
   notify(t("t_switched"), t("t_switched_d", { name: learner?.name || "" }));
@@ -157,7 +166,7 @@ function initOnboarding() {
 
   $("onboarding-cancel").onclick = () => {
     hideOnboarding();
-    setUiLanguage(getExplanationLanguage());     // undo a language picked in the form
+    setUiLanguage(getInterfaceLanguage());     // undo a language picked in the form
     route();
   };
 
@@ -170,7 +179,7 @@ function initOnboarding() {
     storage.setItem(learnerKey, learner_id);
     newProfile = true;
     await loadLearner();
-    setUiLanguage(getExplanationLanguage());
+    setUiLanguage(getInterfaceLanguage());
     renderLanguagePicker();
     hideOnboarding();
     if (location.hash === "#home") route(); else location.hash = "#home";
@@ -183,7 +192,7 @@ function initOnboarding() {
 async function boot() {
   await loadLearner();
   // Before a profile exists the interface uses the browser's language
-  setUiLanguage(learner?.explanation_language || browserLanguage());
+  setUiLanguage(learner ? getInterfaceLanguage() : browserLanguage());
   initOnboarding();
   initTalk();
   initReview();

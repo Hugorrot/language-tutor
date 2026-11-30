@@ -399,13 +399,27 @@ select[hidden] { display: none !important; }
 .home-api-settings > summary svg { width: 19px; height: 19px; }
 .home-api-settings > summary:hover, .home-api-settings > summary:focus-visible, .home-api-settings[open] > summary { color: var(--ink); border-color: var(--line-strong); background: #1b4044; }
 .home-api-settings-body { width: min(480px, calc(100vw - 40px)); max-height: min(70vh, 600px); overflow-y: auto; margin-top: 8px; padding: 22px; background: #15363a; border: 1px solid var(--line-strong); border-radius: 6px; box-shadow: 0 18px 45px #06191cba; }
+.interface-language-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+#interface-language { width: 100%; margin-bottom: 24px; color: var(--ink); }
+.home-api-settings h2 { padding-top: 18px; border-top: 1px solid var(--line-strong); }
 .home-api-settings h2 { font-size: 17px; margin: 0 0 9px; }
 .home-api-settings p { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .home-api-settings form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
 .home-api-settings input[type="file"] { max-width: min(100%, 350px); padding: 10px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--ink); }
 .home-api-settings input::file-selector-button { background: #24484a; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 8px; margin-right: 10px; cursor: pointer; }
 #personal-api-status { min-height: 20px; }
+.stats { display: block; margin: 28px 0 48px; }
+.learning-record { display: grid; grid-template-columns: minmax(160px, 1fr) 2fr; gap: clamp(20px, 5vw, 60px); padding: 24px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.learning-record-level { display: flex; flex-direction: column; align-items: flex-start; }
+.learning-record-level span, .learning-record-level small { color: var(--muted); font-size: 13px; }
+.learning-record-level strong { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(76px, 9vw, 120px); font-weight: 400; line-height: 1; margin: 10px 0 4px; }
+.learning-record-details { margin: 0; }
+.learning-record-details > div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.learning-record-details > div:last-child { border-bottom: 0; }
+.learning-record-details dt { color: var(--muted); font-size: 14px; }
+.learning-record-details dd { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; }
 @media (max-width: 760px) {
+  .learning-record { grid-template-columns: 1fr; gap: 12px; }
   .home-cards { grid-template-columns: 1fr; }
   .home-card { min-height: 0; }
   .home .title { font-size: 50px; }

@@ -28,7 +28,7 @@ const STRINGS = {
   English: {
     nav_talk: "Talk", nav_review: "Review", nav_progress: "Progress",
     chat_you: "You", chat_tutor: "Tutor",
-    advanced_settings: "Advanced settings", api_settings: "API settings",
+    advanced_settings: "Advanced settings", interface_language: "Interface language", api_settings: "API settings",
     api_personal_hint: "Your key stays in this browser tab and is sent through this app for your API calls. Close the tab to clear it. Use a trusted deployment only.",
     api_provider: "Provider", api_key: "API key", api_save: "Use this key", api_clear: "Clear key",
     api_active: "Using your {provider} key in this tab.", api_cleared: "Personal key cleared.",
@@ -585,6 +585,11 @@ const CONTINUITY = {
     voice_fallback: "Áudio indisponível; você pode continuar digitando." },
 };
 for (const [language, strings] of Object.entries(CONTINUITY)) Object.assign(PLACEMENT[language], strings);
+Object.assign(PLACEMENT.Italian, { interface_language: "Lingua dell'interfaccia" });
+Object.assign(PLACEMENT.Spanish, { interface_language: "Idioma de la interfaz" });
+Object.assign(PLACEMENT.French, { interface_language: "Langue de l'interface" });
+Object.assign(PLACEMENT.German, { interface_language: "Sprache der Oberfläche" });
+Object.assign(PLACEMENT.Portuguese, { interface_language: "Idioma da interface" });
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];

@@ -1,7 +1,7 @@
 // Home tab: the start page. "Welcome back, Matteo." with three shortcuts: talk in the language being
 // learned, the cards due, and the mistake to work on (the most frequent one not fixed yet).
 import { api, USE_MOCK } from "./api.js";
-import { getLanguage, getLearner, getLearnerId, isNewProfile } from "./app.js";
+import { getInterfaceLanguage, getLanguage, getLearner, getLearnerId, isNewProfile, setInterfaceLanguage } from "./app.js";
 import { getLocale, langName, onUiLanguageChange, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,8 +37,11 @@ export async function loadHome() {
 }
 
 onUiLanguageChange(() => {
+  $("interface-language").value = getInterfaceLanguage();
   if (!$("tab-home").classList.contains("hidden") && getLearnerId()) loadHome();
 });
+
+$("interface-language").addEventListener("change", (event) => setInterfaceLanguage(event.target.value));
 
 if (USE_MOCK) $("home-api-settings").classList.add("hidden");
 const saved = api.personalProvider();
