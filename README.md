@@ -92,12 +92,26 @@ OpenAI keys use OpenAI chat, transcription and speech; OpenRouter keys use OpenR
 and browser speech where supported. Existing local `.env` configuration remains a fallback
 when no personal key is selected. Keep `.env` files private and out of Git.
 
-**Hosting note:** the personal key selector does not make the whole app deployable to Vercel.
-The current SQLite database, Chroma memory, and audio cache write to local files, while
-Vercel functions have only temporary writable storage. Before a public deployment, move
-learner data and memory to persistent storage, add user authentication and data isolation,
-and review per-user usage logging. The existing local-only `.env` import endpoint is
-disabled when `VERCEL` is set; do not expose shared deployment keys in the browser.
+**Account approval:** With Supabase Auth enabled, run `backend/data/premium_schema.sql` in the
+Supabase SQL Editor. An administrator can then approve an existing registered account with:
+
+```sql
+INSERT INTO public.premium_memberships (user_id, status)
+SELECT id, 'active' FROM auth.users WHERE lower(email) = lower('your-email@example.com')
+ON CONFLICT (user_id) DO UPDATE SET status = 'active', expires_at = NULL, approved_at = now();
+```
+
+Check that the query inserted or updated a row before setting `APPROVAL_REQUIRED=1` in
+`backend/.env` and restarting the server. An unapproved or expired account can sign in,
+but cannot use the tutor, review, progress, or any private API. To revoke access, set
+`status = 'revoked'` for that user's ID in Supabase SQL Editor. This is manual access
+control; it does not process payments or subscriptions.
+
+**Hosting note:** Supabase Postgres stores learner records and vectors when `DATABASE_URL`
+is set. Vercel has temporary writable storage, so remaining local caches and per-user usage
+logging need deployment checks. Public Vercel startup requires `AUTH_ENABLED=1` and
+`APPROVAL_REQUIRED=1`. The local `.env` import endpoint is disabled on Vercel; keep shared
+deployment keys private and never expose them in the browser.
 
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
 screen, answer four questions, and check Profile; then start a normal session, make a mistake,

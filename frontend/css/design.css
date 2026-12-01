@@ -383,6 +383,10 @@ select[hidden] { display: none !important; }
 #app-loading { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: var(--bg, #040908); }
 .app-loading-content { display: grid; justify-items: center; gap: 18px; max-width: 440px; text-align: center; color: var(--ink); }
 .app-loading-spinner { width: 48px; height: 48px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: app-spin .8s linear infinite; }
+.section-loading { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: var(--muted); text-align: center; }
+.section-loading .app-loading-spinner { width: 34px; height: 34px; }
+.home-cards[aria-busy="true"] { opacity: .65; }
+.home-cards[aria-busy="true"] #home-review::after, .home-cards[aria-busy="true"] #home-focus::after { content: ""; display: inline-block; width: 15px; height: 15px; margin-left: 8px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: app-spin .8s linear infinite; }
 @keyframes app-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .app-loading-spinner { animation-duration: 2s; } }
 #auth-gate .panel { padding: 32px; }

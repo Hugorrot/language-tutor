@@ -3,6 +3,14 @@ import { t } from "./i18n.js";
 
 let client = null;
 
+export function showAccessGate() {
+  document.querySelector("main").classList.add("hidden");
+  document.getElementById("onboarding").classList.add("hidden");
+  document.getElementById("app-loading").classList.add("hidden");
+  document.body.classList.add("onboarding-mode");
+  document.getElementById("access-gate").classList.remove("hidden");
+}
+
 export async function authHeaders() {
   if (!client) return {};
   const { data: { session } } = await client.auth.getSession();
@@ -18,13 +26,27 @@ export async function initializeAuth() {
   if (!config.enabled) return true;
   client = createClient(config.url, config.key);
   const { data: { session } } = await client.auth.getSession();
-  document.getElementById("auth-signout").classList.remove("hidden");
-  document.getElementById("auth-signout").addEventListener("click", async () => {
+  const signOut = async () => {
     await client.auth.signOut();
     sessionStorage.removeItem("yapper:personal-api");
     location.reload();
-  });
-  if (session) return true;
+  };
+  document.getElementById("auth-signout").classList.remove("hidden");
+  document.getElementById("auth-signout").addEventListener("click", signOut);
+  document.getElementById("access-signout").addEventListener("click", signOut);
+  if (session) {
+    if (config.approval_required) {
+      const access = await fetch(base + "/auth/access", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!access.ok) throw new Error("Could not check premium access. Try again.");
+      if (!(await access.json()).approved) {
+        showAccessGate();
+        return false;
+      }
+    }
+    return true;
+  }
 
   document.querySelector("main").classList.add("hidden");
   document.getElementById("onboarding").classList.add("hidden");

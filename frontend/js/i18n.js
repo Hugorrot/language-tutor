@@ -614,6 +614,15 @@ const STARTUP_STRINGS = {
   Portuguese: { loading_account: "Carregando seu progresso…", retry: "Tentar novamente" },
 };
 for (const [language, strings] of Object.entries(STARTUP_STRINGS)) Object.assign(PLACEMENT[language], strings);
+const ACCESS_STRINGS = {
+  English: { loading_review: "Loading your review cards…", access_pending_title: "Access awaiting approval", access_pending_text: "Your account is registered. An administrator must approve premium access before you can use Yapper." },
+  Italian: { loading_review: "Caricamento delle schede di ripasso…", access_pending_title: "Accesso in attesa di approvazione", access_pending_text: "Il tuo account è registrato. Un amministratore deve approvare l’accesso premium prima che tu possa usare Yapper." },
+  Spanish: { loading_review: "Cargando tus tarjetas de repaso…", access_pending_title: "Acceso pendiente de aprobación", access_pending_text: "Tu cuenta está registrada. Un administrador debe aprobar el acceso prémium antes de usar Yapper." },
+  French: { loading_review: "Chargement de vos cartes de révision…", access_pending_title: "Accès en attente d’approbation", access_pending_text: "Votre compte est enregistré. Un administrateur doit approuver votre accès premium avant de pouvoir utiliser Yapper." },
+  German: { loading_review: "Deine Lernkarten werden geladen…", access_pending_title: "Zugang wartet auf Freigabe", access_pending_text: "Dein Konto ist registriert. Vor der Nutzung von Yapper muss ein Administrator deinen Premiumzugang freigeben." },
+  Portuguese: { loading_review: "Carregando seus cartões de revisão…", access_pending_title: "Acesso aguardando aprovação", access_pending_text: "Sua conta está registrada. Um administrador precisa aprovar o acesso premium antes que você use o Yapper." },
+};
+for (const [language, strings] of Object.entries(ACCESS_STRINGS)) Object.assign(PLACEMENT[language], strings);
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];

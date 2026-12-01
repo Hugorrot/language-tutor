@@ -5,6 +5,7 @@ import { getInterfaceLanguage, getLanguage, getLearner, getLearnerId, isNewProfi
 import { langName, onUiLanguageChange, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
+let homeRequest = 0;
 
 function renderGreeting() {
   const title = $("home-title");
@@ -14,20 +15,32 @@ function renderGreeting() {
 }
 
 export async function loadHome() {
+  const request = ++homeRequest;
+  $("home-cards").inert = true;
+  $("home-cards").setAttribute("aria-busy", "true");
   renderGreeting();
   const language = getLanguage();
   const lang = langName(language, { inSentence: true });
   $("home-talk").textContent = t("home_talk", { lang });
+  $("home-review").textContent = "";
+  $("home-focus").textContent = "";
   $("home-status").classList.add("hidden");
   try {
     const [p, due] = await Promise.all([api.progress(getLearnerId(), language), api.dueCards(getLearnerId())]);
+    if (request !== homeRequest) return;
     const n = due.due_count;
     $("home-review").textContent = n ? t(n === 1 ? "home_due_one" : "home_due_other", { n }) : t("home_due_none");
     const focus = p.top_errors.find((e) => !e.fixed);
     $("home-focus").textContent = focus ? focus.rule : t("home_focus_none");
   } catch (e) {
+    if (request !== homeRequest) return;
     $("home-status").textContent = t("err_prefix") + e.message;
     $("home-status").classList.remove("hidden");
+  } finally {
+    if (request === homeRequest) {
+      $("home-cards").inert = false;
+      $("home-cards").setAttribute("aria-busy", "false");
+    }
   }
 }
 

@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 
 import config
-from auth import AuthMiddleware, current_user_id
+from auth import AuthMiddleware, current_user_id, premium_access
 from request_provider import ProviderMiddleware, current_provider
 from settings_import import MAX_BYTES, install_environment
 from analysis import placement
@@ -80,6 +80,8 @@ def startup() -> None:
     db.init_db()
     if config.AUTH_ENABLED:
         db.query("SELECT owner_id FROM learners LIMIT 0")
+    if config.APPROVAL_REQUIRED:
+        db.query("SELECT user_id FROM premium_memberships LIMIT 0")
     retrieval.backfill_languages()
 
 
@@ -117,8 +119,14 @@ def _card_or_404(card_id: int) -> dict:
 @api.get("/auth/config")
 def auth_config():
     return {"enabled": config.AUTH_ENABLED,
+            "approval_required": config.APPROVAL_REQUIRED,
             "url": config.SUPABASE_URL if config.AUTH_ENABLED else "",
             "key": config.SUPABASE_PUBLISHABLE_KEY if config.AUTH_ENABLED else ""}
+
+
+@api.get("/auth/access")
+def auth_access():
+    return {"approved": premium_access(current_user_id.get())}
 
 @api.post("/learner")
 def create_learner(body: LearnerCreate):

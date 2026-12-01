@@ -7,7 +7,7 @@
   <title>Yapper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.4' stop-color='%233ee08f'/%3E%3Cstop offset='1' stop-color='%23063'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="generated/app.css?v=afa3f11de695">
+  <link rel="stylesheet" href="generated/app.css?v=51e223945770">
 </head>
 <body>
   <div id="scanner-background" aria-hidden="true"></div>
@@ -39,6 +39,14 @@
         </div>
       </form>
       <p id="auth-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="access-gate" class="onboarding hidden" aria-live="polite">
+    <div class="glass panel narrow">
+      <h1 class="title" data-i18n="access_pending_title">Access awaiting approval</h1>
+      <p class="muted" data-i18n="access_pending_text">Your account is registered. An administrator must approve premium access before you can use Yapper.</p>
+      <button id="access-signout" type="button" class="btn ghost" data-i18n="auth_signout">Sign out</button>
     </div>
   </section>
 
@@ -75,7 +83,7 @@
       <div class="home">
         <!-- Keep the personal greeting as regular text so long names wrap naturally. -->
         <h1 id="home-title" class="title"></h1>
-        <div class="home-cards reveal">
+        <div class="home-cards reveal" id="home-cards" aria-busy="true" inert>
           <a class="home-card" href="#talk">
             <span class="home-card-label" data-i18n="nav_talk">Talk</span>
             <strong id="home-talk"></strong>
@@ -220,6 +228,10 @@
     <section id="tab-review" class="view hidden">
       <div class="page-intro"><h1 class="title" data-split-text="review_title">Your daily practice</h1><p class="muted reveal" data-i18n="review_sub">Your words. Another chance to make them yours.</p></div>
       <div id="review-languages" class="chips center"></div>
+      <div id="review-loading" class="section-loading hidden" role="status" aria-live="polite">
+        <span class="app-loading-spinner" aria-hidden="true"></span>
+        <span data-i18n="loading_review">Loading your review cards…</span>
+      </div>
       <div id="review-empty" class="glass panel empty hidden">
         <h2 data-i18n="all_caught_up">All caught up</h2>
         <p class="muted" data-i18n="nothing_due">Nothing to review right now. Come back later!</p>
@@ -329,6 +341,6 @@
         '<a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
     }
   </script>
-  <script type="module" src="generated/app.js?v=4761b62faea1"></script>
+  <script type="module" src="generated/app.js?v=adf963e3f90e"></script>
 </body>
 </html>

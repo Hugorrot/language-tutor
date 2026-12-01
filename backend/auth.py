@@ -10,6 +10,17 @@ import config
 current_user_id: ContextVar[str | None] = ContextVar("current_user_id", default=None)
 
 
+def premium_access(user_id: str | None) -> bool:
+    if not config.APPROVAL_REQUIRED:
+        return True
+    if not user_id:
+        return False
+    from data import db
+    return bool(db.query_one(
+        """SELECT 1 FROM premium_memberships WHERE user_id = ? AND status = 'active'
+           AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)""", (user_id,)))
+
+
 async def _reject(send, status: int, detail: str) -> None:
     body = json.dumps({"detail": detail}).encode()
     await send({"type": "http.response.start", "status": status,
@@ -51,6 +62,13 @@ class AuthMiddleware:
             return await _reject(send, 401, "Your sign-in has expired. Sign in again.")
         user_token = current_user_id.set(str(user_id))
         try:
+            if scope["path"] != "/api/auth/access":
+                try:
+                    approved = premium_access(str(user_id))
+                except Exception:
+                    return await _reject(send, 503, "Premium access check is temporarily unavailable.")
+                if not approved:
+                    return await _reject(send, 403, "This account is awaiting premium access approval.")
             return await self.app(scope, receive, send)
         finally:
             current_user_id.reset(user_token)

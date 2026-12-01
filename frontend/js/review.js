@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 let queue = [];
 let current = null;
 let language = null;
+let reviewRequest = 0;
 
 
 // ---- answer checking ----
@@ -146,22 +147,30 @@ async function rate(rating) {
 
 // Opening the tab starts on the language being practised (if it has cards due); chips switch.
 export async function loadReview(choice = null) {
+  const request = ++reviewRequest;
+  $("review-loading").classList.remove("hidden");
+  $("review-card").classList.add("hidden");
+  $("review-empty").classList.add("hidden");
+  $("review-languages").inert = true;
   $("retry-review").classList.add("hidden");
   $("review-empty").querySelector("h2").textContent = t("all_caught_up");
   $("review-empty").querySelector("p").textContent = t("nothing_due");
   try {
     const all = await api.dueCards(getLearnerId());
+    if (request !== reviewRequest) return;
     const langs = Object.keys(all.due_by_language || {});
     language = choice || (langs.includes(getLanguage()) || !langs.length ? getLanguage() : langs[0]);
     // One chip per language that has cards due, with how many.
     const items = langs.map((l) => ({ value: l, label: langName(l), badge: all.due_by_language[l] }));
     renderChips($("review-languages"), langs.length > 1 ? items : [], language, (v) => { setLanguage(v); loadReview(v); });
     queue = langs.length > 1 ? (await api.dueCards(getLearnerId(), language)).cards : all.cards;
+    if (request !== reviewRequest) return;
     if (!all.cards_total) {
       $("review-empty").querySelector("h2").textContent = t("review_no_cards_title");
       $("review-empty").querySelector("p").textContent = t("review_no_cards_help");
     }
   } catch (e) {
+    if (request !== reviewRequest) return;
     queue = [];
     notify(t("t_review_load_fail"), e.message, "failed");
     showCard();
@@ -169,6 +178,11 @@ export async function loadReview(choice = null) {
     $("review-empty").querySelector("p").textContent = e.message;
     $("retry-review").classList.remove("hidden");
     return;
+  } finally {
+    if (request === reviewRequest) {
+      $("review-loading").classList.add("hidden");
+      $("review-languages").inert = false;
+    }
   }
   showCard();
 }

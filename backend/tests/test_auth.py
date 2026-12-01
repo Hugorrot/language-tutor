@@ -8,6 +8,28 @@ from auth import AuthMiddleware, current_user_id
 
 
 class AuthGateTests(unittest.IsolatedAsyncioTestCase):
+    async def test_unapproved_user_can_check_access_but_not_use_private_api(self):
+        app = AsyncMock()
+        client = MagicMock()
+        client.get = AsyncMock(return_value=MagicMock(status_code=200, json=lambda: {"id": "account-a"}))
+        client.__aenter__ = AsyncMock(return_value=client)
+        client.__aexit__ = AsyncMock(return_value=None)
+        sent = []
+        async def send(message):
+            sent.append(message)
+        scope = {"type": "http", "path": "/api/learners", "method": "GET",
+                 "headers": [(b"authorization", b"Bearer valid-token")]}
+        with patch("config.AUTH_ENABLED", True), patch("config.APPROVAL_REQUIRED", True), \
+             patch("auth.premium_access", return_value=False) as access, \
+             patch("auth.httpx.AsyncClient", return_value=client):
+            await AuthMiddleware(app)(scope, None, send)
+            self.assertEqual(sent[0]["status"], 403)
+            app.assert_not_awaited()
+            access.assert_called_once_with("account-a")
+            scope["path"] = "/api/auth/access"
+            await AuthMiddleware(app)(scope, None, send)
+            app.assert_awaited_once()
+
     async def test_missing_token_is_rejected_before_private_api(self):
         app = AsyncMock()
         sent = []
