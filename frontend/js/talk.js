@@ -21,6 +21,21 @@ let scenario = "free conversation";
 let language = null;          // chosen in the setup screen
 let pendingSession = null;
 let interrupted = false;      // the learner typed or ended the session while the tutor was still speaking
+let placementAnswers = 0;     // learner answers so far in a "Find my level" conversation
+
+// Title above the orb: "Speak Italian", or the placement progress so the level check looks different
+// from a normal session ("Find my level · question 2 of 4", then a prompt to finish).
+function renderLiveTitle() {
+  const tag = $("live-language");
+  if (!tag.dataset.lang) return;
+  if (scenario === "placement conversation") {
+    tag.textContent = placementAnswers >= PLACEMENT_QUESTIONS ? t("placement_ready")
+      : t("placement_step", { n: placementAnswers + 1, total: PLACEMENT_QUESTIONS });
+  } else {
+    tag.textContent = t("speak_lang", { lang: langName(tag.dataset.lang, { inSentence: true }) });
+  }
+}
+const PLACEMENT_QUESTIONS = 4;   // backend/analysis/placement.py MIN_PLACEMENT_TURNS
 
 // Stop the tutor's voice and wait for the current turn to finish, so a message typed (or "Finish & save")
 // while the tutor is speaking is not silently dropped.
@@ -132,8 +147,9 @@ function resumeConversation() {
   scenario = pendingSession.scenario;
   language = pendingSession.language;
   setLanguage(language);
+  placementAnswers = pendingSession.messages.filter((m) => m.role === "user").length;
   $("live-language").dataset.lang = language;
-  $("live-language").textContent = t("speak_lang", { lang: langName(language, { inSentence: true }) });
+  renderLiveTitle();
   $("chat").innerHTML = "";
   for (const message of pendingSession.messages) addMessage(message.role, message.text);
   caption("caption-tutor", pendingSession.messages.filter((m) => m.role === "tutor").at(-1)?.text || "");
@@ -181,8 +197,9 @@ async function startSession() {
     pendingSession = null;
     $("resume-session").classList.add("hidden");
     setLanguage(res.target_language);
+    placementAnswers = 0;
     $("live-language").dataset.lang = res.target_language;
-    $("live-language").textContent = t("speak_lang", { lang: langName(res.target_language, { inSentence: true }) });
+    renderLiveTitle();
     $("chat").innerHTML = "";
     caption("caption-user", "");
     caption("caption-tutor", res.tutor_text);
@@ -217,6 +234,8 @@ async function sendTurn(payload) {
       if (event.type === "reply") {
         addMessage("user", event.user_text);
         addMessage("tutor", event.tutor_text);
+        placementAnswers += 1;
+        renderLiveTitle();
         caption("caption-user", event.user_text);
         caption("caption-tutor", event.tutor_text);
         if (!interrupted && (browserFallback || getLearner()?.tts_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
@@ -464,8 +483,7 @@ export function initTalk() {
     renderLanguagePicker(true);
     renderScenarios();
     setOrb(orb?.state || "idle");
-    const tag = $("live-language");
-    if (tag.dataset.lang) tag.textContent = t("speak_lang", { lang: langName(tag.dataset.lang, { inSentence: true }) });
+    renderLiveTitle();
     if (!$("start-session").disabled) $("start-session").textContent = t("start_session");
   });
 }
