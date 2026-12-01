@@ -1,5 +1,7 @@
 """Personal API keys must not leak between requests or replace server credentials."""
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -8,8 +10,11 @@ from fastapi.testclient import TestClient
 from request_provider import Provider, ProviderMiddleware, current_provider
 from tutor import llm
 
+sys.path.insert(0, str(Path(__file__).parent))
+from isolated import IsolatedTest  # noqa: E402
 
-class PersonalProviderTests(unittest.TestCase):
+
+class PersonalProviderTests(IsolatedTest):
     def test_scoped_headers_and_rejection(self):
         app = FastAPI()
         app.add_middleware(ProviderMiddleware)
