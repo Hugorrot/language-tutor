@@ -1,0 +1,9 @@
+$ eval/eval_cards.py report   (50 cards from eval/results/cards_eval.db, seed 0; scorers: matteo, judge=gpt-6-sol)
+
+Mean score (1-3) per scorer
+scorer        cards   correct    useful  level_ok
+judge            50      2.62      2.98      3.00
+matteo           50      2.88      2.60      2.92
+
+Agreement per pair of scorers (exact match % / Cohen's kappa)
+judge vs matteo (50 cards): correct: 72% / 0.19   useful: 62% / -0.04   level_ok: 92% / 0.00
