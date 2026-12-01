@@ -81,13 +81,41 @@ def judge_targets(planner_targets: list[str], profile: dict) -> list[str]:
             [f"[M:{m['key']}] {m['description']}" for m in profile["mistakes"]])
 
 
-def split_verdict(verdict: dict) -> tuple[list[bool], list[bool]]:
-    """(planner targets elicited, true mistakes elicited) from the judge's answer."""
-    planner, true = [], []
+def split_verdict(verdict: dict, mistake_keys: list[str], n_planner: int) -> tuple[list[bool], list[bool]]:
+    """(planner targets elicited, true mistakes elicited) from the judge's answer.
+
+    The judge does not always copy the labels exactly: a true mistake comes back as "[M:age_avere]",
+    "M:age_avere" or just "age_avere". So a label is a true mistake if it names one of the learner's
+    mistake keys; everything else is a planner target. Each true mistake counts once, and the planner
+    list is cut to the number of planner targets, so neither share can go above 100%."""
+    keys = set(mistake_keys)
+    planner, true = [], {}
     for t in verdict.get("targets", []):
-        label = str(t.get("target", "")).strip()
-        (true if label.startswith("[M:") else planner).append(t.get("elicited") is True)
-    return planner, true
+        label = str(t.get("target", "")).strip().strip("[]").strip()
+        if label.upper().startswith("P]") or label.upper().startswith("P "):
+            label = label[2:].strip()
+        key = label[2:] if label.upper().startswith("M:") else label
+        key = key.split("]")[0].strip()
+        if key in keys:
+            true[key] = true.get(key, False) or t.get("elicited") is True
+        else:
+            planner.append(t.get("elicited") is True)
+    return planner[:n_planner], list(true.values())
+
+
+def rescore(path: Path, profiles: list[dict]) -> dict:
+    """Recompute the summary of a saved run from the stored judge answers (no API calls)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    keys = {p["name"]: [m["key"] for m in p["mistakes"]] for p in profiles}
+    for res in data["details"].values():
+        for s in res["sessions"]:
+            if not s["judge"]:
+                continue
+            elicited, true_elicited = split_verdict(s["judge"], keys[s["learner"]], s["n_targets"])
+            s["elicited"], s["true_elicited"] = sum(elicited), sum(true_elicited)
+            s["n_true"] = len(keys[s["learner"]])
+    data["summary"] = [summarise(mode, res) for mode, res in data["details"].items()]
+    return data
 
 
 def judge(targets: list[str], profile: dict, transcript: str, earlier: str, model: str) -> dict:
@@ -135,7 +163,8 @@ def run_mode(mode: str, profiles: list[dict], n_sessions: int, n_turns: int, jud
 
             verdict = (judge(judge_targets(start["targets"], profile), profile, transcript,
                              earlier_sessions(learner_id, sid), judge_model) if k > 0 else {})
-            elicited, true_elicited = split_verdict(verdict)
+            elicited, true_elicited = split_verdict(verdict, [m["key"] for m in profile["mistakes"]],
+                                                    len(start["targets"]))
             refs = verdict.get("memory_references", [])
             sessions_out.append({
                 "learner": profile["name"], "session": k + 1, "scenario": scenario, "targets": start["targets"],
@@ -181,8 +210,26 @@ def summarise(mode: str, res: dict) -> dict:
     }
 
 
+def print_table(table: list[dict]) -> None:
+    print("\nRESULTS (sessions 2+ for the judge metrics)")
+    print(f"{'mode':<7} {'true mist.':>10} {'elicited':>9} {'targets':>8} {'mem refs':>9} {'invented':>9} "
+          f"{'rules/true':>11} {'concepts/true':>14} {'mem ms':>7} {'llm ms':>7}")
+    for r in table:
+        el = "-" if r["target_elicitation"] is None else f"{r['target_elicitation']:.0%}"
+        tm = "-" if r["true_mistake_elicitation"] is None else f"{r['true_mistake_elicitation']:.0%}"
+        print(f"{r['mode']:<7} {tm:>10} {el:>9} {r['targets_per_session']:>8.1f} {r['memory_refs_per_session']:>9.2f} "
+              f"{r['invented_per_session']:>9.2f} {r['rule_texts_per_true_mistake']:>11.2f} "
+              f"{r['concepts_per_true_mistake']:>14.2f} {r['memory_ms_mean']:>7.0f} {r['llm_ms_mean']:>7.0f}")
+    print("\ntrue mist.: share of each learner's real recurring mistakes the conversation made them use "
+          "(same list in every mode, so the modes are comparable). elicited: the planner's own targets.")
+    print("rules/true and concepts/true: how many groups each real recurring mistake was split into (1.00 = perfect).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--rescore", metavar="FILE",
+                        help="recompute the summary of a saved results/simulate_*.json from its judge answers "
+                             "(no API calls) and save it next to it as *_rescored.json")
     parser.add_argument("--modes", default="none,sql,vector")
     parser.add_argument("--sessions", type=int, default=4)
     parser.add_argument("--turns", type=int, default=6)
@@ -192,6 +239,14 @@ def main() -> None:
     args = parser.parse_args()
 
     profiles = json.loads((EVAL_DIR / "datasets" / "sim_learners.json").read_text(encoding="utf-8"))["learners"]
+    if args.rescore:
+        src = Path(args.rescore)
+        data = rescore(src, profiles)
+        print_table(data["summary"])
+        out = src.with_name(src.stem + "_rescored.json")
+        out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"Saved {out}")
+        return
     if args.learners != "all":
         wanted = {n.strip().lower() for n in args.learners.split(",")}
         profiles = [p for p in profiles if p["name"].lower() in wanted]
@@ -207,18 +262,7 @@ def main() -> None:
         results[mode] = run_mode(mode, profiles, args.sessions, args.turns, args.judge_model, workdir, args.seed)
         table.append(summarise(mode, results[mode]))
 
-    print("\nRESULTS (sessions 2+ for the judge metrics)")
-    print(f"{'mode':<7} {'true mist.':>10} {'elicited':>9} {'targets':>8} {'mem refs':>9} {'invented':>9} "
-          f"{'rules/true':>11} {'concepts/true':>14} {'mem ms':>7} {'llm ms':>7}")
-    for r in table:
-        el = "-" if r["target_elicitation"] is None else f"{r['target_elicitation']:.0%}"
-        tm = "-" if r["true_mistake_elicitation"] is None else f"{r['true_mistake_elicitation']:.0%}"
-        print(f"{r['mode']:<7} {tm:>10} {el:>9} {r['targets_per_session']:>8.1f} {r['memory_refs_per_session']:>9.2f} "
-              f"{r['invented_per_session']:>9.2f} {r['rule_texts_per_true_mistake']:>11.2f} "
-              f"{r['concepts_per_true_mistake']:>14.2f} {r['memory_ms_mean']:>7.0f} {r['llm_ms_mean']:>7.0f}")
-    print("\ntrue mist.: share of each learner's real recurring mistakes the conversation made them use "
-          "(same list in every mode, so the modes are comparable). elicited: the planner's own targets.")
-    print("rules/true and concepts/true: how many groups each real recurring mistake was split into (1.00 = perfect).")
+    print_table(table)
 
     out = EVAL_DIR / "results" / f"simulate_{time.strftime('%Y%m%d_%H%M%S')}.json"
     out.parent.mkdir(exist_ok=True)
