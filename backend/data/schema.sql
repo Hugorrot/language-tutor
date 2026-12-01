@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS errors (
     target_word  TEXT,
     concept_id   INTEGER,                              -- same id = same recurring mistake (memory/concepts.py)
     fixed        INTEGER DEFAULT 0,                    -- 1 once the learner gets it right later
+    clean_sessions INTEGER NOT NULL DEFAULT 0,         -- targeted sessions without the mistake (memory/concepts.py)
     created_at   TEXT DEFAULT (datetime('now'))
 );
 

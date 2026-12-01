@@ -193,7 +193,8 @@ Response:
 ```
 Each entry is one recurring mistake ("concept"): reworded versions of the same mistake are grouped by
 the vector DB. `rule` is the latest wording, `count` how many times it was found, `sessions` in how many sessions,
-`concept_id` identifies it (null with `MEMORY_MODE=sql`).
+`concept_id` identifies it (null with `MEMORY_MODE=sql`). `fixed` is true after 2 sessions that targeted the
+mistake without it coming back (`FIXED_AFTER_CLEAN_SESSIONS` in `config.py`); if it comes back, it is false again.
 
 ### `GET /api/mistakes/{concept_id}?learner_id=1`
 Every time the learner made that mistake, newest first, with the full sentence they said.
