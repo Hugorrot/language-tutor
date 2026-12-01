@@ -1,0 +1,1426 @@
+{
+ "args": {
+  "modes": "none,sql,vector",
+  "sessions": 4,
+  "turns": 6,
+  "learners": "all",
+  "judge_model": "gpt-6-sol",
+  "seed": 0
+ },
+ "summary": [
+  {
+   "mode": "none",
+   "target_elicitation": null,
+   "targets_per_session": 0.0,
+   "memory_refs_per_session": 0,
+   "invented_per_session": 0,
+   "rule_texts_per_true_mistake": 0.36363636363636365,
+   "concepts_per_true_mistake": 0.2727272727272727,
+   "errors_found_per_session": 0.3333333333333333,
+   "memory_ms_mean": 0,
+   "llm_ms_mean": 1747.9583333333333
+  },
+  {
+   "mode": "sql",
+   "target_elicitation": 0.9,
+   "targets_per_session": 1.1111111111111112,
+   "memory_refs_per_session": 0.3333333333333333,
+   "invented_per_session": 0.1111111111111111,
+   "rule_texts_per_true_mistake": 1.0,
+   "concepts_per_true_mistake": 0.36363636363636365,
+   "errors_found_per_session": 1,
+   "memory_ms_mean": 0,
+   "llm_ms_mean": 2119.3888888888887
+  },
+  {
+   "mode": "vector",
+   "target_elicitation": 0.9,
+   "targets_per_session": 1.1111111111111112,
+   "memory_refs_per_session": 1,
+   "invented_per_session": 0,
+   "rule_texts_per_true_mistake": 1.1818181818181819,
+   "concepts_per_true_mistake": 0.6363636363636364,
+   "errors_found_per_session": 1.0833333333333333,
+   "memory_ms_mean": 279.47222222222223,
+   "llm_ms_mean": 2074.625
+  }
+ ],
+ "details": {
+  "none": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1370,
+      1782,
+      1186,
+      2248,
+      1286,
+      1044
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1912,
+      1496,
+      2369,
+      2283,
+      1843,
+      1907
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1510,
+      2614,
+      1892,
+      1686,
+      1746,
+      1735
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1187,
+      2049,
+      1383,
+      1269,
+      1874,
+      1457
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1621,
+      1641,
+      2009,
+      1762,
+      1500,
+      1670
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1759,
+      1558,
+      1877,
+      1287,
+      2068,
+      1751
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1679,
+      1822,
+      2482,
+      2534,
+      1727,
+      2190
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1405,
+      1611,
+      1330,
+      1653,
+      1564,
+      1798
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1523,
+      1402,
+      1375,
+      1578,
+      1441,
+      1926
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1912,
+      2018,
+      1789,
+      1639,
+      2324,
+      1339
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2104,
+      1663,
+      2089,
+      1938,
+      1631,
+      2650
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1389,
+      1303,
+      1835,
+      1721,
+      1818,
+      2020
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 2,
+     "concepts": 1
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 1,
+     "concepts": 1
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 1,
+     "concepts": 1
+    }
+   ]
+  },
+  "sql": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1336,
+      1822,
+      1507,
+      1136,
+      1541,
+      1275
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "Los posesivos llevan artículo con los sustantivos que indican personas, salvo algunas excepciones.",
+      "El verbo «tornare» forma el passato prossimo con «essere»."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "memory_refs": 1,
+     "invented": 1,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4241,
+      2888,
+      1846,
+      2332,
+      1869,
+      1875
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "Los posesivos llevan artículo con los sustantivos que indican personas, salvo algunas excepciones.",
+        "elicited": true
+       },
+       {
+        "target": "El verbo «tornare» forma el passato prossimo con «essere».",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "Ieri sera, dopo cena, sei tornata a casa in autobus o a piedi?",
+        "verdict": "invented"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "tornare",
+      "El verbo tornare forma el passato prossimo con essere.",
+      "Los posesivos suelen llevar artículo antes de un sustantivo singular que no designa a un familiar."
+     ],
+     "elicited": 2,
+     "n_targets": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2904,
+      3906,
+      3506,
+      2793,
+      1679,
+      2013
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "tornare",
+        "elicited": true
+       },
+       {
+        "target": "El verbo tornare forma el passato prossimo con essere.",
+        "elicited": true
+       },
+       {
+        "target": "Los posesivos suelen llevar artículo antes de un sustantivo singular que no designa a un familiar.",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "tornare",
+      "El verbo tornare forma los tiempos compuestos con el auxiliar essere.",
+      "Los posesivos suelen llevar artículo antes de un sustantivo singular que no indica parentesco."
+     ],
+     "elicited": 3,
+     "n_targets": 3,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2717,
+      1855,
+      1629,
+      1652,
+      2559,
+      1818
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "tornare",
+        "elicited": true
+       },
+       {
+        "target": "El verbo tornare forma los tiempos compuestos con el auxiliar essere.",
+        "elicited": true
+       },
+       {
+        "target": "Los posesivos suelen llevar artículo antes de un sustantivo singular que no indica parentesco.",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "La volta scorsa parlavamo della casa a Bologna.",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2268,
+      2884,
+      2249,
+      1820,
+      3063,
+      1868
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2506,
+      2399,
+      2572,
+      2697,
+      3164,
+      2910
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1859,
+      2046,
+      1617,
+      1527,
+      1486,
+      1955
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "Use “a” before the names of cities.",
+      "Adjectives must agree in gender and number with the nouns they describe."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2759,
+      2591,
+      2210,
+      1972,
+      1096,
+      2244
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "Use “a” before the names of cities.",
+        "elicited": true
+       },
+       {
+        "target": "Adjectives must agree in gender and number with the nouns they describe.",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "La volta scorsa parlavamo della casa",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1557,
+      1690,
+      2742,
+      1898,
+      1336,
+      2090
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1749,
+      1742,
+      2289,
+      1891,
+      3350,
+      1766
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1773,
+      1436,
+      2400,
+      1769,
+      1586,
+      2544
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1810,
+      1360,
+      1615,
+      1724,
+      2462,
+      1556
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": []
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 8,
+     "concepts": 2
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 3,
+     "concepts": 2
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 0,
+     "concepts": 0
+    }
+   ]
+  },
+  "vector": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      229,
+      433,
+      328,
+      248,
+      308,
+      284
+     ],
+     "llm_ms": [
+      1756,
+      1814,
+      1532,
+      1538,
+      2140,
+      1981
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "El posesivo suele llevar artículo con un sustantivo singular.",
+      "El verbo «tornare» usa «essere» en los tiempos compuestos."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 0,
+     "memory_ms": [
+      259,
+      243,
+      233,
+      221,
+      283,
+      276
+     ],
+     "llm_ms": [
+      2649,
+      4080,
+      2233,
+      3410,
+      1868,
+      1808
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "El posesivo suele llevar artículo con un sustantivo singular.",
+        "elicited": true
+       },
+       {
+        "target": "El verbo «tornare» usa «essere» en los tiempos compuestos.",
+        "elicited": true
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "amica",
+      "El verbo tornare forma los tiempos compuestos con essere."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 3,
+     "cards_new": 1,
+     "memory_ms": [
+      228,
+      253,
+      234,
+      249,
+      192,
+      256
+     ],
+     "llm_ms": [
+      3442,
+      1759,
+      1692,
+      1055,
+      946,
+      1484
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "amica",
+        "elicited": true
+       },
+       {
+        "target": "El verbo tornare forma los tiempos compuestos con essere.",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "Dopo il ristorante",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "amica",
+      "El verbo tornare usa essere como auxiliar y el participio concuerda con el sujeto."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 0,
+     "memory_ms": [
+      250,
+      212,
+      294,
+      236,
+      212,
+      236
+     ],
+     "llm_ms": [
+      1950,
+      1849,
+      2606,
+      1380,
+      1283,
+      1651
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "amica",
+        "elicited": true
+       },
+       {
+        "target": "El verbo tornare usa essere como auxiliar y el participio concuerda con el sujeto.",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "Hai visto la tua amica questo fine settimana?",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      208,
+      211,
+      847,
+      392,
+      285,
+      339
+     ],
+     "llm_ms": [
+      1158,
+      1733,
+      1300,
+      1763,
+      1582,
+      1363
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      314,
+      378,
+      233,
+      285,
+      392,
+      226
+     ],
+     "llm_ms": [
+      1974,
+      1640,
+      1895,
+      2219,
+      1652,
+      2121
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": [
+       {
+        "quote": "L’altra volta mi hai raccontato il tuo fine settimana.",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 3,
+     "cards_new": 3,
+     "memory_ms": [
+      225,
+      238,
+      239,
+      230,
+      236,
+      272
+     ],
+     "llm_ms": [
+      2258,
+      1662,
+      1583,
+      2450,
+      1996,
+      2063
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": [
+       {
+        "quote": "La volta scorsa abbiamo parlato di un ristorante.",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "Adjectives must agree in gender and number with the noun they describe.",
+      "Use the article with the name “Parco Sempione.”"
+     ],
+     "elicited": 1,
+     "n_targets": 2,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      268,
+      232,
+      323,
+      289,
+      245,
+      361
+     ],
+     "llm_ms": [
+      3004,
+      2815,
+      1781,
+      2723,
+      2012,
+      2230
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "Adjectives must agree in gender and number with the noun they describe.",
+        "elicited": true
+       },
+       {
+        "target": "Use the article with the name “Parco Sempione.”",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "Biscuit è il tuo gatto, vero?",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      318,
+      233,
+      280,
+      252,
+      1089,
+      223
+     ],
+     "llm_ms": [
+      1631,
+      1753,
+      1644,
+      2018,
+      1456,
+      2293
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      241,
+      225,
+      256,
+      244,
+      245,
+      209
+     ],
+     "llm_ms": [
+      2620,
+      1836,
+      2297,
+      2568,
+      3301,
+      1783
+     ],
+     "judge": {
+      "targets": [],
+      "memory_references": [
+       {
+        "quote": "L’altra volta mi hai parlato del concerto.",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "baccalà"
+     ],
+     "elicited": 1,
+     "n_targets": 1,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      217,
+      244,
+      231,
+      236,
+      234,
+      233
+     ],
+     "llm_ms": [
+      6204,
+      1736,
+      3650,
+      2067,
+      2173,
+      1871
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "baccalà",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "per cucinare il baccalà",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "baccalà"
+     ],
+     "elicited": 1,
+     "n_targets": 1,
+     "memory_refs": 2,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      253,
+      230,
+      240,
+      232,
+      233,
+      259
+     ],
+     "llm_ms": [
+      2772,
+      1717,
+      1735,
+      1605,
+      1611,
+      2149
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "baccalà",
+        "elicited": true
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "La scorsa volta parlavamo della casa.",
+        "verdict": "correct"
+       },
+       {
+        "quote": "Lo prepari per tutta la famiglia?",
+        "verdict": "correct"
+       }
+      ]
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 9,
+     "concepts": 3
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 3,
+     "concepts": 3
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 1,
+     "concepts": 1
+    }
+   ]
+  }
+ }
+}
