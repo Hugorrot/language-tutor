@@ -8,6 +8,7 @@ export function useUiLanguage() {
   useEffect(() => {
     const update = e => setLanguage(e.detail);
     window.addEventListener('tutor:ui-language', update);
+    setLanguage(getUiLanguage());   // the language may have changed before this listener was attached (page load)
     return () => window.removeEventListener('tutor:ui-language', update);
   }, []);
   return language;
