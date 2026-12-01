@@ -4,7 +4,9 @@ Loads the memories of a fictional learner into a temporary vector DB (same code 
 memory/retrieval.py), then asks each query and checks which memories come back.
 
 Metrics
-- Recall@k: share of the relevant memories found in the top k (divided by min(k, #relevant)).
+- Recall@k: share of the relevant memories found in the top k (standard: divided by #relevant).
+  Also printed: capped Recall@k, divided by min(k, #relevant), so a query with more relevant
+  memories than k can still reach 1.0 (the version used before 1 December).
 - MRR: 1 / rank of the first relevant memory, averaged.
 - With the similarity threshold (config.MEMORY_MIN_SIMILARITY), which is what the tutor actually sees:
   hit rate on queries that have a related memory, and false-memory rate on queries that have none.
@@ -29,6 +31,10 @@ LEARNER = 1
 
 
 def recall_at(ranked: list[str], relevant: list[str], k: int) -> float:
+    return len(set(ranked[:k]) & set(relevant)) / len(relevant)
+
+
+def capped_recall_at(ranked: list[str], relevant: list[str], k: int) -> float:
     return len(set(ranked[:k]) & set(relevant)) / min(k, len(relevant))
 
 
@@ -65,8 +71,9 @@ def main() -> None:
     for name, ranked_of in (("vector DB", lambda q: [i for i, _ in results[q["id"]]]),
                             ("recency baseline", lambda q: recency)):
         r = sum(recall_at(ranked_of(q), q["relevant"], k) for q in with_rel) / len(with_rel)
+        c = sum(capped_recall_at(ranked_of(q), q["relevant"], k) for q in with_rel) / len(with_rel)
         m = sum(mrr(ranked_of(q), q["relevant"]) for q in with_rel) / len(with_rel)
-        print(f"{name:<17} Recall@{k}={r:.2f}  MRR={m:.2f}")
+        print(f"{name:<17} Recall@{k}={r:.2f}  (capped {c:.2f})  MRR={m:.2f}")
     for t in ("message", "scenario"):
         qs = [q for q in with_rel if q["type"] == t]
         if qs:
