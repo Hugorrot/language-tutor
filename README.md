@@ -167,8 +167,8 @@ on a phone requires HTTPS (localhost is the browser's local development exceptio
 React Bits visual components live in `frontend/src/components/`; provenance and integration notes are in its README.
 `src/main.jsx` mounts the subdued cursor, SplitText headings, CurvedLoop, and staged page reveals.
 `src/Navigation.jsx` provides the bottom Dock, which shrinks when idle and expands on hover, keyboard focus, or touch. `src/enhancements.jsx` applies Magnet,
-SpotlightCard, CountUp, and one StarBorder primary action per view. `src/orbBridge.jsx` connects the Orb
-to conversation state and audio levels. Cursor effects are limited to fine pointers with no reduced-motion preference.
+SpotlightCard, and one StarBorder primary action per view. The conversation orb is `js/orb.js`, driven by
+conversation state and audio levels. Cursor effects are limited to fine pointers with no reduced-motion preference.
 The API contract is `API.md`: it changed once (level up: `level_suggestion` in `/session/end`, `level` in
 `PATCH /api/learner`), and the frontend follows it.
 

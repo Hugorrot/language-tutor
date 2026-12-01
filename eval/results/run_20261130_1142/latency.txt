@@ -1,8 +1,0 @@
-$ eval/eval_latency.py
-
-turns=7
-  asr: mean=   1087 ms   p90=   2460 ms
-memory: mean=    242 ms   p90=    466 ms
-  llm: mean=   2104 ms   p90=   2535 ms
-  tts: mean=   1613 ms   p90=   1881 ms
-total: mean=   5052 ms   p90=   6001 ms
