@@ -596,6 +596,13 @@ Object.assign(PLACEMENT.Spanish, { mistake_count_one: "1 vez", mistake_count_oth
 Object.assign(PLACEMENT.French, { mistake_count_one: "1 fois", mistake_count_other: "{n} fois" });
 Object.assign(PLACEMENT.German, { mistake_count_one: "1 Mal", mistake_count_other: "{n} Mal" });
 Object.assign(PLACEMENT.Portuguese, { mistake_count_one: "1 vez", mistake_count_other: "{n} vezes" });
+// Title during "Find my level"
+Object.assign(PLACEMENT.English, { placement_step: "Find my level · question {n} of {total}", placement_ready: "Done! Press Finish & save to see your level" });
+Object.assign(PLACEMENT.Italian, { placement_step: "Scopri il mio livello · domanda {n} di {total}", placement_ready: "Fatto! Premi Termina e salva per vedere il tuo livello" });
+Object.assign(PLACEMENT.Spanish, { placement_step: "Descubrir mi nivel · pregunta {n} de {total}", placement_ready: "¡Listo! Pulsa Terminar y guardar para ver tu nivel" });
+Object.assign(PLACEMENT.French, { placement_step: "Évaluer mon niveau · question {n} sur {total}", placement_ready: "C'est fait ! Appuie sur Terminer et enregistrer pour voir ton niveau" });
+Object.assign(PLACEMENT.German, { placement_step: "Mein Niveau bestimmen · Frage {n} von {total}", placement_ready: "Fertig! Tippe auf Beenden und speichern, um dein Niveau zu sehen" });
+Object.assign(PLACEMENT.Portuguese, { placement_step: "Descobrir meu nível · pergunta {n} de {total}", placement_ready: "Pronto! Toque em Terminar e salvar para ver seu nível" });
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];
