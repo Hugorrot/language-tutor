@@ -94,7 +94,8 @@ CONCEPT_SIMILARITY_LOW = float(os.getenv("CONCEPT_SIMILARITY_LOW", "0.45"))
 CONCEPT_SIMILARITY_HIGH = float(os.getenv("CONCEPT_SIMILARITY_HIGH", "0.65"))
 MEMORY_TOP_K = 3                 # past memories added to the tutor prompt
 MEMORY_MIN_SIMILARITY = 0.50     # below this a memory is not related enough to show the tutor (tuned with eval_retrieval.py: 0 false memories)
-MIN_TURNS_FOR_FIXED = 4          # a session needs this many learner turns before it can mark a mistake as fixed
+MIN_TURNS_FOR_FIXED = 4          # a session needs this many learner turns before it can count towards "fixed"
+FIXED_AFTER_CLEAN_SESSIONS = 2   # targeted sessions without the mistake before it is marked fixed
 RETRIEVE_EACH_TURN = True        # also retrieve with the learner's latest message (costs ~1 embedding call per turn)
 
 # Paths

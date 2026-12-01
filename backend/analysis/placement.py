@@ -34,12 +34,17 @@ def finish_placement(learner_id: int, language: str, transcript: str, learner_tu
     return {"level": level, "language": language}
 
 
-def level_evidence(learner_id: int, language: str) -> dict:
-    """What the rules look at, counted since the level in this language was last set."""
+def level_evidence(learner_id: int, language: str, finishing_session_id: int | None = None) -> dict:
+    """What the rules look at, counted since the level in this language was last set.
+
+    finishing_session_id: the session being finished right now. /session/end marks it as ended only
+    after computing its result, so it is counted here explicitly. Discarded and placement
+    conversations do not count."""
     since = db.level_changed_at(learner_id, language)
     sessions = db.query(
-        """SELECT id FROM sessions WHERE learner_id = ? AND language = ? AND ended_at IS NOT NULL
-           AND ended_at >= ? ORDER BY id DESC""", (learner_id, language, since))
+        """SELECT id FROM sessions WHERE learner_id = ? AND language = ? AND discarded = 0
+           AND COALESCE(scenario, '') != ? AND ((ended_at IS NOT NULL AND ended_at >= ?) OR id = ?)
+           ORDER BY id DESC""", (learner_id, language, SCENARIO, since, finishing_session_id))
     reviews = db.query_one(
         """SELECT COUNT(*) AS n, AVG(CASE WHEN r.rating >= 3 THEN 1.0 ELSE 0.0 END) AS acc
            FROM reviews r JOIN cards c ON c.id = r.card_id
@@ -48,11 +53,12 @@ def level_evidence(learner_id: int, language: str) -> dict:
             "review_accuracy": round(reviews["acc"], 2) if reviews["acc"] is not None else None}
 
 
-def suggest_level_up(learner_id: int, language: str, current: str) -> dict | None:
+def suggest_level_up(learner_id: int, language: str, current: str,
+                     finishing_session_id: int | None = None) -> dict | None:
     """A one-step level-up suggestion, or None. Called at the end of each session."""
     if current not in config.LEVELS or current == config.LEVELS[-1]:
         return None
-    ev = level_evidence(learner_id, language)
+    ev = level_evidence(learner_id, language, finishing_session_id)
     n, need = len(ev["session_ids"]), config.LEVEL_UP_MIN_SESSIONS
     # Rules first (free): enough sessions (and not again right after a "not now"), enough good reviews.
     if n < need or (n - need) % need != 0:
