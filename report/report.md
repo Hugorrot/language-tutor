@@ -2,12 +2,6 @@
 
 AI Frontiers: Large Language Models (EM84), Luiss, November 2026.
 
-> **Skeleton.** The structure follows the presentation the course asks for (problem and user, why
-> this level, architecture, live demo, eval before and after, next steps) plus the canvas sections
-> (risks, demo). Facts about the system are filled in from the code. Everything marked **TODO** needs
-> the team: numbers from `python eval/run_all.py` (results in `eval/results/run_<date>/summary.md`),
-> user evidence, and choices only we can make.
-
 ## 1. Problem and user (WHY)
 
 **Yapper** is a voice language tutor that remembers each learner's mistakes, turns them into
@@ -136,7 +130,7 @@ without memory (which has no planner targets) is still measured.
 | 2 | Does it recognise the same mistake reworded? | pair P / R / F1, **held-out** (threshold chosen on the other half) | identical rule text | **held-out F1 0.87** (two thresholds + LLM; P 0.86 / R 0.89; LLM on 33 of 73 pairs) | F1 0.00 (identical text); one threshold only: held-out F1 0.79 |
 | 3 | Does it bring back the right memory? | Recall@3 (standard), MRR, false-memory rate | last 3 things said | **Recall@3 0.85, MRR 0.93**; at the 0.50 threshold the tutor gets a relevant memory for 61% of queries, false-memory rate 0% | Recall@3 0.17, MRR 0.17 |
 | 4 | Does memory make the tutor better? | true-mistake elicitation (same mistakes in every mode), invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | vector: **9%** of true mistakes elicited; planner targets 67%; 0.33 memory references per session, 0.11 invented | none: 9%; sql: **24%**, planner targets 100%, 0.33 references, 0.11 invented |
-| 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | 50 cards, human (Matteo) means: **correct 2.88, useful 2.60, right level 2.92**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; human–judge kappa 0.19 / −0.04 / 0.00 (exact agreement 72% / 62% / 92%), so the judge cannot replace the human scores | **TODO:** a second human scorer for human–human kappa |
+| 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | 50 cards, human (Matteo) means: **correct 2.88, useful 2.60, right level 2.92**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; human–judge kappa 0.19 / −0.04 / 0.00 (exact agreement 72% / 62% / 92%), so the judge cannot replace the human scores | one human scorer, so the cards were compared with the LLM judge instead of a second person |
 | 6 | Is it fast enough to talk? (needs real voice sessions first) | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
 | 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks) + T6 level up + A3 persistent injection; turns and cost per case | — | **12/12** (first run 10/12: two checks were wrong, see below) | |
 
@@ -158,6 +152,26 @@ Next step: more simulated learners and sessions, and steering the tutor harder t
 The first computation of this table had a parsing bug (the judge does not always copy the labels
 exactly, so true mistakes were counted as planner targets, e.g. 133%); the numbers above were recomputed
 from the saved judge answers with `python eval/simulate.py --rescore <file>`, without new API calls.
+
+**Experiment 5.** The cards come from the app's own pipeline: the 101 sentences of the error dataset,
+grouped by level into sessions of 4, went through error extraction and card generation
+(`python eval/eval_cards.py generate`), which made 78 cards; 50 were drawn at random (42 cloze, 4 reverse,
+4 vocab; 12 A1, 33 A2, 4 B1, 1 B2). Matteo scored them on the 1–3 rubric, and the judge scored the same
+cards with the same rubric. Both rate the cards as good, but they disagree in an instructive way:
+- **On correctness the judge was stricter, and usually right.** It found two kinds of problems the human
+  score had let through: cloze cards where more than one word fits the gap (10 cards, e.g. *Ho due ___*,
+  where any plural noun fits, or *Ieri ___ andato a Roma*, where *è* and *sei* also fit) and wrong or
+  overgeneralised explanations (3 cards, e.g. "bello becomes bel before every masculine singular noun",
+  which is false before *s* + consonant: *bello studente*; and *uno zaino* explained with the *s* +
+  consonant rule). One more card used an unnatural sentence (*vado alla montagna* for *in montagna*).
+- **On usefulness and level the judge gives the top score to almost everything** (49/50 and 50/50), while
+  the human score separates cards that practise exactly the learner's mistake from cards that only
+  relate to it (16 cards scored 2). Because the judge barely varies, kappa is near 0 even where the two
+  agree on 92% of the cards (level), so the exact-agreement percentages are the more informative number.
+
+So the judge is useful as an automatic correctness check, but whether a card helps with *this*
+learner's mistake still needs a person. Scores, judge comments and the cards are in
+`eval/cards_rubric_*.xlsx|csv` and `eval/results/cards_20261201.txt`.
 
 **Experiment 7.** The first live run passed 10/12. Both failures were the checks, not the tutor: in E1 a
 correct Italian reply ("Sì, oggi a Roma fa davvero caldo...") had no word from the checker's small
@@ -201,4 +215,24 @@ all of them. Identical rule text, the original behaviour, scores F1 0.00 on rewo
   one past mistake ("active verification"), and a screen that explains why today's targets were chosen.
 - A second annotator for the error dataset, and more sentences at B1–B2.
 - Offline rules and evaluation data for the other target languages.
-- **TODO:** anything the eval shows as weak.
+
+Weak points the evaluation showed, and what we would change:
+- **Memory does not yet change the conversation** (experiment 4): the vector memory brought back the
+  learners' real mistakes no more often than no memory (9%), and less than the simple SQL memory (24%).
+  The tutor also reached fewer of its own targets with it (67% vs 100%), so the first thing to look at
+  is how strongly the prompt steers the conversation towards the targets; then rerun with more
+  simulated learners and sessions, since today's sample is small.
+- **The tutor often gets no memory at all** (experiment 3): with the threshold that gives zero false
+  memories, a relevant memory reaches the tutor for 61% of the queries, and the queries made at session
+  start from the scenario find the right memory less often (Recall@3 0.45, against 0.93 for the
+  learner's messages). A richer query at session start (scenario plus the planned targets) is the next
+  thing to try, with more retrieval data to tune it.
+- **Cloze cards can have more than one right answer** (experiment 5, 10 of 50 cards): the generator
+  should write a sentence where only the target word fits, and the judge, which caught these cases,
+  can check each new card before it is saved.
+- **Explanations are sometimes wrong or too general** (3 of 50 cards, e.g. *bello* → *bel*): the same
+  automatic check applies.
+- **Vocabulary cards go in the easier direction** (experiment 5): when the learner did not know the
+  Italian word (*wallet* for *portafoglio*), the card shows the Italian word and asks for its meaning,
+  while the learner's problem was producing it. A card from the explanation language into Italian
+  would practise the actual mistake.
