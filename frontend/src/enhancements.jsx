@@ -36,7 +36,7 @@ export function enhanceButtons() {
   }
   document.querySelectorAll('main button, #onboarding button, .sm-toggle').forEach(node => {
     if (node.dataset.enhanced || node.closest('.site-dock-slot, [data-react-widget]')) return;
-    // Menu toggle transforms are managed by StaggeredMenu itself.
+    // Menu toggle buttons keep their own transforms.
     if (node.matches('.sm-toggle')) return;
     // List rows (mistakes, profiles) stay plain buttons that fill their row.
     if (node.matches('.mistake, .profile-item button')) return;

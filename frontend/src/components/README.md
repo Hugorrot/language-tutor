@@ -1,27 +1,23 @@
 # React Bits components
 
 - GlowCursor (JavaScript + CSS): installed with `npx shadcn@latest add @react-bits/GlowCursor-JS-CSS --yes`, from https://reactbits.dev/r/GlowCursor-JS-CSS.json. The registry lists no additional dependencies.
-- FoldText (JavaScript + CSS): exact component and CSS supplied in the project chat. Requires GSAP.
-- Orb (JavaScript + CSS): exact WebGL2 component and CSS supplied in the project chat.
 
 React and React DOM provide the component runtime. Integrations and responsive styles live outside
-these source files, in `src/main.jsx`, `src/orbBridge.jsx`, and `css/design.css`.
+these source files, in `src/main.jsx` and `css/design.css`.
 
 Source library: https://reactbits.dev — https://github.com/DavidHDev/react-bits
 
 ## Editorial layout additions
 
-SplitText, Magnet, Dock, SpotlightCard, CountUp, StarBorder, CurvedLoop, and StaggeredMenu
-were supplied as JavaScript component sources in the project chat. Their source and supplied
-CSS are preserved here, with integration adaptations in StaggeredMenu (keyboard dismissal,
-focus trapping, inert closed links, close on navigation, and reduced-motion transitions) and
-Dock (pressed state for the active section). The word split uses integration CSS to restore
+SplitText, Magnet, Dock, SpotlightCard, StarBorder, and CurvedLoop were supplied as JavaScript
+component sources in the project chat. Their source and supplied CSS are preserved here, with an
+integration adaptation in Dock (pressed state for the active section). The word split uses integration CSS to restore
 spacing between its adjacent word blocks.
 
 Dependencies added: `@gsap/react`, `motion`, `@fontsource/instrument-serif`, and
 `@fontsource-variable/dm-sans`. Fonts are bundled locally. `Navigation.jsx` provides the
 bottom dock; `enhancements.jsx` preserves the existing DOM controls while wrapping
-them with Magnet, StarBorder, and SpotlightCard, and renders CountUp KPI values.
+them with Magnet, StarBorder, and SpotlightCard.
 
 Each view has at most one visible StarBorder action. Magnet and cursor effects respect
 pointer and reduced-motion preferences. The curved loop and KPI sources also handle reduced motion.
@@ -54,8 +50,8 @@ browser audio interfaces; live microphone/AI verification still requires permiss
 The landing screen uses a viewport-wide CurvedLoop with one Start action. Language, topic,
 choices are collapsed under Settings; audio preferences appear only during a conversation.
 Onboarding initially asks only for a name;
-language and goal fields remain available under Learning preferences. The Orb is mounted
-only in the live conversation view. StaggeredMenu is no longer rendered; navigation uses
+language and goal fields remain available under Learning preferences. The orb (`js/orb.js`) is
+shown only in the live conversation view. Navigation uses
 an idle compact Dock that expands on hover/focus, or on the first touch (the next touch
 selects a destination), and shrinks again after touch inactivity.
 

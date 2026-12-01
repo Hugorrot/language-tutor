@@ -1,4 +1,0 @@
-$ eval/eval_errors.py
-
-model=gpt-6-luna  n=101  TP=79 FP=1 FN=6
-precision=0.988  recall=0.929  F1=0.958
