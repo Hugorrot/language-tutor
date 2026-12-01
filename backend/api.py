@@ -403,7 +403,7 @@ def _finish_session(body: SessionEnd):
 
     # 7. Ready for the next level? Only a suggestion: the learner decides (PATCH /api/learner).
     try:
-        level_suggestion = placement.suggest_level_up(learner["id"], lang, level)
+        level_suggestion = placement.suggest_level_up(learner["id"], lang, level, session["id"])
     except Exception as exc:   # never lose the session's results because of this optional step
         print(f"level suggestion skipped: {exc!r}")
         level_suggestion = None
