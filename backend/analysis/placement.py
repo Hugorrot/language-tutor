@@ -39,12 +39,13 @@ def level_evidence(learner_id: int, language: str, finishing_session_id: int | N
 
     finishing_session_id: the session being closed right now. /session/end sets ended_at only after
     its last step (so a failed finish can be retried), so that session must be counted explicitly.
-    Discarded sessions never count."""
+    Discarded sessions never count, nor placement conversations (they set the level themselves)."""
     since = db.level_changed_at(learner_id, language)
     sessions = db.query(
         """SELECT id FROM sessions WHERE learner_id = ? AND language = ? AND discarded = 0
+           AND COALESCE(scenario, '') != ?
            AND ((ended_at IS NOT NULL AND ended_at >= ?) OR id = ?) ORDER BY id DESC""",
-        (learner_id, language, since, finishing_session_id or -1))
+        (learner_id, language, SCENARIO, since, finishing_session_id or -1))
     reviews = db.query_one(
         """SELECT COUNT(*) AS n, AVG(CASE WHEN r.rating >= 3 THEN 1.0 ELSE 0.0 END) AS acc
            FROM reviews r JOIN cards c ON c.id = r.card_id
