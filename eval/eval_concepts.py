@@ -13,6 +13,11 @@ Usage (from repo root):  python eval/eval_concepts.py [--data eval/datasets/erro
                          python eval/eval_concepts.py --no-llm     # similarity only, no chat calls
 Output: precision / recall / F1 per threshold and per band, and the baseline.
 Put the chosen band in backend/config.py (CONCEPT_SIMILARITY_LOW / _HIGH).
+
+Choosing the threshold on the same pairs it is scored on overstates F1 (data leakage). So the
+script also reports a held-out score (2-fold): split the pairs in two halves by id, choose the
+threshold (or band) on one half, score it on the other, then swap; the predictions of both test
+halves are pooled into one F1. Report the held-out number; the "best" numbers are for tuning.
 """
 import argparse
 import json
@@ -42,6 +47,18 @@ def prf(pred: list[bool], gold: list[bool]) -> tuple[float, float, float]:
 def cosine(a: list[float], b: list[float]) -> float:
     dot = sum(x * y for x, y in zip(a, b))
     return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+
+def held_out(candidates: list, predict, rows: list[dict], gold: list[bool]) -> tuple[float, float, float, list]:
+    """2-fold: choose the candidate (threshold or band) with the best F1 on one half, predict the other."""
+    folds = [[i for i, r in enumerate(rows) if r["id"] % 2 == f] for f in (0, 1)]
+    pooled_pred, pooled_gold, chosen = [], [], []
+    for train, test in (folds, folds[::-1]):
+        best = max(candidates, key=lambda c: prf([predict(c)[i] for i in train], [gold[i] for i in train])[2])
+        chosen.append(best)
+        pooled_pred += [predict(best)[i] for i in test]
+        pooled_gold += [gold[i] for i in test]
+    return (*prf(pooled_pred, pooled_gold), chosen)
 
 
 def to_error(d: dict) -> LearnerError:
@@ -85,8 +102,10 @@ def main() -> None:
             print(f"   threshold {t:.2f}: precision={p:.2f} recall={r_:.2f} F1={f:.2f}")
             if f > best[1]:
                 best = (t, f)
-        print(f"   best: threshold {best[0]:.2f}  F1={best[1]:.2f}\n")
-        summary.append((name, *best))
+        print(f"   best: threshold {best[0]:.2f}  F1={best[1]:.2f}  (chosen and scored on the same pairs)")
+        hp, hr, hf, chosen = held_out(thresholds, lambda t: [x >= t for x in sims], rows, gold)
+        print(f"   held-out (2-fold, thresholds chosen {chosen}): precision={hp:.2f} recall={hr:.2f} F1={hf:.2f}\n")
+        summary.append((name, *best, hf))
         if name == DEFAULT_REPRESENTATION:
             app_sims, app_a, app_b = sims, texts_a, texts_b
 
@@ -100,12 +119,12 @@ def main() -> None:
 
     print("SUMMARY")
     print(f"   baseline (exact text)   F1={prf(base, gold)[2]:.2f}")
-    for name, t, f in summary:
-        print(f"   {name:<6} best threshold={t:.2f}  F1={f:.2f}")
+    for name, t, f, hf in summary:
+        print(f"   {name:<6} best threshold={t:.2f}  F1={f:.2f}  held-out F1={hf:.2f}")
     if llm_summary:
         print(f"   {DEFAULT_REPRESENTATION:<6} + LLM band {llm_summary[0]:.2f}-{llm_summary[1]:.2f} (config)  "
               f"precision={llm_summary[2]:.2f} recall={llm_summary[3]:.2f} F1={llm_summary[4]:.2f}  "
-              f"LLM calls on {llm_summary[5]}/{len(rows)} pairs")
+              f"LLM calls on {llm_summary[5]}/{len(rows)} pairs  held-out F1={llm_summary[6]:.2f}")
 
 
 def eval_llm_band(rows, gold, sims, texts_a, texts_b):
@@ -138,8 +157,10 @@ def eval_llm_band(rows, gold, sims, texts_a, texts_b):
             wrong = [(r, s) for r, s, pr, g in zip(rows, sims, pred, gold) if pr != g]
     for r, s in wrong:
         print(f"   wrong at config ({r['kind']}, sim={s:.2f}): {r['a']['rule']!r} vs {r['b']['rule']!r}")
+    hp, hr, hf, chosen = held_out(bands, lambda b: predict(*b), rows, gold)
+    print(f"   held-out (2-fold, bands chosen {chosen}): precision={hp:.2f} recall={hr:.2f} F1={hf:.2f}")
     print()
-    return result
+    return (*result, hf)
 
 
 if __name__ == "__main__":
