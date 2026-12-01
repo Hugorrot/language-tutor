@@ -1,5 +1,5 @@
 {
- "description": "Simulated learners for eval/simulate.py. 'mistakes' is the ground truth: each learner makes exactly these recurring mistakes.",
+ "description": "Simulated learners for eval/simulate.py. 'mistakes' is the ground truth: each learner makes exactly these recurring mistakes. 'first_session' is the scripted session 1: what the learner says, with exactly one mistake per line ('quote'), and the correct Italian for whoever checks the lines.",
  "learners": [
   {
    "name": "Lucía",
@@ -30,6 +30,56 @@
     {
      "key": "tavola_tavolo",
      "description": "Says 'una tavola' when she means a restaurant table ('un tavolo')."
+    }
+   ],
+   "first_session": [
+    {
+     "text": "Bene, grazie! Sabato ho andato al mare in treno.",
+     "correct": "Bene, grazie! Sabato sono andata al mare in treno.",
+     "key": "aux_essere_motion",
+     "quote": "ho andato"
+    },
+    {
+     "text": "In spiaggia ho incontrato mia compagna di corso.",
+     "correct": "In spiaggia ho incontrato la mia compagna di corso.",
+     "key": "possessive_article",
+     "quote": "incontrato mia compagna"
+    },
+    {
+     "text": "Lei è spagnola come me. Io sono 22 anni.",
+     "correct": "Lei è spagnola come me. Io ho 22 anni.",
+     "key": "age_avere",
+     "quote": "sono 22 anni"
+    },
+    {
+     "text": "La sera abbiamo prenotato una tavola in un ristorante vegetariano.",
+     "correct": "La sera abbiamo prenotato un tavolo in un ristorante vegetariano.",
+     "key": "tavola_tavolo",
+     "quote": "una tavola"
+    },
+    {
+     "text": "Domenica mattina ho uscito presto per fare una passeggiata.",
+     "correct": "Domenica mattina sono uscita presto per fare una passeggiata.",
+     "key": "aux_essere_motion",
+     "quote": "ho uscito"
+    },
+    {
+     "text": "Ho passeggiato nel parco con mio cane.",
+     "correct": "Ho passeggiato nel parco con il mio cane.",
+     "key": "possessive_article",
+     "quote": "con mio cane"
+    },
+    {
+     "text": "Si chiama Rocco ed è tre anni.",
+     "correct": "Si chiama Rocco e ha tre anni.",
+     "key": "age_avere",
+     "quote": "è tre anni"
+    },
+    {
+     "text": "A pranzo ho mangiato in una trattoria, ma volevo una tavola vicino alla finestra.",
+     "correct": "A pranzo ho mangiato in una trattoria, ma volevo un tavolo vicino alla finestra.",
+     "key": "tavola_tavolo",
+     "quote": "una tavola"
     }
    ]
   },
@@ -63,6 +113,56 @@
      "key": "libreria_biblioteca",
      "description": "Says 'libreria' when he means library ('biblioteca')."
     }
+   ],
+   "first_session": [
+    {
+     "text": "Tutto bene, grazie! Sono rimasto in Milano tutto il fine settimana.",
+     "correct": "Tutto bene, grazie! Sono rimasto a Milano tutto il fine settimana.",
+     "key": "prep_cities",
+     "quote": "in Milano"
+    },
+    {
+     "text": "Sabato mattina ho visitato una chiesa antico.",
+     "correct": "Sabato mattina ho visitato una chiesa antica.",
+     "key": "adj_agreement",
+     "quote": "chiesa antico"
+    },
+    {
+     "text": "Vicino alla chiesa c'è molti negozi.",
+     "correct": "Vicino alla chiesa ci sono molti negozi.",
+     "key": "ce_ci_sono",
+     "quote": "c'è molti negozi"
+    },
+    {
+     "text": "Nel pomeriggio ho preso in prestito un libro in libreria.",
+     "correct": "Nel pomeriggio ho preso in prestito un libro in biblioteca.",
+     "key": "libreria_biblioteca",
+     "quote": "in libreria"
+    },
+    {
+     "text": "Domenica ho corso nel parco con le scarpe nuovo.",
+     "correct": "Domenica ho corso nel parco con le scarpe nuove.",
+     "key": "adj_agreement",
+     "quote": "scarpe nuovo"
+    },
+    {
+     "text": "La domenica nel parco c'è tanti cani.",
+     "correct": "La domenica nel parco ci sono tanti cani.",
+     "key": "ce_ci_sono",
+     "quote": "c'è tanti cani"
+    },
+    {
+     "text": "Devo riportare il libro in libreria tra un mese.",
+     "correct": "Devo riportare il libro in biblioteca tra un mese.",
+     "key": "libreria_biblioteca",
+     "quote": "in libreria"
+    },
+    {
+     "text": "La settimana prossima vado in Roma per lavoro.",
+     "correct": "La settimana prossima vado a Roma per lavoro.",
+     "key": "prep_cities",
+     "quote": "in Roma"
+    }
    ]
   },
   {
@@ -89,6 +189,44 @@
     {
      "key": "molto_agreement",
      "description": "Does not make 'molto' agree when it means 'many': 'molto persone', 'molto cose'."
+    }
+   ],
+   "first_session": [
+    {
+     "text": "È stato un bel fine settimana: sabato ho cucinato per molto persone.",
+     "correct": "È stato un bel fine settimana: sabato ho cucinato per molte persone.",
+     "key": "molto_agreement",
+     "quote": "molto persone"
+    },
+    {
+     "text": "Le mie amiche del coro sono arrivato verso mezzogiorno.",
+     "correct": "Le mie amiche del coro sono arrivate verso mezzogiorno.",
+     "key": "participle_agreement",
+     "quote": "sono arrivato"
+    },
+    {
+     "text": "Abbiamo parlato dell'infanzia: da piccola sono andata sempre in campagna dai nonni.",
+     "correct": "Abbiamo parlato dell'infanzia: da piccola andavo sempre in campagna dai nonni.",
+     "key": "imperfetto_habits",
+     "quote": "sono andata sempre"
+    },
+    {
+     "text": "I nonni avevano molto animali.",
+     "correct": "I nonni avevano molti animali.",
+     "key": "molto_agreement",
+     "quote": "molto animali"
+    },
+    {
+     "text": "Da bambina, ogni mattina ho aiutato il nonno con le galline.",
+     "correct": "Da bambina, ogni mattina aiutavo il nonno con le galline.",
+     "key": "imperfetto_habits",
+     "quote": "ho aiutato"
+    },
+    {
+     "text": "Domenica Sofia è andato al parco con un'amica.",
+     "correct": "Domenica Sofia è andata al parco con un'amica.",
+     "key": "participle_agreement",
+     "quote": "è andato"
     }
    ]
   }
