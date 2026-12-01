@@ -7,7 +7,7 @@
   <title>Yapper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.4' stop-color='%233ee08f'/%3E%3Cstop offset='1' stop-color='%23063'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="generated/app.css?v=8d82ed662d4c">
+  <link rel="stylesheet" href="generated/app.css?v=e4c1517033c3">
 </head>
 <body>
   <div id="scanner-background" aria-hidden="true"></div>
@@ -17,6 +17,22 @@
   <div id="navigation-root"></div>
   <div id="toast-root" data-react-widget></div>
   <span id="due-badge" class="hidden" aria-hidden="true"></span>
+
+  <section id="auth-gate" class="onboarding hidden">
+    <div class="glass panel narrow">
+      <h1 class="title" data-i18n="auth_title">Sign in to Yapper.</h1>
+      <p class="muted" data-i18n="auth_intro">Your conversations and progress belong to your account.</p>
+      <form id="auth-form" class="form">
+        <label><span data-i18n="auth_email">Email</span> <input name="email" type="email" required autocomplete="email"></label>
+        <label><span data-i18n="auth_password">Password</span> <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+        <div class="auth-actions">
+          <button type="submit" value="signin" class="btn primary" data-i18n="auth_signin">Sign in</button>
+          <button type="submit" value="signup" class="btn ghost" data-i18n="auth_signup">Create account</button>
+        </div>
+      </form>
+      <p id="auth-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 
   <!-- Onboarding: the first profile, or a new one from the Profile tab -->
   <section id="onboarding" class="onboarding hidden">
@@ -74,6 +90,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.4 5l2.2.5 2-1 2 2-1 2 .5 2.2 1.8 1.3-1.8 1.4-.5 2.2 1 2-2 2-2-1-2.2.5-1.4 1.8-1.3-1.8-2.2-.5-2 1-2-2 1-2-.5-2.2-1.8-1.4L5 10.7l.5-2.2-1-2 2-2 2 1 2.2-.5L12 3.2Z"/><circle cx="12" cy="12" r="3"/></svg>
           </summary>
           <div class="home-api-settings-body">
+          <button id="auth-signout" type="button" class="btn ghost hidden" data-i18n="auth_signout">Sign out</button>
           <label class="interface-language-label" for="interface-language" data-i18n="interface_language">Interface language</label>
           <select id="interface-language" data-lang-options aria-label="Interface language"></select>
           <h2 id="home-api-title" data-i18n="api_settings">API settings</h2>
@@ -304,6 +321,6 @@
         '<a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
     }
   </script>
-  <script type="module" src="generated/app.js?v=1fe11358ced3"></script>
+  <script type="module" src="generated/app.js?v=13dfe47d6148"></script>
 </body>
 </html>

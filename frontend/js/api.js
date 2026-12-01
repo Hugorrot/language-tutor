@@ -3,6 +3,7 @@
 
 // Preview is explicit and isolated from the real learner profile.
 export const USE_MOCK = new URLSearchParams(location.search).get("preview") === "1";
+import { authHeaders } from "./auth.js";
 
 // Served by FastAPI -> same origin. Opened from VS Code Live Server (:5500) -> call the backend on :8000.
 const API_BASE = location.port === "5500" ? "http://localhost:8000/api" : "/api";
@@ -18,7 +19,7 @@ function credentialHeaders() {
 
 async function request(method, path, body, isForm = false) {
   if (USE_MOCK) return mock(method, path, body);
-  const options = { method, headers: credentialHeaders() };
+  const options = { method, headers: { ...credentialHeaders(), ...await authHeaders() } };
   if (body !== undefined) {
     options.body = isForm ? body : JSON.stringify(body);
     if (!isForm) options.headers["Content-Type"] = "application/json";
@@ -75,7 +76,8 @@ export const api = {
       await onEvent({ type: "done", timings_ms: result.timings_ms });
       return;
     }
-    const response = await fetch(API_BASE + "/session/turn/stream", { method: "POST", body: form, headers: credentialHeaders() });
+    const response = await fetch(API_BASE + "/session/turn/stream", { method: "POST", body: form,
+      headers: { ...credentialHeaders(), ...await authHeaders() } });
     if (!response.ok) {
       let detail = await response.text();
       try { detail = JSON.parse(detail).detail ?? detail; } catch { /* plain text */ }

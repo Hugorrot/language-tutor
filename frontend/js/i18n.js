@@ -596,6 +596,15 @@ Object.assign(PLACEMENT.Spanish, { mistake_count_one: "1 vez", mistake_count_oth
 Object.assign(PLACEMENT.French, { mistake_count_one: "1 fois", mistake_count_other: "{n} fois" });
 Object.assign(PLACEMENT.German, { mistake_count_one: "1 Mal", mistake_count_other: "{n} Mal" });
 Object.assign(PLACEMENT.Portuguese, { mistake_count_one: "1 vez", mistake_count_other: "{n} vezes" });
+const AUTH_STRINGS = {
+  English: { auth_title: "Sign in to Yapper.", auth_intro: "Your conversations and progress belong to your account.", auth_email: "Email", auth_password: "Password", auth_signin: "Sign in", auth_signup: "Create account", auth_signout: "Sign out", auth_check_email: "Check your email to confirm your account, then sign in." },
+  Italian: { auth_title: "Accedi a Yapper.", auth_intro: "Le tue conversazioni e i tuoi progressi sono legati al tuo account.", auth_email: "Email", auth_password: "Password", auth_signin: "Accedi", auth_signup: "Crea account", auth_signout: "Esci", auth_check_email: "Conferma il tuo account via email, poi accedi." },
+  Spanish: { auth_title: "Inicia sesión en Yapper.", auth_intro: "Tus conversaciones y tu progreso pertenecen a tu cuenta.", auth_email: "Correo", auth_password: "Contraseña", auth_signin: "Entrar", auth_signup: "Crear cuenta", auth_signout: "Salir", auth_check_email: "Confirma tu cuenta por correo y vuelve a entrar." },
+  French: { auth_title: "Connectez-vous à Yapper.", auth_intro: "Vos conversations et vos progrès sont liés à votre compte.", auth_email: "E-mail", auth_password: "Mot de passe", auth_signin: "Se connecter", auth_signup: "Créer un compte", auth_signout: "Se déconnecter", auth_check_email: "Confirmez votre compte par e-mail, puis connectez-vous." },
+  German: { auth_title: "Bei Yapper anmelden.", auth_intro: "Deine Gespräche und Fortschritte gehören zu deinem Konto.", auth_email: "E-Mail", auth_password: "Passwort", auth_signin: "Anmelden", auth_signup: "Konto erstellen", auth_signout: "Abmelden", auth_check_email: "Bestätige dein Konto per E-Mail und melde dich dann an." },
+  Portuguese: { auth_title: "Entre no Yapper.", auth_intro: "Suas conversas e seu progresso pertencem à sua conta.", auth_email: "E-mail", auth_password: "Senha", auth_signin: "Entrar", auth_signup: "Criar conta", auth_signout: "Sair", auth_check_email: "Confirme sua conta por e-mail e depois entre." },
+};
+for (const [language, strings] of Object.entries(AUTH_STRINGS)) Object.assign(PLACEMENT[language], strings);
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];

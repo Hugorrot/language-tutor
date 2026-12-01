@@ -8,6 +8,7 @@ import { loadHome } from "./home.js";
 import { browserLanguage, getUiLanguage, langName, LANGUAGES, onUiLanguageChange, setUiLanguage, t } from "./i18n.js";
 import { renderChips } from "./ui.js";
 import { notify } from "./preferences.js";
+import { initializeAuth } from "./auth.js";
 
 const storage = USE_MOCK ? sessionStorage : localStorage;
 const learnerKey = USE_MOCK ? "preview_learner_id" : "learner_id";
@@ -190,6 +191,8 @@ function initOnboarding() {
 }
 
 async function boot() {
+  setUiLanguage(browserLanguage());
+  if (!(await initializeAuth())) return;
   await loadLearner();
   // Before a profile exists the interface uses the browser's language
   setUiLanguage(learner ? getInterfaceLanguage() : browserLanguage());
@@ -202,4 +205,11 @@ async function boot() {
   refreshDueBadge();
 }
 
-boot();
+boot().catch((error) => {
+  document.body.classList.add("onboarding-mode");
+  document.querySelector("main").classList.add("hidden");
+  document.getElementById("onboarding").classList.add("hidden");
+  document.getElementById("auth-gate").classList.remove("hidden");
+  document.getElementById("auth-form").classList.add("hidden");
+  document.getElementById("auth-status").textContent = error.message;
+});

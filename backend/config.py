@@ -101,6 +101,13 @@ RETRIEVE_EACH_TURN = True        # also retrieve with the learner's latest messa
 DATA_DIR = BASE_DIR / "data" / ("fake" if FAKE_LLM else "text_only" if TEXT_ONLY else "")
 DB_PATH = DATA_DIR / "tutor.db"
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+AUTH_ENABLED = os.getenv("AUTH_ENABLED", "0").strip().lower() in ("1", "true", "yes")
+if AUTH_ENABLED and (not DATABASE_URL or not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY):
+    raise ValueError("AUTH_ENABLED requires DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY")
+if os.getenv("VERCEL") and not AUTH_ENABLED:
+    raise ValueError("Public deployment requires AUTH_ENABLED=1")
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_CACHE_DIR = DATA_DIR / "audio_cache"
 USAGE_LOG = DATA_DIR / "usage.jsonl"     # one line per API call (tokens, estimated cost), see tutor/llm.py

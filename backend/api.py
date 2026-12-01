@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 
 import config
+from auth import AuthMiddleware, current_user_id
 from request_provider import ProviderMiddleware, current_provider
 from settings_import import MAX_BYTES, install_environment
 from analysis import placement
@@ -71,11 +72,14 @@ def _voice_error_detail(exc: Exception) -> str:
 # Lets the frontend run on another local dev server (e.g. VS Code Live Server) during development.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.add_middleware(ProviderMiddleware)
+app.add_middleware(AuthMiddleware)
 
 
 @app.on_event("startup")
 def startup() -> None:
     db.init_db()
+    if config.AUTH_ENABLED:
+        db.query("SELECT owner_id FROM learners LIMIT 0")
     retrieval.backfill_languages()
 
 
@@ -87,7 +91,7 @@ def _language_or_400(language: str) -> str:
 
 def _learner_or_404(learner_id: int) -> dict:
     learner = db.get_learner(learner_id)
-    if not learner:
+    if not learner or (config.AUTH_ENABLED and str(learner["owner_id"]) != current_user_id.get()):
         raise HTTPException(404, "Learner not found")
     return learner
 
@@ -96,25 +100,44 @@ def _session_or_404(session_id: int) -> dict:
     session = db.get_session(session_id)
     if not session:
         raise HTTPException(404, "Session not found")
+    _learner_or_404(session["learner_id"])
     return session
+
+
+def _card_or_404(card_id: int) -> dict:
+    card = db.query_one("SELECT * FROM cards WHERE id = ?", (card_id,))
+    if not card:
+        raise HTTPException(404, "Card not found")
+    _learner_or_404(card["learner_id"])
+    return card
 
 
 # ---------------- Learner ----------------
 
+@api.get("/auth/config")
+def auth_config():
+    return {"enabled": config.AUTH_ENABLED,
+            "url": config.SUPABASE_URL if config.AUTH_ENABLED else "",
+            "key": config.SUPABASE_PUBLISHABLE_KEY if config.AUTH_ENABLED else ""}
+
 @api.post("/learner")
 def create_learner(body: LearnerCreate):
-    learner_id = db.execute(
-        "INSERT INTO learners (name, target_language, explanation_language, goal) VALUES (?, ?, ?, ?)",
-        (body.name, body.target_language, body.explanation_language, body.goal),
-    )
+    if config.AUTH_ENABLED:
+        learner_id = db.execute(
+            "INSERT INTO learners (owner_id, name, target_language, explanation_language, goal) VALUES (?, ?, ?, ?, ?)",
+            (current_user_id.get(), body.name, body.target_language, body.explanation_language, body.goal))
+    else:
+        learner_id = db.execute(
+            "INSERT INTO learners (name, target_language, explanation_language, goal) VALUES (?, ?, ?, ?)",
+            (body.name, body.target_language, body.explanation_language, body.goal))
     return {"learner_id": learner_id}
 
 
 @api.get("/learners")
 def list_learners():
-    """All profiles on this computer, for the profile switcher. There are no passwords: the app runs
-    locally and a profile only separates one person's conversations, mistakes and cards from another's."""
-    rows = db.query("SELECT id, name FROM learners ORDER BY id")
+    """Profiles belonging to the signed-in user, or all profiles in local-only mode."""
+    rows = (db.query("SELECT id, name FROM learners WHERE owner_id = ? ORDER BY id", (current_user_id.get(),))
+            if config.AUTH_ENABLED else db.query("SELECT id, name FROM learners ORDER BY id"))
     return {"learners": [{"learner_id": r["id"], "name": r["name"], "languages": db.languages_of(r["id"])}
                          for r in rows]}
 
@@ -419,12 +442,14 @@ def _finish_session(body: SessionEnd):
 
 @api.delete("/cards/{card_id}")
 def delete_card(card_id: int):
+    _card_or_404(card_id)
     db.execute("UPDATE cards SET deleted = 1 WHERE id = ?", (card_id,))
     return {"ok": True}
 
 
 @api.patch("/cards/{card_id}")
 def update_card(card_id: int, body: CardUpdate):
+    _card_or_404(card_id)
     card = db.query_one("SELECT kind FROM cards WHERE id = ? AND deleted = 0", (card_id,))
     if not card:
         raise HTTPException(404, "Card not found")
@@ -452,9 +477,10 @@ def _you_said(session_id: int | None, mistake: str | None) -> str | None:
     """The learner's full sentence that contained the mistake, so a card has its context."""
     if not session_id or not mistake:
         return mistake
+    contains = "POSITION(LOWER(?) IN LOWER(text)) > 0" if config.DATABASE_URL else "INSTR(LOWER(text), LOWER(?)) > 0"
     row = db.query_one(
-        """SELECT text FROM messages WHERE session_id = ? AND role = 'user' AND INSTR(LOWER(text), LOWER(?)) > 0
-           ORDER BY id LIMIT 1""", (session_id, mistake))
+        f"SELECT text FROM messages WHERE session_id = ? AND role = 'user' AND {contains} ORDER BY id LIMIT 1",
+        (session_id, mistake))
     return row["text"] if row else mistake
 
 
@@ -485,6 +511,7 @@ def review_due(learner_id: int, language: str | None = None):
 
 @api.get("/cards/{card_id}/audio")
 def card_audio(card_id: int):
+    _card_or_404(card_id)
     card = db.query_one(
         """SELECT c.*, COALESCE(c.language, l.target_language) AS target_language
            FROM cards c JOIN learners l ON l.id = c.learner_id WHERE c.id = ?""",
@@ -500,6 +527,7 @@ def card_audio(card_id: int):
 
 @api.post("/review/answer")
 def review_answer(body: ReviewAnswer):
+    _card_or_404(body.card_id)
     card = db.query_one("SELECT fsrs_state FROM cards WHERE id = ?", (body.card_id,))
     if not card:
         raise HTTPException(404, "Card not found")

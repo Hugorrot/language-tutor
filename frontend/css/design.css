@@ -379,6 +379,11 @@ select[hidden] { display: none !important; }
 @media (max-width:600px) { .site-dock-slot .dock-face .nav-glyph > span { font-size: 12px; } }
 
 /* Home: greeting and three shortcuts */
+.auth-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+#auth-gate .panel { padding: 32px; }
+#auth-gate .title { font-size: clamp(36px, 6vw, 58px); overflow-wrap: anywhere; }
+#auth-status { color: var(--muted); min-height: 1.5em; }
+#auth-signout { margin-bottom: 20px; }
 .home { position: relative; max-width: 980px; margin: 0 auto; padding-top: 4vh; }
 .home .eyebrow { font-size: 14px; color: var(--muted); text-transform: capitalize; margin: 0; }
 .home .title { font-size: clamp(54px, 7vw, 96px); margin: 0 0 46px; }
