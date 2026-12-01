@@ -241,7 +241,9 @@ main { padding-top: 60px; }
 .onboarding-preferences { margin: 22px 0; }
 .onboarding-preferences > summary { color: var(--muted); font-size: 12px; cursor: pointer; padding: 10px 0; }
 .onboarding-preferences[open] > summary { margin-bottom: 16px; }
-.site-dock-slot { pointer-events: auto; }
+/* The slot stays click-through (line 78): only the dock itself takes clicks, so the empty area around it
+   never covers buttons near the bottom of the page (e.g. Resume / Discard). Hovering the dock still
+   matches .site-dock-slot:hover below. */
 .site-dock-slot .tutor-dock { scale: .58; transform-origin: center bottom; opacity: .55; transition: scale .3s ease .6s, opacity .3s ease .6s; }
 .site-dock-slot .dock-section-name { opacity: 0; transition: opacity .2s ease; }
 .site-dock-slot:has(:focus-visible) .tutor-dock, .site-dock-slot[data-expanded] .tutor-dock { scale: 1; opacity: 1; transition-delay: 0s; }
