@@ -20,6 +20,8 @@ Fair comparison:
 - Session 1 is scripted (first_session in sim_learners.json): each learner makes each of their mistakes
   twice. A free simulated learner often makes none, and then there is nothing to remember. Sessions 2+
   are free. --start simulated brings back the free session 1.
+- One day passes after every session (pass_a_day). Flashcards come due in real time, and the modes run one
+  after the other, so otherwise the last mode would start with more due cards than the first.
 - --repeats runs the whole experiment again with a new session 1. The LLM is not deterministic, so one run
   is an anecdote: the differences between modes are reported with a bootstrap 95% interval.
 - Transcripts are saved, and sessions where the test could not work are counted (the learner made none of
@@ -46,6 +48,7 @@ import statistics
 import sys
 import tempfile
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,11 +56,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 import api  # noqa: E402
 import config  # noqa: E402
+from cards import scheduler  # noqa: E402
 from data import db  # noqa: E402
 from memory import store  # noqa: E402
 from schemas import LearnerCreate, ReviewAnswer, SessionEnd, SessionStart  # noqa: E402
 from tutor import conversation, llm  # noqa: E402
 from voice import tts  # noqa: E402
+
+from fsrs import Scheduler  # noqa: E402
 
 EVAL_DIR = ROOT / "eval"
 SCENARIOS = ["telling a friend about your weekend", "ordering at a restaurant", "renting a flat",
@@ -218,6 +224,7 @@ def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge
     `script`: the learner's lines, one turn each (n_turns is then not used); None = the LLM plays the learner."""
     keys = [m["key"] for m in profile["mistakes"]]
     scenario = SCENARIOS[(number - 1) % len(SCENARIOS)]
+    due_now = api.review_due(learner_id)["due_count"]
     start = api.start_session(SessionStart(learner_id=learner_id, scenario=scenario))
     sid, timings = start["session_id"], []
     for i in range(len(script) if script else n_turns):
@@ -237,7 +244,7 @@ def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge
     refs = verdict.get("memory_references", [])
     made = scripted_mistakes(script) if script else mistakes_made(profile, sid, judge_model)
     errors = db.query("SELECT original, correction, rule FROM errors WHERE session_id = ? ORDER BY id", (sid,))
-    return {
+    result = {
         "learner": profile["name"], "session": number, "scenario": scenario, "targets": start["targets"],
         "elicited": sum(elicited), "n_targets": len(start["targets"]),
         "true_elicited": sum(true_elicited), "n_true": len(keys) if verdict else 0,
@@ -248,8 +255,30 @@ def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge
         "errors_found": len(end["errors"]), "cards_new": len(end["cards"]),
         "memory_ms": [t.get("memory", 0) for t in timings], "llm_ms": [t["llm"] for t in timings],
         "judge": verdict, "transcript": transcript, "errors": errors,
-        "tutor_memory": db.get_session(sid)["memory"], "scripted": bool(script),
+        "tutor_memory": db.get_session(sid)["memory"], "due_cards": due_now, "scripted": bool(script),
     }
+    pass_a_day(learner_id)
+    return result
+
+
+def one_day_earlier(iso: str | None) -> str | None:
+    return (datetime.fromisoformat(iso) - timedelta(days=1)).isoformat() if iso else None
+
+
+def pass_a_day(learner_id: int) -> None:
+    """The learner comes back tomorrow: everything in their history moves one day into the past."""
+    for card in db.query("SELECT id, due, fsrs_state FROM cards WHERE learner_id = ?", (learner_id,)):
+        state = json.loads(card["fsrs_state"])
+        state.update({key: one_day_earlier(state.get(key)) for key in ("due", "last_review")})
+        db.execute("UPDATE cards SET due = ?, fsrs_state = ? WHERE id = ?",
+                   (one_day_earlier(card["due"]), json.dumps(state), card["id"]))
+    own_sessions = "session_id IN (SELECT id FROM sessions WHERE learner_id = ?)"
+    for table, column, where in (
+            ("cards", "created_at", "learner_id = ?"), ("errors", "created_at", "learner_id = ?"),
+            ("sessions", "started_at", "learner_id = ?"), ("sessions", "ended_at", "learner_id = ?"),
+            ("learner_levels", "changed_at", "learner_id = ?"), ("messages", "created_at", own_sessions),
+            ("reviews", "reviewed_at", "card_id IN (SELECT id FROM cards WHERE learner_id = ?)")):
+        db.execute(f"UPDATE {table} SET {column} = datetime({column}, '-1 day') WHERE {where}", (learner_id,))
 
 
 def use_database(folder: Path, mode: str) -> None:
@@ -261,7 +290,7 @@ def use_database(folder: Path, mode: str) -> None:
 
 def log_session(label: str, s: dict) -> None:
     made = "?" if s["made"] is None else len(s["made"])
-    print(f"   [{label}] {s['learner']} session {s['session']}: targets={s['n_targets']} elicited={s['elicited']} "
+    print(f"   [{label}] {s['learner']} session {s['session']}: due={s['due_cards']} targets={s['n_targets']} elicited={s['elicited']} "
           f"true mistakes={s['true_elicited']}/{s['n_true']} made={made} recorded={len(s['recorded'])} "
           f"remembered before={len(s['remembered'])} memory refs={s['memory_refs']} errors={s['errors_found']}", flush=True)
 
@@ -515,6 +544,8 @@ def main() -> None:
 
     # Text only: skip speech synthesis (saves time and money, does not change the conversation).
     tts.text_to_speech_b64 = lambda text, language: ""
+    # The same answers must give the same due dates in every mode: no random days added to the intervals.
+    scheduler._scheduler = Scheduler(enable_fuzzing=False)
 
     workdir = Path(tempfile.mkdtemp(prefix="tutor_sim_"))
     print(f"Working databases in {workdir}")
