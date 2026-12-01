@@ -193,6 +193,15 @@ before a singular family member"). We added a second threshold and an LLM check 
 in between: held-out F1 went from **0.79 to 0.87**, with the LLM asked for 33 of 73 pairs instead of
 all of them. Identical rule text, the original behaviour, scores F1 0.00 on reworded mistakes.
 
+**Second language (Spanish, text mode):** two text sessions with Spanish as the target language and
+English for explanations. In session 1, all 5 deliberate errors were detected with correct English
+explanations (muy/mucho, he/ha ido, un/uno, the accent in compré, the anglicism "strawberry"), and
+Review worked as expected. Issues found: the "strawberry" card was reversed (Spanish sentence on the
+front, English word as the answer, instead of a cloze), and "a la parque" produced a card but did not
+appear in the mistakes list. In session 2, the tutor reused topics from session 1 (fruit) but did not
+re-practise earlier errors explicitly; it detected a new error (esta → está) but created no card for
+it, reporting it as already covered. Voice (STT/TTS) was not tested in Spanish.
+
 ## 7. Risks and defences
 
 | Risk | Where | Defence | Evidence |
