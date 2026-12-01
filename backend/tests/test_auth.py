@@ -51,7 +51,8 @@ class AuthGateTests(unittest.IsolatedAsyncioTestCase):
         client.__aexit__ = AsyncMock(return_value=None)
         scope = {"type": "http", "path": "/api/learners", "method": "GET",
                  "headers": [(b"authorization", b"Bearer valid-token")]}
-        with patch("config.AUTH_ENABLED", True), patch("config.SUPABASE_URL", "https://example.supabase.co"), \
+        with patch("config.AUTH_ENABLED", True), patch("config.APPROVAL_REQUIRED", False), \
+             patch("config.SUPABASE_URL", "https://example.supabase.co"), \
              patch("config.SUPABASE_PUBLISHABLE_KEY", "public-key"), patch("auth.httpx.AsyncClient", return_value=client):
             await AuthMiddleware(app)(scope, None, None)
         self.assertEqual(captured, ["account-a"])
