@@ -1,0 +1,24 @@
+$ eval/eval_retrieval.py
+
+memories=28  queries=23 (18 with a related memory, 5 without)  k=3  embedding model=text-embedding-3-small
+
+vector DB         Recall@3=0.85  (capped 0.89)  MRR=0.93
+recency baseline  Recall@3=0.17  (capped 0.17)  MRR=0.17
+   vector DB, message queries only (15): Recall@3=0.93
+   vector DB, scenario queries only (3): Recall@3=0.45
+
+Threshold sweep (what the tutor sees = top k above the threshold)
+   0.20: hit rate=0.94  false-memory rate=1.00  memories shown/query=3.0
+   0.25: hit rate=0.94  false-memory rate=1.00  memories shown/query=2.9
+   0.30: hit rate=0.94  false-memory rate=1.00  memories shown/query=2.8
+   0.35: hit rate=0.83  false-memory rate=1.00  memories shown/query=2.5
+   0.40: hit rate=0.78  false-memory rate=0.40  memories shown/query=1.8
+   0.45: hit rate=0.78  false-memory rate=0.40  memories shown/query=1.4
+   0.50: hit rate=0.61  false-memory rate=0.00  memories shown/query=0.7  <- config
+   0.55: hit rate=0.39  false-memory rate=0.00  memories shown/query=0.3
+   0.60: hit rate=0.28  false-memory rate=0.00  memories shown/query=0.2
+   0.65: hit rate=0.22  false-memory rate=0.00  memories shown/query=0.2
+   0.70: hit rate=0.06  false-memory rate=0.00  memories shown/query=0.0
+
+Misses (no relevant memory in the top k):
+   'Mi manca la cucina del mio paese': got ['m5', 'm4', 'm27'], wanted ['m24', 'm25']

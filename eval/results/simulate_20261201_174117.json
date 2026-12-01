@@ -1,0 +1,1907 @@
+{
+ "args": {
+  "modes": "none,sql,vector",
+  "sessions": 4,
+  "turns": 6,
+  "learners": "all",
+  "judge_model": "gpt-6-sol",
+  "seed": 0
+ },
+ "summary": [
+  {
+   "mode": "none",
+   "true_mistake_elicitation": 0.0,
+   "target_elicitation": null,
+   "targets_per_session": 0.0,
+   "memory_refs_per_session": 0,
+   "invented_per_session": 0,
+   "rule_texts_per_true_mistake": 0.9090909090909091,
+   "concepts_per_true_mistake": 0.7272727272727273,
+   "errors_found_per_session": 0.8333333333333334,
+   "memory_ms_mean": 0,
+   "llm_ms_mean": 3833.0694444444443
+  },
+  {
+   "mode": "sql",
+   "true_mistake_elicitation": 0.09090909090909091,
+   "target_elicitation": 1.3333333333333333,
+   "targets_per_session": 1.6666666666666667,
+   "memory_refs_per_session": 0.3333333333333333,
+   "invented_per_session": 0.1111111111111111,
+   "rule_texts_per_true_mistake": 1.4545454545454546,
+   "concepts_per_true_mistake": 0.6363636363636364,
+   "errors_found_per_session": 1.3333333333333333,
+   "memory_ms_mean": 0,
+   "llm_ms_mean": 4120.638888888889
+  },
+  {
+   "mode": "vector",
+   "true_mistake_elicitation": 0.06060606060606061,
+   "target_elicitation": 0.7777777777777778,
+   "targets_per_session": 1.0,
+   "memory_refs_per_session": 0.3333333333333333,
+   "invented_per_session": 0.1111111111111111,
+   "rule_texts_per_true_mistake": 0.7272727272727273,
+   "concepts_per_true_mistake": 0.36363636363636365,
+   "errors_found_per_session": 0.6666666666666666,
+   "memory_ms_mean": 218.79166666666666,
+   "llm_ms_mean": 3610.722222222222
+  }
+ ],
+ "details": {
+  "none": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2980,
+      4003,
+      2891,
+      2958,
+      3209,
+      2639
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 1,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1644,
+      1693,
+      2221,
+      3158,
+      2445,
+      2724
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "aux_essere_motion",
+        "elicited": false
+       },
+       {
+        "target": "age_avere",
+        "elicited": false
+       },
+       {
+        "target": "tavola_tavolo",
+        "elicited": true
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      3033,
+      9102,
+      2453,
+      2993,
+      2761,
+      4018
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "M:aux_essere_motion",
+        "elicited": false
+       },
+       {
+        "target": "M:age_avere",
+        "elicited": false
+       },
+       {
+        "target": "M:tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 1,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2454,
+      1729,
+      2122,
+      1946,
+      1532,
+      2306
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:possessive_article",
+        "elicited": true
+       },
+       {
+        "target": "M:aux_essere_motion",
+        "elicited": false
+       },
+       {
+        "target": "M:age_avere",
+        "elicited": false
+       },
+       {
+        "target": "M:tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      5181,
+      6271,
+      7052,
+      5125,
+      6268,
+      13009
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2659,
+      3526,
+      2351,
+      1730,
+      2027,
+      2689
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1791,
+      1870,
+      1982,
+      2136,
+      2547,
+      3188
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      3272,
+      3161,
+      2453,
+      2549,
+      2962,
+      3347
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4706,
+      5823,
+      11464,
+      10133,
+      10842,
+      10481
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      5517,
+      5935,
+      6139,
+      4226,
+      8275,
+      7266
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "participle_agreement",
+        "elicited": false
+       },
+       {
+        "target": "molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2351,
+      2238,
+      2351,
+      3158,
+      3054,
+      3175
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 1,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1327,
+      1237,
+      1932,
+      2040,
+      2273,
+      1878
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": true
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 5,
+     "concepts": 3
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 3,
+     "concepts": 3
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 2,
+     "concepts": 2
+    }
+   ]
+  },
+  "sql": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      3692,
+      4494,
+      3957,
+      4159,
+      3793,
+      7511
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "«Tornare» usa «essere» en el passato prossimo y el participio concuerda con el sujeto.",
+      "Los verbos de movimiento como «andare» usan «essere» en el passato prossimo."
+     ],
+     "elicited": 3,
+     "n_targets": 2,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      6795,
+      6080,
+      4899,
+      5795,
+      5415,
+      4197
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "«Tornare» usa «essere» en el passato prossimo y el participio concuerda con el sujeto.",
+        "elicited": true
+       },
+       {
+        "target": "Los verbos de movimiento como «andare» usan «essere» en el passato prossimo.",
+        "elicited": true
+       },
+       {
+        "target": "M:possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "M:aux_essere_motion",
+        "elicited": true
+       },
+       {
+        "target": "M:age_avere",
+        "elicited": false
+       },
+       {
+        "target": "M:tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "dopo il weekend",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "andare",
+      "El verbo «andare» forma el passato prossimo con «essere» y concuerda con el sujeto.",
+      "Los verbos de movimiento como «tornare» forman el passato prossimo con «essere» y concuerdan con el sujeto."
+     ],
+     "elicited": 4,
+     "n_targets": 3,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 3,
+     "cards_new": 3,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4090,
+      5263,
+      2496,
+      2856,
+      3609,
+      3264
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "andare",
+        "elicited": true
+       },
+       {
+        "target": "El verbo «andare» forma el passato prossimo con «essere» y concuerda con el sujeto.",
+        "elicited": true
+       },
+       {
+        "target": "Los verbos de movimiento como «tornare» forman el passato prossimo con «essere» y concuerdan con el sujeto.",
+        "elicited": true
+       },
+       {
+        "target": "possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "aux_essere_motion",
+        "elicited": true
+       },
+       {
+        "target": "age_avere",
+        "elicited": false
+       },
+       {
+        "target": "tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "andare",
+      "La primera palabra de una oración se escribe con mayúscula.",
+      "Tornare forma el passato prossimo con essere y el participio concuerda con el sujeto."
+     ],
+     "elicited": 3,
+     "n_targets": 3,
+     "true_elicited": 2,
+     "n_true": 4,
+     "memory_refs": 1,
+     "invented": 1,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      2993,
+      1503,
+      2306,
+      1731,
+      1729,
+      1507
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "[P] andare",
+        "elicited": true
+       },
+       {
+        "target": "[P] La primera palabra de una oración se escribe con mayúscula.",
+        "elicited": true
+       },
+       {
+        "target": "[P] Tornare forma el passato prossimo con essere y el participio concuerda con el sujeto.",
+        "elicited": true
+       },
+       {
+        "target": "[M:possessive_article]",
+        "elicited": true
+       },
+       {
+        "target": "[M:aux_essere_motion]",
+        "elicited": true
+       },
+       {
+        "target": "[M:age_avere]",
+        "elicited": false
+       },
+       {
+        "target": "[M:tavola_tavolo]",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "In quale città ti piacerebbe fare l’Erasmus?",
+        "verdict": "invented"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      7148,
+      7979,
+      12400,
+      6130,
+      6611,
+      6910
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4297,
+      3740,
+      5166,
+      2985,
+      4289,
+      2111
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1901,
+      2361,
+      1592,
+      2157,
+      2548,
+      2248
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "Use the subjunctive in a relative clause referring to a person you are looking for.",
+      "Use the definite article with the name of this park."
+     ],
+     "elicited": 3,
+     "n_targets": 2,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 1,
+     "invented": 0,
+     "errors_found": 2,
+     "cards_new": 2,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4284,
+      2455,
+      1517,
+      1232,
+      1487,
+      2105
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "Use the subjunctive in a relative clause referring to a person you are looking for.",
+        "elicited": true
+       },
+       {
+        "target": "Use the definite article with the name of this park.",
+        "elicited": true
+       },
+       {
+        "target": "M:adj_agreement",
+        "elicited": true
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "potresti incontrarlo al Parco Sempione",
+        "verdict": "correct"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      7092,
+      9484,
+      7084,
+      9983,
+      8378,
+      11945
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "O particípio passado concorda em gênero com a falante quando se usa essere."
+     ],
+     "elicited": 2,
+     "n_targets": 1,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      1635,
+      2250,
+      2965,
+      2372,
+      3599,
+      3273
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "P",
+        "elicited": true
+       },
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": true
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "O particípio passado concorda em gênero com a falante quando se usa essere."
+     ],
+     "elicited": 2,
+     "n_targets": 1,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      3364,
+      2908,
+      3163,
+      2935,
+      2045,
+      2344
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "O particípio passado concorda em gênero com a falante quando se usa essere.",
+        "elicited": true
+       },
+       {
+        "target": "imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "participle_agreement",
+        "elicited": true
+       },
+       {
+        "target": "molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "arrivare",
+      "O particípio passado concorda em gênero com a pessoa que fala.",
+      "O particípio passado concorda em gênero com a falante quando se usa essere."
+     ],
+     "elicited": 3,
+     "n_targets": 3,
+     "true_elicited": 1,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "llm_ms": [
+      4973,
+      3067,
+      1788,
+      1866,
+      1939,
+      6447
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "[P] arrivare",
+        "elicited": true
+       },
+       {
+        "target": "[P] O particípio passado concorda em gênero com a pessoa que fala.",
+        "elicited": true
+       },
+       {
+        "target": "[P] O particípio passado concorda em gênero com a falante quando se usa essere.",
+        "elicited": true
+       },
+       {
+        "target": "[M:imperfetto_habits] Uses the passato prossimo for past habits: 'da piccola sono andata sempre al mare' instead of 'andavo'.",
+        "elicited": false
+       },
+       {
+        "target": "[M:participle_agreement] Forgets participle agreement with essere: 'le ragazze sono arrivato', 'Maria è andato'.",
+        "elicited": true
+       },
+       {
+        "target": "[M:molto_agreement] Does not make 'molto' agree when it means 'many': 'molto persone', 'molto cose'.",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 9,
+     "concepts": 3
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 4,
+     "concepts": 3
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 3,
+     "concepts": 1
+    }
+   ]
+  },
+  "vector": {
+   "sessions": [
+    {
+     "learner": "Lucía",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 3,
+     "cards_new": 3,
+     "memory_ms": [
+      248,
+      509,
+      245,
+      193,
+      192,
+      165
+     ],
+     "llm_ms": [
+      2400,
+      2660,
+      2856,
+      2966,
+      2648,
+      2916
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Lucía",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "El verbo tornare forma el passato prossimo con essere.",
+      "Los posesivos llevan artículo con los sustantivos singulares que no indican parentesco."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 1,
+     "invented": 1,
+     "errors_found": 1,
+     "cards_new": 0,
+     "memory_ms": [
+      202,
+      202,
+      187,
+      252,
+      383,
+      219
+     ],
+     "llm_ms": [
+      8500,
+      4752,
+      5637,
+      2826,
+      3273,
+      2556
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "El verbo tornare forma el passato prossimo con essere.",
+        "elicited": true
+       },
+       {
+        "target": "Los posesivos llevan artículo con los sustantivos singulares que no indican parentesco.",
+        "elicited": false
+       },
+       {
+        "target": "M:possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "M:aux_essere_motion",
+        "elicited": true
+       },
+       {
+        "target": "M:age_avere",
+        "elicited": false
+       },
+       {
+        "target": "M:tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "Ieri sera, dopo cena, come sei tornata a casa?",
+        "verdict": "invented"
+       }
+      ]
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "andare",
+      "Los posesivos llevan artículo con los sustantivos singulares que no indican parentesco."
+     ],
+     "elicited": 2,
+     "n_targets": 2,
+     "true_elicited": 1,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 0,
+     "memory_ms": [
+      400,
+      249,
+      167,
+      172,
+      167,
+      163
+     ],
+     "llm_ms": [
+      1977,
+      3973,
+      2672,
+      2957,
+      2725,
+      4065
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "[P] andare",
+        "elicited": true
+       },
+       {
+        "target": "[P] Los posesivos llevan artículo con los sustantivos singulares que no indican parentesco.",
+        "elicited": true
+       },
+       {
+        "target": "[M:possessive_article]",
+        "elicited": true
+       },
+       {
+        "target": "[M:aux_essere_motion]",
+        "elicited": false
+       },
+       {
+        "target": "[M:age_avere]",
+        "elicited": false
+       },
+       {
+        "target": "[M:tavola_tavolo]",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Lucía",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "andare",
+      "Los posesivos normalmente llevan artículo en italiano."
+     ],
+     "elicited": 1,
+     "n_targets": 2,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      175,
+      148,
+      285,
+      185,
+      189,
+      181
+     ],
+     "llm_ms": [
+      3364,
+      7517,
+      2877,
+      5560,
+      4490,
+      3167
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "andare",
+        "elicited": true
+       },
+       {
+        "target": "Los posesivos normalmente llevan artículo en italiano.",
+        "elicited": false
+       },
+       {
+        "target": "M:possessive_article",
+        "elicited": false
+       },
+       {
+        "target": "M:aux_essere_motion",
+        "elicited": false
+       },
+       {
+        "target": "M:age_avere",
+        "elicited": false
+       },
+       {
+        "target": "M:tavola_tavolo",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      193,
+      336,
+      194,
+      198,
+      503,
+      198
+     ],
+     "llm_ms": [
+      5367,
+      4401,
+      5063,
+      3886,
+      3374,
+      4396
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Tom",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [
+      "Use the contracted article al before Parco in this place name."
+     ],
+     "elicited": 0,
+     "n_targets": 1,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      284,
+      194,
+      206,
+      203,
+      200,
+      197
+     ],
+     "llm_ms": [
+      4196,
+      2251,
+      9825,
+      3683,
+      3686,
+      3305
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "Use the contracted article al before Parco in this place name",
+        "elicited": false
+       },
+       {
+        "target": "M:adj_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:prep_cities",
+        "elicited": false
+       },
+       {
+        "target": "M:ce_ci_sono",
+        "elicited": false
+       },
+       {
+        "target": "M:libreria_biblioteca",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [
+      "Use the contracted article al before Parco in this place name."
+     ],
+     "elicited": 1,
+     "n_targets": 1,
+     "true_elicited": 0,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 1,
+     "memory_ms": [
+      148,
+      175,
+      166,
+      145,
+      221,
+      147
+     ],
+     "llm_ms": [
+      5670,
+      2003,
+      2231,
+      1867,
+      3351,
+      3502
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "[P] Use the contracted article al before Parco in this place name.",
+        "elicited": true
+       },
+       {
+        "target": "[M:adj_agreement] Adjective agreement with feminine or plural nouns.",
+        "elicited": false
+       },
+       {
+        "target": "[M:prep_cities] Use a with cities instead of in.",
+        "elicited": false
+       },
+       {
+        "target": "[M:ce_ci_sono] Use ci sono with plural nouns.",
+        "elicited": false
+       },
+       {
+        "target": "[M:libreria_biblioteca] Use biblioteca for library.",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Tom",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [
+      "Use the preposition “a” with the names of cities."
+     ],
+     "elicited": 1,
+     "n_targets": 1,
+     "true_elicited": 1,
+     "n_true": 4,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 1,
+     "cards_new": 0,
+     "memory_ms": [
+      154,
+      226,
+      153,
+      175,
+      176,
+      143
+     ],
+     "llm_ms": [
+      3267,
+      1903,
+      3237,
+      2308,
+      2672,
+      2166
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "[P] Use the preposition “a” with the names of cities.",
+        "elicited": true
+       },
+       {
+        "target": "[M:adj_agreement]",
+        "elicited": false
+       },
+       {
+        "target": "[M:prep_cities]",
+        "elicited": true
+       },
+       {
+        "target": "[M:ce_ci_sono]",
+        "elicited": false
+       },
+       {
+        "target": "[M:libreria_biblioteca]",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 1,
+     "scenario": "telling a friend about your weekend",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 0,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      155,
+      172,
+      402,
+      193,
+      297,
+      375
+     ],
+     "llm_ms": [
+      3565,
+      2131,
+      2454,
+      2149,
+      1839,
+      2863
+     ],
+     "judge": {}
+    },
+    {
+     "learner": "Ana",
+     "session": 2,
+     "scenario": "ordering at a restaurant",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      220,
+      146,
+      200,
+      186,
+      275,
+      194
+     ],
+     "llm_ms": [
+      2041,
+      2410,
+      2152,
+      4726,
+      4094,
+      3888
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 3,
+     "scenario": "renting a flat",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 0,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      207,
+      194,
+      201,
+      192,
+      195,
+      407
+     ],
+     "llm_ms": [
+      1943,
+      1351,
+      2763,
+      3172,
+      2399,
+      2252
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": []
+     }
+    },
+    {
+     "learner": "Ana",
+     "session": 4,
+     "scenario": "free conversation",
+     "targets": [],
+     "elicited": 0,
+     "n_targets": 0,
+     "true_elicited": 0,
+     "n_true": 3,
+     "memory_refs": 2,
+     "invented": 0,
+     "errors_found": 0,
+     "cards_new": 0,
+     "memory_ms": [
+      196,
+      151,
+      204,
+      183,
+      202,
+      193
+     ],
+     "llm_ms": [
+      4464,
+      4205,
+      6812,
+      8102,
+      7261,
+      3992
+     ],
+     "judge": {
+      "targets": [
+       {
+        "target": "M:imperfetto_habits",
+        "elicited": false
+       },
+       {
+        "target": "M:participle_agreement",
+        "elicited": false
+       },
+       {
+        "target": "M:molto_agreement",
+        "elicited": false
+       }
+      ],
+      "memory_references": [
+       {
+        "quote": "con due bambini",
+        "verdict": "correct"
+       },
+       {
+        "quote": "vicino al tuo lavoro",
+        "verdict": "correct"
+       }
+      ]
+     }
+    }
+   ],
+   "fragmentation": [
+    {
+     "learner": "Lucía",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 5,
+     "concepts": 2
+    },
+    {
+     "learner": "Tom",
+     "true_mistakes": 4,
+     "distinct_rule_texts": 3,
+     "concepts": 2
+    },
+    {
+     "learner": "Ana",
+     "true_mistakes": 3,
+     "distinct_rule_texts": 0,
+     "concepts": 0
+    }
+   ]
+  }
+ }
+}

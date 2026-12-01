@@ -90,6 +90,31 @@ def _accent(m: re.Match) -> dict:
             "rule": "This word is written with an accent.", "target_word": _ACCENTS[word.lower()]}
 
 
+# A few B1 mistakes, so a B1-level offline session also produces cards (test case T6).
+_SE_CONDITIONAL = {"avrei": "avessi", "avresti": "avessi", "avrebbe": "avesse", "avremmo": "avessimo",
+                   "avreste": "aveste", "avrebbero": "avessero", "sarei": "fossi", "saresti": "fossi",
+                   "sarebbe": "fosse", "saremmo": "fossimo", "sareste": "foste", "sarebbero": "fossero"}
+_FEMININE_PLURALS = ("ore", "volte", "persone", "cose", "settimane", "lezioni", "parole")
+_CHIUNQUE = {"studia": "studi", "vuole": "voglia", "pensa": "pensi", "parla": "parli", "sa": "sappia"}
+
+
+def _se_conditional(m: re.Match) -> dict:
+    verb = _SE_CONDITIONAL[m.group(1).lower()]
+    return {"type": "grammar", "correction": f"se {verb}",
+            "rule": "After 'se' in a hypothesis use the congiuntivo, not the condizionale.", "target_word": verb}
+
+
+def _molti_feminine(m: re.Match) -> dict:
+    return {"type": "grammar", "correction": f"molte {m.group(1)}",
+            "rule": f"'{m.group(1)}' is feminine: molte, not molti.", "target_word": "molte"}
+
+
+def _chiunque(m: re.Match) -> dict:
+    verb = _CHIUNQUE[m.group(1).lower()]
+    return {"type": "grammar", "correction": f"chiunque {verb}",
+            "rule": "After 'chiunque' use the congiuntivo.", "target_word": verb}
+
+
 def _e_accent(m: re.Match) -> dict:
     return {"type": "spelling", "correction": f"{m.group(1)} è",
             "rule": "The verb 'is' is written è, with an accent.", "target_word": "è"}
@@ -103,6 +128,9 @@ _RULES = [
     (re.compile(r"\bmi\s+piace\s+((?:i|gli|le)\s+\w+)", re.I), _piace_plural),
     (re.compile(r"\b(" + "|".join(_ACCENTS) + r")\b", re.I), _accent),
     (re.compile(r"\b(lui|lei|questo|questa|non|che)\s+e\b", re.I), _e_accent),
+    (re.compile(r"\bse\s+(" + "|".join(_SE_CONDITIONAL) + r")\b", re.I), _se_conditional),
+    (re.compile(r"\bmolti\s+(" + "|".join(_FEMININE_PLURALS) + r")\b", re.I), _molti_feminine),
+    (re.compile(r"\bchiunque\s+(" + "|".join(_CHIUNQUE) + r")\b", re.I), _chiunque),
 ]
 
 
