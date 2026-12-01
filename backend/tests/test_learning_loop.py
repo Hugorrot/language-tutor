@@ -24,6 +24,9 @@ from tutor import llm
 from fastapi import HTTPException
 from openai import APIStatusError
 
+sys.path.insert(0, str(Path(__file__).parent))
+from isolated import IsolatedTest  # noqa: E402
+
 
 def complete(coroutine):
     """Text-only handlers have no await points; run them without a socket-backed event loop."""
@@ -34,7 +37,7 @@ def complete(coroutine):
     raise AssertionError("The handler unexpectedly suspended")
 
 
-class LearningLoopTests(unittest.TestCase):
+class LearningLoopTests(IsolatedTest):
     def test_switch_to_openai_overrides_legacy_openrouter_settings(self):
         env = {**os.environ, "AI_PROVIDER": "openai", "TEXT_ONLY": "1", "LLM_MODEL": "openrouter/free",
                "OPENAI_LLM_MODEL": "gpt-4o-mini", "TTS_PROVIDER": "auto", "TTS_VOICE": "marin"}
