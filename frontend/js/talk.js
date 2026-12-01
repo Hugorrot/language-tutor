@@ -20,6 +20,17 @@ let browserFallback = false;
 let scenario = "free conversation";
 let language = null;          // chosen in the setup screen
 let pendingSession = null;
+let interrupted = false;      // the learner typed or ended the session while the tutor was still speaking
+
+// Stop the tutor's voice and wait for the current turn to finish, so a message typed (or "Finish & save")
+// while the tutor is speaking is not silently dropped.
+async function interruptTutor() {
+  if (!busy) return;
+  interrupted = true;
+  stopPlayback();
+  stopBrowserSpeech();
+  while (busy) await new Promise((resolve) => setTimeout(resolve, 50));
+}
 
 const ALL_LANGUAGES = ["Italian", "Spanish", "French", "German", "Portuguese", "English"];
 
@@ -196,6 +207,7 @@ async function startSession() {
 async function sendTurn(payload) {
   if (busy || recording || !sessionId) return;
   busy = true;
+  interrupted = false;
   let playedAudioChunk = false;
   setOrb("thinking");
   setStatus("");
@@ -207,12 +219,12 @@ async function sendTurn(payload) {
         addMessage("tutor", event.tutor_text);
         caption("caption-user", event.user_text);
         caption("caption-tutor", event.tutor_text);
-        if ((browserFallback || getLearner()?.tts_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
+        if (!interrupted && (browserFallback || getLearner()?.tts_enabled === false) && getAudioPreferences().autoPlay && browserSpeechAvailable()) {
           setOrb("speaking");
           await speakInBrowser(event.tutor_text, getLanguage(), getAudioPreferences().playbackRate);
           setOrb("thinking");
         }
-      } else if (event.type === "audio" && event.audio_b64 && !browserFallback && getAudioPreferences().autoPlay) {
+      } else if (event.type === "audio" && event.audio_b64 && !interrupted && !browserFallback && getAudioPreferences().autoPlay) {
         setOrb("speaking");
         await playBase64(event.audio_b64);
         playedAudioChunk = true;
@@ -223,7 +235,7 @@ async function sendTurn(payload) {
         const canSwitch = !browserFallback && browserSpeechAvailable();
         if (canSwitch) {
           browserFallback = true;
-          if (!playedAudioChunk && getAudioPreferences().autoPlay)
+          if (!playedAudioChunk && !interrupted && getAudioPreferences().autoPlay)
             await speakInBrowser($("caption-tutor").textContent, getLanguage(), getAudioPreferences().playbackRate);
         }
         notify(t("t_audio_fail"), event.message || t("voice_fallback"), "failed");
@@ -316,7 +328,8 @@ async function endTalking({ reason = 'release' } = {}) {
 }
 
 async function endSession() {
-  if (busy) return;
+  await interruptTutor();
+  if (busy || !sessionId) return;
   await endTalking({ reason: "cancel" });
   stopPlayback();
   stopBrowserSpeech();
@@ -432,12 +445,13 @@ export function initTalk() {
   $("toggle-transcript").onclick = () => toggleTranscript();
   $("close-transcript").onclick = () => toggleTranscript(false);
 
-  $("text-form").addEventListener("submit", (e) => {
+  $("text-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = $("text-input").value.trim();
     if (!text) return;
     $("text-input").value = "";
     unlockAudio();
+    await interruptTutor();
     sendTurn({ text });
   });
 
