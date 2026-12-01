@@ -33,12 +33,16 @@ def main() -> int:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')")
                 vector_enabled = cursor.fetchone()[0]
+                cursor.execute("SELECT to_regclass('public.learners') IS NOT NULL, "
+                               "to_regclass('public.tutor_vectors') IS NOT NULL")
+                relational_ready, vectors_ready = cursor.fetchone()
     except psycopg2.Error as exc:
         print(f"Connection failed (SQLSTATE: {exc.pgcode or 'unavailable'}). Check the pooler URI and password.")
         return 1
 
     print("Database connection: OK")
     print(f"Vector extension: {'enabled' if vector_enabled else 'missing'}")
+    print(f"Tutor schema: {'ready' if relational_ready and vectors_ready else 'not installed'}")
     return 0
 
 

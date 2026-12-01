@@ -119,8 +119,10 @@ input:focus, select:focus { box-shadow: 0 0 0 2px #c6b5dd15; border-color: var(-
 .stat .value { font-family: 'Instrument Serif', Georgia, serif; font-size: 54px; color: var(--ink); font-weight: 400; line-height: 1.2; }
 .stat .label { margin-top: 8px; font-size: 11px; color: var(--muted); }
 .progress-subtitle { font-size: 12px; color: var(--muted); }
-.summary .title.small { font-size: 54px; }
-.summary .panel { border: none; border-top: 1px solid var(--line); padding: 24px 0; }
+.summary .title.small { font-size: clamp(36px, 6vw, 54px); overflow-wrap: anywhere; }
+.summary .panel { border: 1px solid var(--line-strong); border-radius: 6px; padding: 26px; background: #15363acc; }
+.summary .summary-text, .summary .list { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .summary .panel { padding: 20px; } }
 .summary .session-launch { justify-content: center; align-items: center; }
 .summary .session-launch .primary-mount, .summary .session-launch .magnetic-control, .summary .session-launch button { width: auto; }
 .list li, .errors li { border-radius: 2px; background: #e9e3d803; }

@@ -1,7 +1,11 @@
-"""Tiny SQLite helper. Everything else talks to the database through these functions."""
+"""Database helper: local SQLite or a hosted Postgres database."""
 import json
+import re
 import sqlite3
+from contextlib import closing
 from pathlib import Path
+
+import config
 
 from config import DB_PATH
 
@@ -40,6 +44,12 @@ _BACKFILL = [
 
 
 def init_db() -> None:
+    if config.DATABASE_URL:
+        # Schema changes are applied once through the SQL Editor, not on every
+        # serverless cold start. A missing schema should fail clearly.
+        if not query_one("SELECT to_regclass('public.learners') AS table_name")["table_name"]:
+            raise RuntimeError("Run backend/data/postgres_schema.sql in the Supabase SQL Editor first.")
+        return
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
         for table, column, decl in _MIGRATIONS:
@@ -53,6 +63,13 @@ def init_db() -> None:
 
 
 def query(sql: str, params: tuple = ()) -> list[dict]:
+    if config.DATABASE_URL:
+        from psycopg2.extras import RealDictCursor
+
+        with closing(_pg_connect()) as conn, conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(_pg_sql(sql), params)
+                return [dict(row) for row in cur.fetchall()]
     with connect() as conn:
         return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
@@ -64,9 +81,35 @@ def query_one(sql: str, params: tuple = ()) -> dict | None:
 
 def execute(sql: str, params: tuple = ()) -> int:
     """Run an INSERT/UPDATE/DELETE. Returns the new row id for inserts."""
+    if config.DATABASE_URL:
+        statement = _pg_sql(sql)
+        # The one upsert with a composite key does not have a generated id.
+        inserting = re.match(r"\s*INSERT\s+INTO\s+(\w+)", sql, re.I)
+        returns_id = bool(inserting and inserting.group(1).lower() != "learner_levels")
+        if returns_id:
+            statement += " RETURNING id"
+        with closing(_pg_connect()) as conn, conn:
+            with conn.cursor() as cur:
+                cur.execute(statement, params)
+                return cur.fetchone()[0] if returns_id else 0
     with connect() as conn:
         cur = conn.execute(sql, params)
         return cur.lastrowid
+
+
+def _pg_connect():
+    import psycopg2
+
+    # Psycopg2 does not automatically prepare statements; transaction pooling
+    # can reuse each connection after this short transaction finishes.
+    return psycopg2.connect(config.DATABASE_URL, sslmode="require", connect_timeout=10)
+
+
+def _pg_sql(sql: str) -> str:
+    """Translate the two SQLite expressions used by our shared SQL queries."""
+    sql = sql.replace("?", "%s")
+    return re.sub(r"datetime\('now'\)",
+                  "to_char(timezone('utc', now()), 'YYYY-MM-DD HH24:MI:SS')", sql, flags=re.I)
 
 
 # ---- convenience functions used by api.py ----

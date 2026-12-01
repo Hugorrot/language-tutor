@@ -111,6 +111,8 @@ def count_said(learner_id: int, phrase: str, language: str | None = None) -> dic
 
 def backfill_languages() -> None:
     """Vector entries saved before languages were tracked get the language of their session."""
+    if config.DATABASE_URL:
+        return  # New hosted vector rows are written with a language from the start.
     for name in (COLLECTION, "errors"):
         got = store.collection(name).get(include=["metadatas"])
         ids, metas = [], []

@@ -9,9 +9,8 @@ Two collections, both filtered by learner_id:
               and session summaries (kind "summary", id "s<session id>")
 """
 from pathlib import Path
-
-import chromadb
-from chromadb.config import Settings
+from contextlib import closing
+import json
 
 import config
 from request_provider import current_provider
@@ -39,6 +38,9 @@ def use_path(path: Path | str) -> None:
 def collection(name: str):
     global _client
     if _client is None:
+        import chromadb
+        from chromadb.config import Settings
+
         path = _path or config.CHROMA_DIR
         path.mkdir(parents=True, exist_ok=True)
         _client = chromadb.PersistentClient(path=str(path), settings=Settings(anonymized_telemetry=False))
@@ -49,12 +51,50 @@ def collection(name: str):
 
 def add(name: str, ids: list[str], embeddings: list[list[float]], documents: list[str],
         metadatas: list[dict]) -> None:
+    if config.DATABASE_URL:
+        if not ids:
+            return
+        from data.db import _pg_connect
+        from psycopg2.extras import Json
+
+        with closing(_pg_connect()) as conn, conn:
+            with conn.cursor() as cur:
+                for id_, vector, document, metadata in zip(ids, embeddings, documents, metadatas):
+                    cur.execute("""INSERT INTO public.tutor_vectors (collection, id, embedding, document, metadata)
+                                   VALUES (%s, %s, %s::extensions.vector, %s, %s)
+                                   ON CONFLICT (collection, id) DO UPDATE SET
+                                   embedding = EXCLUDED.embedding, document = EXCLUDED.document,
+                                   metadata = EXCLUDED.metadata""",
+                                (collection_name(name), id_, json.dumps(vector), document, Json(metadata)))
+        return
     if ids:
         collection(name).upsert(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
 
 
 def search(name: str, embedding: list[float], where: dict, k: int) -> list[dict]:
     """Nearest neighbours, most similar first. similarity = cosine similarity (1 = identical)."""
+    if config.DATABASE_URL:
+        from data.db import _pg_connect
+        from psycopg2.extras import RealDictCursor
+
+        terms = where.get("$and", [where])
+        allowed = {"learner_id", "language", "session_id", "concept_id", "kind"}
+        if not terms or any(len(term) != 1 or next(iter(term)) not in allowed for term in terms):
+            raise ValueError("Unsupported vector search filter")
+        filters = " AND ".join("metadata ->> %s = %s" for _ in terms)
+        values = [value for term in terms for key, raw in term.items() for value in (key, str(raw))]
+        vector = json.dumps(embedding)
+        sql = f"""SELECT id, document, metadata,
+                         1 - (embedding OPERATOR(extensions.<=>) %s::extensions.vector) AS similarity
+                  FROM public.tutor_vectors
+                  WHERE collection = %s AND extensions.vector_dims(embedding) = %s AND {filters}
+                  ORDER BY embedding OPERATOR(extensions.<=>) %s::extensions.vector LIMIT %s"""
+        with closing(_pg_connect()) as conn, conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(sql, (vector, collection_name(name), len(embedding), *values, vector, k))
+                return [{"id": row["id"], "text": row["document"],
+                         "similarity": float(row["similarity"]), **row["metadata"]}
+                        for row in cur.fetchall()]
     res = collection(name).query(query_embeddings=[embedding], n_results=k, where=where)
     return [
         {"id": i, "text": doc, "similarity": 1.0 - dist, **meta}
@@ -63,5 +103,18 @@ def search(name: str, embedding: list[float], where: dict, k: int) -> list[dict]
 
 
 def update_metadata(name: str, ids: list[str], metadatas: list[dict]) -> None:
+    if config.DATABASE_URL:
+        if not ids:
+            return
+        from data.db import _pg_connect
+        from psycopg2.extras import Json
+
+        with closing(_pg_connect()) as conn, conn:
+            with conn.cursor() as cur:
+                for id_, metadata in zip(ids, metadatas):
+                    cur.execute("""UPDATE public.tutor_vectors SET metadata = %s
+                                   WHERE collection = %s AND id = %s""",
+                                (Json(metadata), collection_name(name), id_))
+        return
     if ids:
         collection(name).update(ids=ids, metadatas=metadatas)

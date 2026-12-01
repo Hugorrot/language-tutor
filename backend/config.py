@@ -100,6 +100,7 @@ RETRIEVE_EACH_TURN = True        # also retrieve with the learner's latest messa
 # Paths
 DATA_DIR = BASE_DIR / "data" / ("fake" if FAKE_LLM else "text_only" if TEXT_ONLY else "")
 DB_PATH = DATA_DIR / "tutor.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 CHROMA_DIR = DATA_DIR / "chroma"
 AUDIO_CACHE_DIR = DATA_DIR / "audio_cache"
 USAGE_LOG = DATA_DIR / "usage.jsonl"     # one line per API call (tokens, estimated cost), see tutor/llm.py
