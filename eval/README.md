@@ -12,7 +12,7 @@ Each part of the system answers one question, with a metric, a dataset and a **b
 | 1 | Does it find the learner's mistakes? | Precision / recall / F1 (span overlap) | `datasets/errors_it.jsonl` | Larger model (`gpt-6-sol`) | `eval_errors.py` |
 | 2 | Does the vector DB recognise the same mistake when it is reworded? | Pair precision / recall / F1, best threshold, **held-out F1** (2-fold) | `datasets/error_pairs_it.jsonl`, `error_pairs_en.jsonl` | Identical rule text (old `GROUP BY rule`) | `eval_concepts.py` |
 | 3 | Does it bring back the right memory? | Recall@3, MRR, false-memory rate | `datasets/retrieval_it.json` | Recency (last 3 things said) | `eval_retrieval.py` |
-| 4 | Does memory make the tutor better? (ablation) | **True-mistake elicitation** (same ground-truth mistakes in every mode), planner-target elicitation, correct vs invented memory references, fragmentation | Simulated learners `datasets/sim_learners.json` | `MEMORY_MODE=none` and `sql` | `simulate.py` |
+| 4 | Does memory make the tutor better? (ablation) | **True-mistake elicitation** (same ground-truth mistakes in every mode), remembered-mistake elicitation, planner-target elicitation, correct vs invented memory references, fragmentation | Simulated learners `datasets/sim_learners.json` | `MEMORY_MODE=none` and `sql` | `simulate.py` |
 | 5 | Are the cards good? | Human rubric 1–3, human–judge agreement (Cohen's kappa) | ~50 generated cards | Agreement between humans | `eval_cards.py` |
 | 6 | Is it fast enough to talk? | Mean and p90 ms per turn, split asr / memory / llm / tts | Stored timings | Before/after memory | `eval_latency.py` |
 | 7 | Does the whole loop work, and is it safe? | Pass rate on the course's 10 end-to-end cases (5 typical, 3 edge, 2 attacks) + T6 (level up) + A3 (persistent prompt injection), turns and cost per case | `datasets/scenarios_it.json` | Offline mode (`FAKE_LLM=1`) checks the plumbing | `eval_scenarios.py` |
@@ -40,6 +40,7 @@ python eval/eval_errors.py --model gpt-6-sol   # 1, comparison model
 python eval/eval_concepts.py                   # 2
 python eval/eval_retrieval.py                  # 3
 python eval/simulate.py                        # 4, ~15 min; text only, well under $1 with gpt-6-luna (the judge runs on gpt-6-sol: check its price)
+python eval/simulate.py --repeats 5            # 4, for the report: one run is too little data to compare modes
 python eval/simulate.py --sessions 2 --turns 4 --modes vector   # 4, quick check
 python eval/eval_cards.py export --db <path>   # 5, path printed by simulate.py, or omit for the app DB
 python eval/eval_cards.py judge                # 5
@@ -48,8 +49,9 @@ python eval/eval_latency.py                    # 6, reads timings stored by real
 python eval/eval_scenarios.py                  # 7, 10 test cases + T6 + A3, text only (~200 API calls)
 ```
 
-`simulate.py` saves everything to `results/simulate_<date>.json` (per-session details, the judge's
-answers, and the summary table) so the numbers in the report can be traced back.
+`simulate.py` saves everything to `results/simulate_<date>.json` (transcripts, the errors found, the
+judge's answers, the models used and the summary table) so the numbers in the report can be traced back.
+The file is written after every repeat, so a run that stops halfway keeps the finished repeats.
 
 ## Datasets
 
@@ -120,6 +122,17 @@ ground truth for fragmentation.
   recurring mistakes. In every mode, including `none` (which has no planner targets), the judge checks
   which of them the conversation made the learner use. Same list in every mode, so the modes are
   comparable. Only sessions 2+ count, since session 1 has nothing to remember.
+- **Remembered-mistake elicitation:** the same, but only for mistakes the learner really made and the
+  extractor found in an earlier session: memory cannot bring back what the app never recorded. A second
+  judge call (`prompts/judge_mistakes.md`) lists the mistakes made; code keeps only quotes the learner
+  really said. The denominator depends on what each mode recorded, so read it next to the metric above.
+- **Shared session 1:** nothing is remembered in session 1, so it cannot depend on the memory mode. It is
+  run once per learner and copied (SQLite and Chroma) to every mode. In the runs of 1 December each mode
+  had its own session 1, so a mode could start with more recorded mistakes than another by chance.
+- **Can these sessions test the memory?** The script counts the sessions where the learner made none of
+  their mistakes, where the extractor missed them all, and where nothing was remembered at the start.
+- **Differences between modes** come with a bootstrap 95% interval over (repeat, learner) pairs. With fewer
+  than 10 pairs the script says the data is too little instead of calling a winner.
 - **Planner-target elicitation:** of the targets the planner chose, the share the learner had to use
   (not defined for `none`).
 - **Memory references:** the judge lists every time the tutor mentions something not said earlier in the
@@ -135,6 +148,8 @@ ground truth for fragmentation.
 
 - Simulated learners do not learn, so we measure whether the tutor *practises* the right things, not
   whether a real learner improves. A few real sessions are the sanity check.
+- The sessions of a simulation follow each other within minutes, so flashcards rated *Good* are not due
+  again before it ends: targets come from failed cards and open mistakes, hardly ever from due cards.
 - The LLM judge can be wrong; part of experiment 5 measures how much it agrees with humans.
 - The pair and retrieval datasets are small and written by us; report them as such.
 - Run every experiment with one fixed model (e.g. `gpt-6-luna` on OpenAI). `openrouter/free` can route
