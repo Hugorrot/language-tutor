@@ -121,10 +121,9 @@ lists the registered email addresses for account management; only an administrat
 can call its API. Admin privileges themselves are managed only in SQL Editor.
 
 **Hosting note:** Supabase Postgres stores learner records and vectors when `DATABASE_URL`
-is set. Vercel has temporary writable storage, so remaining local caches and per-user usage
-logging need deployment checks. Public Vercel startup requires `AUTH_ENABLED=1` and
-`APPROVAL_REQUIRED=1`. The local `.env` import endpoint is disabled on Vercel; keep shared
-deployment keys private and never expose them in the browser.
+is set. The Vercel build places frontend assets in `public/`; FastAPI serves the API.
+On Vercel the speech cache is bypassed and the optional usage file may be unavailable.
+The local `.env` import endpoint is disabled there. Keep deployment secrets private.
 
 To test new features without a key, use `FAKE_LLM=1`: choose **Find my level** on the Talk
 screen, answer four questions, and check Profile; then start a normal session, make a mistake,
@@ -148,9 +147,31 @@ cp .env.example .env             # then paste the shared OpenAI key into .env
 
 **Never commit `.env`.** It is already in `.gitignore`.
 
-From the repository root, `python -m pip install -r requirements.txt` installs the same
-Python dependencies through `backend/requirements.txt`. React dependencies are installed
-separately using the committed npm lockfile, as shown below.
+The full local/offline dependencies live in `backend/requirements.txt`. The root
+`requirements.txt` contains the slimmer hosted dependencies for Vercel, without the
+local Chroma database. React dependencies use the committed npm lockfile.
+
+## Deploy on Vercel
+
+Deploy the repository root as a FastAPI project from the integrated branch. The build
+command in `vercel.json` installs and builds the frontend and copies its static files
+to `public/`. The Python entry point is `app.py`.
+
+Before deploying, run `backend/data/orfeo_migration.sql` in the Supabase SQL Editor.
+Existing projects also need `auth_schema.sql`, `premium_schema.sql` and `admin_schema.sql`
+from earlier setup. Do not rerun the initial `postgres_schema.sql` to migrate a live DB.
+
+In Vercel Project Settings → Environment Variables, set `DATABASE_URL` (Supabase
+transaction pooler URI), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `AUTH_ENABLED=1`,
+`APPROVAL_REQUIRED=1`, and `ADMIN_ENABLED=1`. Set `AI_PROVIDER=openai` for the intended
+OpenAI provider; learners add their own OpenAI API keys in Advanced settings. Do not put
+the database password or provider secrets in frontend variables or Git.
+
+After Vercel gives you a deployment URL, add its exact origin to Supabase Authentication
+→ URL Configuration → Redirect URLs. Set Site URL to the production origin when ready.
+Preview domains need their own redirect URL entries. Test sign-in, an unapproved account,
+the admin approval page, a typed conversation, Review, Progress and voice in a preview
+before promoting it. A deploy is not verified by the local build alone.
 
 ## Run
 

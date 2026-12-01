@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm ci --prefix frontend && npm run build --prefix frontend && python scripts/prepare_public.py",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "includeFiles": "backend/prompts/**",
+      "excludeFiles": "{eval/**,report/**,frontend/src/**,frontend/tests/**,backend/tests/**,**/__pycache__/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" }
+  ]
+}

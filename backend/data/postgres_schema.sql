@@ -1,6 +1,6 @@
 -- Initial hosted schema for a new Supabase project. Run once in the SQL Editor.
--- No existing tables or data are removed. The app still needs its Postgres adapter
--- and user authentication before a public deployment.
+-- No existing tables or data are removed. Also run auth_schema.sql,
+-- premium_schema.sql and admin_schema.sql before enabling public access.
 -- pgvector must be enabled in the `extensions` schema first.
 
 CREATE TABLE IF NOT EXISTS public.learners (

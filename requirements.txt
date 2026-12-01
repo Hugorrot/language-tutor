@@ -1,3 +1,4 @@
-# Python dependencies; install from the repository root with pip install -r requirements.txt.
--r backend/requirements.txt
+# Vercel runtime: hosted Postgres/pgvector avoids the large local Chroma package.
+# For full local/offline development use backend/requirements.txt instead.
+-r backend/requirements-hosted.txt
 # React UI dependencies are managed separately: cd frontend && npm ci && npm run build

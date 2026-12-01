@@ -666,5 +666,6 @@ def memory_search(learner_id: int, q: str, language: str | None = None):
 
 app.include_router(api)
 
-# Serve the frontend at http://localhost:8000 (must come after the API routes)
-app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
+# Vercel serves the built frontend through its CDN. Locally, FastAPI serves it too.
+if not os.getenv("VERCEL"):
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

@@ -1,6 +1,7 @@
 """Text to speech, including sentence chunks for incremental playback."""
 import base64
 import hashlib
+import os
 import re
 
 import config
@@ -27,7 +28,7 @@ def text_to_speech_b64(text: str, language: str) -> str:
 
 def cached_tts_b64(text: str, language: str) -> str:
     """Same as text_to_speech_b64 but cached on disk. Use it for flashcards, which are replayed."""
-    if current_provider.get():
+    if current_provider.get() or os.getenv("VERCEL"):
         return text_to_speech_b64(text, language)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     model = (config.ELEVENLABS_TTS_MODEL if config.TTS_PROVIDER == "elevenlabs" else

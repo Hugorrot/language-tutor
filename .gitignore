@@ -28,3 +28,5 @@ backend/data/usage.jsonl
 node_modules/
 frontend/dist/
 frontend/generated/
+public/
+eval/results/
