@@ -63,3 +63,7 @@ class CardUpdate(BaseModel):
     front: str
     back: str
     explanation: str = ""
+
+
+class AdminDecision(BaseModel):
+    action: Literal["approve", "deny"]

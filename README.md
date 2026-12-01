@@ -107,6 +107,19 @@ but cannot use the tutor, review, progress, or any private API. To revoke access
 `status = 'revoked'` for that user's ID in Supabase SQL Editor. This is manual access
 control; it does not process payments or subscriptions.
 
+**Admin page:** Run `backend/data/admin_schema.sql` in the Supabase SQL Editor. Verify
+the intended administrator in Authentication > Users, then add that exact Auth UUID:
+
+```sql
+INSERT INTO public.platform_admins (user_id) VALUES ('ADMIN_AUTH_UUID')
+ON CONFLICT (user_id) DO NOTHING;
+```
+
+Set `ADMIN_ENABLED=1` in `backend/.env` and restart the backend. The admin can open
+**Advanced settings → Manage accounts** on Home to approve or deny users. This page
+lists the registered email addresses for account management; only an administrator
+can call its API. Admin privileges themselves are managed only in SQL Editor.
+
 **Hosting note:** Supabase Postgres stores learner records and vectors when `DATABASE_URL`
 is set. Vercel has temporary writable storage, so remaining local caches and per-user usage
 logging need deployment checks. Public Vercel startup requires `AUTH_ENABLED=1` and

@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { t } from "./i18n.js";
 
 let client = null;
+let admin = false;
+export const isAdmin = () => admin;
 
 export function showAccessGate() {
   document.querySelector("main").classList.add("hidden");
@@ -40,7 +42,9 @@ export async function initializeAuth() {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (!access.ok) throw new Error("Could not check premium access. Try again.");
-      if (!(await access.json()).approved) {
+      const { approved, admin: accountAdmin } = await access.json();
+      admin = !!accountAdmin;
+      if (!approved) {
         showAccessGate();
         return false;
       }

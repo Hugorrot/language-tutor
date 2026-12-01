@@ -8,7 +8,8 @@ import { loadHome } from "./home.js";
 import { browserLanguage, getUiLanguage, langName, LANGUAGES, onUiLanguageChange, setUiLanguage, t } from "./i18n.js";
 import { renderChips } from "./ui.js";
 import { notify } from "./preferences.js";
-import { initializeAuth } from "./auth.js";
+import { initializeAuth, isAdmin } from "./auth.js";
+import { initAdmin, loadAdmin } from "./admin.js";
 
 const storage = USE_MOCK ? sessionStorage : localStorage;
 const learnerKey = USE_MOCK ? "preview_learner_id" : "learner_id";
@@ -95,13 +96,14 @@ export async function refreshDueBadge() {
   } catch (e) { console.warn(e); }
 }
 
-const TABS = ["home", "talk", "review", "progress", "profile"];
+const TABS = ["home", "talk", "review", "progress", "profile", "admin"];
 
 function showTab(name) {
   window.scrollTo({ top: 0, behavior: "instant" });
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   TABS.forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== name));
   window.dispatchEvent(new CustomEvent("tutor:view", { detail: name }));
+  if (name === "admin") return loadAdmin();
   if (!getLearnerId()) return;
   if (name === "home") loadHome();
   if (name === "talk" && !$("talk-setup").classList.contains("hidden")) {
@@ -117,7 +119,7 @@ function showTab(name) {
 // so the browser keeps the history and the back/forward buttons work.
 function route() {
   const name = location.hash.slice(1);
-  if (!TABS.includes(name)) {
+  if (!TABS.includes(name) || (name === "admin" && !isAdmin())) {
     history.replaceState(null, "", "#home");
     return showTab("home");
   }
@@ -202,9 +204,17 @@ async function boot() {
   // Before a profile exists the interface uses the browser's language
   setUiLanguage(learner ? getInterfaceLanguage() : browserLanguage());
   initOnboarding();
+  if (isAdmin()) {
+    $("admin-link").classList.remove("hidden");
+    if (!learner) {
+      hideOnboarding();
+      history.replaceState(null, "", "#admin");
+    }
+  }
   initTalk();
   initReview();
   initProfile();
+  initAdmin();
   window.addEventListener("hashchange", route);
   route();
   refreshDueBadge();

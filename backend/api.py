@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 
 import config
-from auth import AuthMiddleware, current_user_id, premium_access
+from auth import AuthMiddleware, current_user_id, is_admin, premium_access
 from request_provider import ProviderMiddleware, current_provider
 from settings_import import MAX_BYTES, install_environment
 from analysis import placement
@@ -26,7 +26,8 @@ from cards import scheduler
 from cards.generator import generate_cards
 from data import db
 from memory import concepts, retrieval
-from schemas import CardUpdate, LearnerCreate, LearnerError, LearnerUpdate, ReviewAnswer, SessionEnd, SessionStart
+from schemas import AdminDecision, CardUpdate, LearnerCreate, LearnerError, LearnerUpdate, ReviewAnswer, SessionEnd, SessionStart
+from uuid import UUID
 from tutor import conversation, planner
 from tutor.llm import Timer
 from voice import asr, tts
@@ -82,6 +83,8 @@ def startup() -> None:
         db.query("SELECT owner_id FROM learners LIMIT 0")
     if config.APPROVAL_REQUIRED:
         db.query("SELECT user_id FROM premium_memberships LIMIT 0")
+    if config.ADMIN_ENABLED:
+        db.query("SELECT user_id FROM platform_admins LIMIT 0")
     retrieval.backfill_languages()
 
 
@@ -126,7 +129,48 @@ def auth_config():
 
 @api.get("/auth/access")
 def auth_access():
-    return {"approved": premium_access(current_user_id.get())}
+    return {"approved": premium_access(current_user_id.get()), "admin": is_admin(current_user_id.get())}
+
+
+def _admin_or_403() -> None:
+    if not is_admin(current_user_id.get()):
+        raise HTTPException(403, "Admin access is required.")
+
+
+@api.get("/admin/accounts")
+def admin_accounts(offset: int = 0):
+    _admin_or_403()
+    if offset < 0:
+        raise HTTPException(400, "Invalid page offset")
+    total = db.query_one("SELECT COUNT(*) AS n FROM auth.users")["n"]
+    rows = db.query(
+        """SELECT u.id, u.email, u.created_at, m.status,
+                  (m.expires_at IS NOT NULL AND m.expires_at <= CURRENT_TIMESTAMP) AS expired,
+                  a.user_id IS NOT NULL AS admin
+           FROM auth.users u LEFT JOIN premium_memberships m ON m.user_id = u.id
+           LEFT JOIN platform_admins a ON a.user_id = u.id
+           ORDER BY u.created_at DESC LIMIT 50 OFFSET ?""", (offset,))
+    return {"accounts": [{"user_id": str(r["id"]), "email": r["email"],
+                          "created_at": r["created_at"], "status": r["status"] or "pending",
+                          "expired": bool(r["expired"]), "admin": bool(r["admin"])} for r in rows],
+            "total": total, "offset": offset}
+
+
+@api.post("/admin/accounts/{user_id}/decision")
+def admin_decision(user_id: UUID, body: AdminDecision):
+    _admin_or_403()
+    target = str(user_id)
+    if is_admin(target):
+        raise HTTPException(400, "Admin accounts are managed in Supabase SQL Editor.")
+    if not db.query_one("SELECT id FROM auth.users WHERE id = ?", (target,)):
+        raise HTTPException(404, "Account not found")
+    status = "active" if body.action == "approve" else "revoked"
+    db.query_one(
+        """INSERT INTO premium_memberships (user_id, status) VALUES (?, ?)
+           ON CONFLICT (user_id) DO UPDATE SET status = EXCLUDED.status,
+               expires_at = NULL, approved_at = CURRENT_TIMESTAMP
+           RETURNING user_id""", (target, status))
+    return {"user_id": target, "status": status}
 
 @api.post("/learner")
 def create_learner(body: LearnerCreate):

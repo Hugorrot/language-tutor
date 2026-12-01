@@ -47,6 +47,8 @@ export const api = {
   createLearner: (data) => request("POST", "/learner", data),
   getLearner: (id) => request("GET", `/learner/${id}`),
   listLearners: () => request("GET", "/learners"),
+  adminAccounts: (offset = 0) => request("GET", `/admin/accounts?offset=${offset}`),
+  adminDecision: (userId, action) => request("POST", `/admin/accounts/${encodeURIComponent(userId)}/decision`, { action }),
   updateLearner: (id, changes) => request("PATCH", `/learner/${id}`, changes),
 
   startSession: (learnerId, scenario, targetLanguage) =>
