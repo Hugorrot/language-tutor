@@ -1,0 +1,5 @@
+$ eval/eval_errors.py --model gpt-6-sol
+
+model=gpt-6-sol  n=101  TP=76 FP=0 FN=9
+precision=1.000  recall=0.894  F1=0.944
+malformed_items=0
