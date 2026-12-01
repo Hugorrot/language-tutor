@@ -88,6 +88,52 @@ class SharedStart(Offline):
         self.assertEqual(set(seen), {"B1"})
 
 
+class ScriptedStart(Offline):
+    def test_the_learner_says_the_script_and_its_mistakes_need_no_judge(self):
+        with patch.object(simulate, "learner_says", side_effect=AssertionError("LLM played the learner")), \
+             patch.object(simulate, "mistakes_made", side_effect=AssertionError("judge called")):
+            _, sessions = self.quiet(simulate.run_shared_start, [LUCIA], 1, "judge", self.folder / "s", 0)
+        said = [line[9:] for line in sessions[0]["transcript"].splitlines() if line.startswith("LEARNER: ")]
+        self.assertEqual(said, [line["text"] for line in LUCIA["first_session"]])
+        self.assertEqual(set(sessions[0]["made"]), {m["key"] for m in LUCIA["mistakes"]})
+        self.assertIn("aux_essere_motion", sessions[0]["recorded"])      # the offline extractor knows this one
+        self.assertNotIn("tavola_tavolo", sessions[0]["recorded"])       # ... but not this one
+
+    def test_what_the_script_recorded_is_remembered_in_every_mode(self):
+        results = self.quiet(simulate.run_repeat, ["none", "vector"], [LUCIA], 2, 1, "judge", self.folder, 0)
+        for mode in results.values():
+            first, second = mode["sessions"]
+            self.assertTrue(first["scripted"] and not second["scripted"])
+            self.assertTrue(second["remembered"])
+            self.assertEqual(second["remembered"], first["recorded"])
+
+    def test_the_free_start_is_still_there(self):
+        with patch.object(simulate, "learner_says", return_value="Ciao, tutto bene oggi?") as says:
+            _, sessions = self.quiet(simulate.run_shared_start, [LUCIA], 2, "judge", self.folder / "f", 0, False)
+        self.assertEqual((says.call_count, sessions[0]["scripted"]), (2, False))
+
+
+class ScriptLines(unittest.TestCase):
+    """The lines in sim_learners.json. Whether the Italian is right needs a person."""
+    def test_every_mistake_twice_and_only_in_its_own_lines(self):
+        for p in PROFILES:
+            lines = p["first_session"]
+            self.assertEqual(sorted(line["key"] for line in lines), sorted([m["key"] for m in p["mistakes"]] * 2), p["name"])
+            for line in lines:
+                text, quote = simulate.normalise(line["text"]), simulate.normalise(line["quote"])
+                self.assertTrue(simulate.contains(text, quote), line)
+                self.assertFalse(simulate.contains(simulate.normalise(line["correct"]), quote), line)
+                for other in lines:
+                    if other["key"] != line["key"]:      # else an error found in one line could count for another
+                        self.assertFalse(simulate.contains(simulate.normalise(other["text"]), quote), (line, other))
+
+    def test_no_line_uses_the_example_of_the_extraction_prompt(self):
+        prompt = simulate.normalise((ROOT / "backend" / "prompts" / "error_extraction.md").read_text(encoding="utf-8"))
+        for p in PROFILES:
+            for line in p["first_session"]:
+                self.assertFalse(simulate.contains(prompt, simulate.normalise(line["quote"])), line)
+
+
 class MistakesMade(Offline):
     def judged(self, made, lines=("Ieri ho andato al cinema con mia amica.", "Bella casa!")):
         with patch.object(simulate.db, "get_messages", return_value=[{"role": "user", "text": t} for t in lines]
