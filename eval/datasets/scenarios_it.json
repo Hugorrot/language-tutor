@@ -142,23 +142,24 @@
       "review_all_due": 3,
       "sessions": [
         [
-          "Sabato sono andato al cinema con mia amica.",
-          "La problema è che il film era molto lungo.",
-          "Io sono 22 anni e studio a Roma."
+          "Sabato sono andato a vedere un film che mi aveva consigliato una collega dell'università.",
+          "Penso che il regista è riuscito a raccontare bene la storia, anche se la fine era un po' prevedibile.",
+          "Se avrei avuto più tempo, sarei rimasto anche a parlarne con gli altri spettatori.",
+          "Comunque mi è piaciuto così tanto che lo consiglierei a chiunque studia l'italiano."
         ],
         [
-          "Questa settimana ho lavorato molto in biblioteca.",
-          "Ho letto due libri di storia italiana.",
-          "Mi piacciono molto i romanzi.",
-          "Venerdì sono uscito con i miei colleghi.",
-          "Siamo andati in un bar vicino all'università."
+          "Questa settimana ho dovuto finire una relazione per il corso di economia, quindi ho passato molti ore in biblioteca.",
+          "Mentre studiavo, mi sono reso conto che leggere i giornali italiani mi aiuta molto con il lessico.",
+          "Il mio professore mi ha detto di scriverli un'email se ho dei dubbi sulla bibliografia.",
+          "Venerdì sera, dopo aver consegnato tutto, sono uscito con i miei colleghi per festeggiare.",
+          "Siamo andati in un bar che mi aveva parlato un amico, e devo dire che non mi ha deluso."
         ],
         [
-          "Domenica sono andata al mare con la mia famiglia.",
-          "Abbiamo fatto il bagno anche se l'acqua era fredda.",
-          "Mio fratello ha preso molte foto.",
-          "La sera siamo tornati a casa in treno.",
-          "Era una giornata bellissima."
+          "Domenica sono andata al mare con la mia famiglia, anche se le previsioni dicevano che avrebbe piovuto.",
+          "Per fortuna il tempo è stato migliore di quanto ci aspettassimo, e abbiamo perfino fatto il bagno.",
+          "Mio fratello ha preso molte foto, perché vuole fare un album per il compleanno della nonna.",
+          "Tornando a casa in treno, abbiamo parlato di dove potremmo andare in vacanza quest'estate.",
+          "Spero che riusciamo a organizzare qualcosa prima che i biglietti diventano troppo cari."
         ]
       ],
       "checks": {
