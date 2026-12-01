@@ -1,16 +1,21 @@
 # Python API runtime. Frontend packages are in frontend/package.json and package-lock.json.
 # Install the UI separately with npm ci, then npm run build, from frontend/.
+#
+# Exact versions, so every machine (and the evaluation) runs the same code. These are the versions
+# the tests and the offline evaluation passed with (Python 3.14, 1 December 2026). To upgrade:
+# change a version, run the backend tests and `FAKE_LLM=1 python eval/run_all.py`, then commit.
 
 # HTTP API and upload handling
-fastapi>=0.115
-uvicorn[standard]>=0.30
-python-multipart>=0.0.9
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
 
 # Tutor, configuration, and data validation
-openai>=1.50
-python-dotenv>=1.0
-pydantic>=2.7
+openai==3.58.0
+httpx==0.28.1
+python-dotenv==1.2.4
+pydantic==2.14.4
 
 # Spaced repetition and vector memory
-fsrs>=5.0
-chromadb>=1.0
+fsrs==6.3.3
+chromadb==1.5.9
