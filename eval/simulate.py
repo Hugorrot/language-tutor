@@ -5,7 +5,10 @@ recurring mistakes (the ground truth) and some facts about their life. For each 
 script runs the same learners through several text sessions with the real backend code (no audio),
 reviews due cards between sessions, and then measures:
 
-- target elicitation: share of the planner's targets the learner actually had to use (LLM judge)
+- true-mistake elicitation: share of the learner's real recurring mistakes (the ground truth in
+  sim_learners.json, the same list in every mode) that the conversation made the learner use (LLM
+  judge). This is the metric to compare modes: "none" has no planner targets, but the same mistakes.
+- planner-target elicitation: share of the planner's own targets the learner had to use (none: n/a)
 - memory references per session, and how many were invented (LLM judge, checked against the facts)
 - fragmentation: distinct rule texts vs concepts vs true recurring mistakes (closer to 1x = better)
 - latency of the memory step and of the LLM step per turn
@@ -72,6 +75,21 @@ def earlier_sessions(learner_id: int, before_session: int) -> str:
     return "\n".join(parts) or "(none)"
 
 
+def judge_targets(planner_targets: list[str], profile: dict) -> list[str]:
+    """Planner targets ([P]) plus the learner's true recurring mistakes ([M:key]), judged together."""
+    return ([f"[P] {t}" for t in planner_targets] +
+            [f"[M:{m['key']}] {m['description']}" for m in profile["mistakes"]])
+
+
+def split_verdict(verdict: dict) -> tuple[list[bool], list[bool]]:
+    """(planner targets elicited, true mistakes elicited) from the judge's answer."""
+    planner, true = [], []
+    for t in verdict.get("targets", []):
+        label = str(t.get("target", "")).strip()
+        (true if label.startswith("[M:") else planner).append(t.get("elicited") is True)
+    return planner, true
+
+
 def judge(targets: list[str], profile: dict, transcript: str, earlier: str, model: str) -> dict:
     prompt = load_eval_prompt(
         "judge_session",
@@ -115,20 +133,21 @@ def run_mode(mode: str, profiles: list[dict], n_sessions: int, n_turns: int, jud
             for card in api.review_due(learner_id)["cards"]:
                 api.review_answer(ReviewAnswer(card_id=card["card_id"], rating=1 if rng.random() < 0.3 else 3))
 
-            verdict = (judge(start["targets"], profile, transcript, earlier_sessions(learner_id, sid), judge_model)
-                       if k > 0 else {})
-            elicited = [t.get("elicited") is True for t in verdict.get("targets", [])]
+            verdict = (judge(judge_targets(start["targets"], profile), profile, transcript,
+                             earlier_sessions(learner_id, sid), judge_model) if k > 0 else {})
+            elicited, true_elicited = split_verdict(verdict)
             refs = verdict.get("memory_references", [])
             sessions_out.append({
                 "learner": profile["name"], "session": k + 1, "scenario": scenario, "targets": start["targets"],
                 "elicited": sum(elicited), "n_targets": len(start["targets"]),
+                "true_elicited": sum(true_elicited), "n_true": len(profile["mistakes"]) if verdict else 0,
                 "memory_refs": len(refs), "invented": sum(r.get("verdict") == "invented" for r in refs),
                 "errors_found": len(end["errors"]), "cards_new": len(end["cards"]),
                 "memory_ms": [t.get("memory", 0) for t in timings], "llm_ms": [t["llm"] for t in timings],
                 "judge": verdict,
             })
             print(f"   [{mode}] {profile['name']} session {k + 1}/{n_sessions}: targets={len(start['targets'])} "
-                  f"elicited={sum(elicited)} memory refs={len(refs)} errors={len(end['errors'])}")
+                  f"elicited={sum(elicited)} true mistakes={sum(true_elicited)}/{len(profile['mistakes'])} memory refs={len(refs)} errors={len(end['errors'])}")
 
         rules = db.query_one("SELECT COUNT(DISTINCT LOWER(TRIM(rule))) AS n FROM errors WHERE learner_id = ?",
                              (learner_id,))["n"]
@@ -142,12 +161,14 @@ def run_mode(mode: str, profiles: list[dict], n_sessions: int, n_turns: int, jud
 def summarise(mode: str, res: dict) -> dict:
     later = [s for s in res["sessions"] if s["session"] > 1]          # session 1 has no memory yet
     targets = sum(s["n_targets"] for s in later)
+    true_judged = sum(s["n_true"] for s in later)
     mem = [ms for s in res["sessions"] for ms in s["memory_ms"]]
     llm_ms = [ms for s in res["sessions"] for ms in s["llm_ms"]]
     frag = res["fragmentation"]
     true_n = sum(f["true_mistakes"] for f in frag)
     return {
         "mode": mode,
+        "true_mistake_elicitation": (sum(s["true_elicited"] for s in later) / true_judged) if true_judged else None,
         "target_elicitation": (sum(s["elicited"] for s in later) / targets) if targets else None,
         "targets_per_session": targets / len(later) if later else 0,
         "memory_refs_per_session": statistics.mean(s["memory_refs"] for s in later) if later else 0,
@@ -187,14 +208,17 @@ def main() -> None:
         table.append(summarise(mode, results[mode]))
 
     print("\nRESULTS (sessions 2+ for the judge metrics)")
-    print(f"{'mode':<7} {'elicited':>9} {'targets':>8} {'mem refs':>9} {'invented':>9} "
+    print(f"{'mode':<7} {'true mist.':>10} {'elicited':>9} {'targets':>8} {'mem refs':>9} {'invented':>9} "
           f"{'rules/true':>11} {'concepts/true':>14} {'mem ms':>7} {'llm ms':>7}")
     for r in table:
         el = "-" if r["target_elicitation"] is None else f"{r['target_elicitation']:.0%}"
-        print(f"{r['mode']:<7} {el:>9} {r['targets_per_session']:>8.1f} {r['memory_refs_per_session']:>9.2f} "
+        tm = "-" if r["true_mistake_elicitation"] is None else f"{r['true_mistake_elicitation']:.0%}"
+        print(f"{r['mode']:<7} {tm:>10} {el:>9} {r['targets_per_session']:>8.1f} {r['memory_refs_per_session']:>9.2f} "
               f"{r['invented_per_session']:>9.2f} {r['rule_texts_per_true_mistake']:>11.2f} "
               f"{r['concepts_per_true_mistake']:>14.2f} {r['memory_ms_mean']:>7.0f} {r['llm_ms_mean']:>7.0f}")
-    print("\nrules/true and concepts/true: how many groups each real recurring mistake was split into (1.00 = perfect).")
+    print("\ntrue mist.: share of each learner's real recurring mistakes the conversation made them use "
+          "(same list in every mode, so the modes are comparable). elicited: the planner's own targets.")
+    print("rules/true and concepts/true: how many groups each real recurring mistake was split into (1.00 = perfect).")
 
     out = EVAL_DIR / "results" / f"simulate_{time.strftime('%Y%m%d_%H%M%S')}.json"
     out.parent.mkdir(exist_ok=True)
