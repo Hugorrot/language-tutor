@@ -133,6 +133,10 @@ None of the lines uses *con mia amica*, the example in `prompts/error_extraction
 - **Shared session 1:** nothing is remembered in session 1, so it cannot depend on the memory mode. It is
   run once per learner and copied (SQLite and Chroma) to every mode. In the runs of 1 December each mode
   had its own session 1, so a mode could start with more recorded mistakes than another by chance.
+- **One day between sessions:** flashcards come due in real time (10 minutes after a first *Good*), and the
+  modes run one after the other. In a live pilot the planner had 6 due cards for Ana in `vector` (run
+  last) and none in `sql`, from the same session 1. Now the learner's history moves one day into the past
+  after every session, so a mode's place in the queue does not matter (for runs shorter than a day).
 - **Scripted session 1:** in a pilot of 8 live sessions the simulated learners made none of their mistakes,
   because the structures hardly came up, so there was nothing to remember. In session 1 they now say fixed
   lines that contain every mistake. The mistakes are therefore known without a judge; whether the app
@@ -157,10 +161,7 @@ None of the lines uses *con mia amica*, the example in `prompts/error_extraction
 
 - Simulated learners do not learn, so we measure whether the tutor *practises* the right things, not
   whether a real learner improves. A few real sessions are the sanity check.
-- **Not fair yet: the clock.** Flashcards come due in real time (10 minutes after a first *Good*), and the
-  modes run one after the other, so the later ones can start with more due cards. In a live pilot the
-  planner had 6 due cards for Ana in `vector` (run last) and none in `sql`, from the same session 1.
-  Do not compare modes in the report before this is fixed.
+- The simulated learner comes back every day and reviews every due card. Real learners skip days.
 - The LLM judge can be wrong; part of experiment 5 measures how much it agrees with humans.
 - The pair and retrieval datasets are small and written by us; report them as such.
 - Run every experiment with one fixed model (e.g. `gpt-6-luna` on OpenAI). `openrouter/free` can route
