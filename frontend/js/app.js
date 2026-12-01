@@ -53,17 +53,19 @@ export async function updateProfile(changes) {
 export const setExplanationLanguage = (language) => updateProfile({ explanation_language: language });
 
 export async function loadLearner() {
-  const id = getLearnerId();
-  if (!id) return null;
-  try {
-    learner = await api.getLearner(id);
-    const chosen = storage.getItem(languageKey());
-    if (chosen && learner.supported_languages.includes(chosen)) learner.target_language = chosen;
-  } catch (e) {
-    // The database was reset: start again with onboarding.
-    if (e.status === 404) storage.removeItem(learnerKey);
+  // Browser storage is tied to the exact origin. The account's profiles live in
+  // the database and can be restored after a new browser, host, or server restart.
+  const { learners } = await api.listLearners();
+  const selected = learners.find((item) => item.learner_id === getLearnerId()) || learners[0];
+  if (!selected) {
     learner = null;
+    storage.removeItem(learnerKey);
+    return null;
   }
+  storage.setItem(learnerKey, selected.learner_id);
+  learner = await api.getLearner(selected.learner_id);
+  const chosen = storage.getItem(languageKey());
+  if (chosen && learner.supported_languages.includes(chosen)) learner.target_language = chosen;
   return learner;
 }
 
@@ -192,7 +194,10 @@ function initOnboarding() {
 
 async function boot() {
   setUiLanguage(browserLanguage());
-  if (!(await initializeAuth())) return;
+  if (!(await initializeAuth())) {
+    $("app-loading").classList.add("hidden");
+    return;
+  }
   await loadLearner();
   // Before a profile exists the interface uses the browser's language
   setUiLanguage(learner ? getInterfaceLanguage() : browserLanguage());
@@ -203,13 +208,14 @@ async function boot() {
   window.addEventListener("hashchange", route);
   route();
   refreshDueBadge();
+  $("app-loading").classList.add("hidden");
 }
 
 boot().catch((error) => {
   document.body.classList.add("onboarding-mode");
   document.querySelector("main").classList.add("hidden");
   document.getElementById("onboarding").classList.add("hidden");
-  document.getElementById("auth-gate").classList.remove("hidden");
-  document.getElementById("auth-form").classList.add("hidden");
-  document.getElementById("auth-status").textContent = error.message;
+  $("app-loading-spinner").classList.add("hidden");
+  $("app-loading-status").textContent = error.message;
+  $("app-loading-retry").classList.remove("hidden");
 });

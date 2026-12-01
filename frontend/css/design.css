@@ -380,6 +380,11 @@ select[hidden] { display: none !important; }
 
 /* Home: greeting and three shortcuts */
 .auth-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+#app-loading { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: var(--bg, #040908); }
+.app-loading-content { display: grid; justify-items: center; gap: 18px; max-width: 440px; text-align: center; color: var(--ink); }
+.app-loading-spinner { width: 48px; height: 48px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: app-spin .8s linear infinite; }
+@keyframes app-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .app-loading-spinner { animation-duration: 2s; } }
 #auth-gate .panel { padding: 32px; }
 #auth-gate .title { font-size: clamp(36px, 6vw, 58px); overflow-wrap: anywhere; }
 #auth-status { color: var(--muted); min-height: 1.5em; }

@@ -605,6 +605,15 @@ const AUTH_STRINGS = {
   Portuguese: { auth_title: "Entre no Yapper.", auth_intro: "Suas conversas e seu progresso pertencem à sua conta.", auth_email: "E-mail", auth_password: "Senha", auth_signin: "Entrar", auth_signup: "Criar conta", auth_signout: "Sair", auth_check_email: "Confirme sua conta por e-mail e depois entre." },
 };
 for (const [language, strings] of Object.entries(AUTH_STRINGS)) Object.assign(PLACEMENT[language], strings);
+const STARTUP_STRINGS = {
+  English: { loading_account: "Loading your learning space…", retry: "Try again" },
+  Italian: { loading_account: "Caricamento dei tuoi progressi…", retry: "Riprova" },
+  Spanish: { loading_account: "Cargando tu progreso…", retry: "Reintentar" },
+  French: { loading_account: "Chargement de votre progression…", retry: "Réessayer" },
+  German: { loading_account: "Dein Lernfortschritt wird geladen…", retry: "Erneut versuchen" },
+  Portuguese: { loading_account: "Carregando seu progresso…", retry: "Tentar novamente" },
+};
+for (const [language, strings] of Object.entries(STARTUP_STRINGS)) Object.assign(PLACEMENT[language], strings);
 
 export const getUiLanguage = () => ui;
 export const getLocale = () => CODES[ui];
