@@ -1,0 +1,106 @@
+$ eval/eval_concepts.py
+
+pairs=73  same=35  different=38  embedding model=text-embedding-3-small
+
+BASELINE exact rule text      precision=0.00 recall=0.00 F1=0.00
+
+== representation 'rule'   mean similarity: same=0.60  different=0.38  hard different=0.46
+   threshold 0.30: precision=0.57 recall=1.00 F1=0.73
+   threshold 0.35: precision=0.60 recall=1.00 F1=0.75
+   threshold 0.40: precision=0.64 recall=0.97 F1=0.77
+   threshold 0.45: precision=0.69 recall=0.97 F1=0.81
+   threshold 0.50: precision=0.86 recall=0.86 F1=0.86
+   threshold 0.55: precision=0.83 recall=0.57 F1=0.68
+   threshold 0.60: precision=0.85 recall=0.49 F1=0.62
+   threshold 0.65: precision=1.00 recall=0.31 F1=0.48
+   threshold 0.70: precision=1.00 recall=0.23 F1=0.37
+   threshold 0.75: precision=1.00 recall=0.11 F1=0.21
+   threshold 0.80: precision=1.00 recall=0.03 F1=0.06
+   threshold 0.85: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.90: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.95: precision=0.00 recall=0.00 F1=0.00
+   best: threshold 0.50  F1=0.86  (chosen and scored on the same pairs)
+   held-out (2-fold, thresholds chosen [0.5, 0.5]): precision=0.86 recall=0.86 F1=0.86
+
+   wrong (same concept, reworded, sim=0.49): 'Adjectives agree in gender with the noun' vs "The adjective must be feminine to match 'macchina'"
+   wrong (same concept, reworded, sim=0.36): "The adjective must be feminine to match 'macchina'" vs 'Adjectives agree in number with the noun'
+   wrong (same concept, reworded, sim=0.50): "Use 'una' before feminine nouns" vs "'Mano' is feminine even though it ends in -o"
+   wrong (same concept, reworded, sim=0.50): "'Molto' agrees with the noun when it means 'many'" vs "'Gente' is feminine singular: molta gente"
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.65): 'Possessives take an article in Italian' vs 'No article before a singular family member with a possessive'
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.55): "Missing article before the possessive 'tuo'" vs 'Singular relatives with a possessive do not take the article'
+
+== representation 'pair'   mean similarity: same=0.51  different=0.40  hard different=0.44
+   threshold 0.30: precision=0.54 recall=1.00 F1=0.70
+   threshold 0.35: precision=0.56 recall=1.00 F1=0.72
+   threshold 0.40: precision=0.72 recall=0.94 F1=0.81
+   threshold 0.45: precision=0.65 recall=0.69 F1=0.67
+   threshold 0.50: precision=0.65 recall=0.49 F1=0.56
+   threshold 0.55: precision=0.70 recall=0.20 F1=0.31
+   threshold 0.60: precision=0.57 recall=0.11 F1=0.19
+   threshold 0.65: precision=1.00 recall=0.09 F1=0.16
+   threshold 0.70: precision=1.00 recall=0.06 F1=0.11
+   threshold 0.75: precision=1.00 recall=0.06 F1=0.11
+   threshold 0.80: precision=1.00 recall=0.06 F1=0.11
+   threshold 0.85: precision=1.00 recall=0.06 F1=0.11
+   threshold 0.90: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.95: precision=0.00 recall=0.00 F1=0.00
+   best: threshold 0.40  F1=0.81  (chosen and scored on the same pairs)
+   held-out (2-fold, thresholds chosen [0.4, 0.4]): precision=0.72 recall=0.94 F1=0.81
+
+   wrong (same concept, reworded, sim=0.37): "In Italian the possessive needs 'il/la' in front of it" vs "Missing article before the possessive 'tuo'"
+   wrong (same concept, reworded, sim=0.36): "Use 'una' before feminine nouns" vs "'Mano' is feminine even though it ends in -o"
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.54): 'Possessives take an article in Italian' vs 'No article before a singular family member with a possessive'
+   wrong (hard negative: auxiliary vs participle agreement, sim=0.54): 'Verbs of motion like andare use essere in the passato prossimo' vs 'With essere the past participle agrees with the subject'
+   wrong (hard negative: auxiliary vs participle agreement, sim=0.65): 'Use the auxiliary essere with arrivare' vs 'The participle must be plural when the subject is plural'
+   wrong (hard negative: auxiliary vs participle agreement, sim=0.49): 'Tornare forms the passato prossimo with essere' vs 'Past participle agreement in gender and number with essere'
+
+== representation 'full'   mean similarity: same=0.60  different=0.42  hard different=0.49
+   threshold 0.30: precision=0.51 recall=1.00 F1=0.67
+   threshold 0.35: precision=0.56 recall=1.00 F1=0.71
+   threshold 0.40: precision=0.61 recall=1.00 F1=0.76
+   threshold 0.45: precision=0.71 recall=0.97 F1=0.82
+   threshold 0.50: precision=0.76 recall=0.89 F1=0.82
+   threshold 0.55: precision=0.81 recall=0.63 F1=0.71
+   threshold 0.60: precision=0.89 recall=0.49 F1=0.63
+   threshold 0.65: precision=0.87 recall=0.37 F1=0.52
+   threshold 0.70: precision=1.00 recall=0.09 F1=0.16
+   threshold 0.75: precision=1.00 recall=0.03 F1=0.06
+   threshold 0.80: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.85: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.90: precision=0.00 recall=0.00 F1=0.00
+   threshold 0.95: precision=0.00 recall=0.00 F1=0.00
+   best: threshold 0.45  F1=0.82  (chosen and scored on the same pairs)
+   held-out (2-fold, thresholds chosen [0.5, 0.45]): precision=0.70 recall=0.91 F1=0.79
+
+   wrong (same concept, reworded, sim=0.41): "The adjective must be feminine to match 'macchina'" vs 'Adjectives agree in number with the noun'
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.69): 'Possessives take an article in Italian' vs 'No article before a singular family member with a possessive'
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.48): 'Use the definite article before possessive adjectives' vs 'Drop the article with singular family nouns like fratello, sorella, madre'
+   wrong (hard negative: possessive: article needed vs not needed, sim=0.53): "Missing article before the possessive 'tuo'" vs 'Singular relatives with a possessive do not take the article'
+   wrong (hard negative: auxiliary vs participle agreement, sim=0.66): 'Verbs of motion like andare use essere in the passato prossimo' vs 'With essere the past participle agrees with the subject'
+   wrong (hard negative: auxiliary vs participle agreement, sim=0.51): 'Use the auxiliary essere with arrivare' vs 'The participle must be plural when the subject is plural'
+
+== 'full' + LLM for the doubtful band  (model=gpt-6-luna)
+   LLM alone on the 62 pairs in 0.35-0.75: precision=0.88 recall=0.88 F1=0.88
+   band 0.35-0.75: precision=0.89 recall=0.89 F1=0.89  LLM calls=62
+   band 0.40-0.60: precision=0.86 recall=0.89 F1=0.87  LLM calls=38
+   band 0.40-0.65: precision=0.86 recall=0.89 F1=0.87  LLM calls=42
+   band 0.45-0.60: precision=0.89 recall=0.89 F1=0.89  LLM calls=29
+   band 0.45-0.65: precision=0.89 recall=0.89 F1=0.89  LLM calls=33  <- config
+   band 0.45-0.70: precision=0.91 recall=0.89 F1=0.90  LLM calls=45
+   band 0.50-0.65: precision=0.94 recall=0.83 F1=0.88  LLM calls=26
+   wrong at config (same concept, reworded, sim=0.41): "The adjective must be feminine to match 'macchina'" vs 'Adjectives agree in number with the noun'
+   wrong at config (same concept, reworded, sim=0.49): "Use 'una' before feminine nouns" vs "'Mano' is feminine even though it ends in -o"
+   wrong at config (same concept, reworded, sim=0.58): "'Mano' is feminine even though it ends in -o" vs "'Problema' is masculine: il problema"
+   wrong at config (same concept, reworded, sim=0.52): "Use 'a' with cities" vs "Use 'in' with countries"
+   wrong at config (hard negative: possessive: article needed vs not needed, sim=0.69): 'Possessives take an article in Italian' vs 'No article before a singular family member with a possessive'
+   wrong at config (hard negative: possessive: article needed vs not needed, sim=0.48): 'Use the definite article before possessive adjectives' vs 'Drop the article with singular family nouns like fratello, sorella, madre'
+   wrong at config (hard negative: auxiliary vs participle agreement, sim=0.66): 'Verbs of motion like andare use essere in the passato prossimo' vs 'With essere the past participle agrees with the subject'
+   wrong at config (hard negative: quantity agreement vs adjective agreement, sim=0.48): "'Molto' agrees with the noun when it means 'many'" vs 'Adjectives agree in number with the noun'
+   held-out (2-fold, bands chosen [(0.35, 0.75), (0.45, 0.6)]): precision=0.86 recall=0.89 F1=0.87
+
+SUMMARY
+   baseline (exact text)   F1=0.00
+   rule   best threshold=0.50  F1=0.86  held-out F1=0.86
+   pair   best threshold=0.40  F1=0.81  held-out F1=0.81
+   full   best threshold=0.45  F1=0.82  held-out F1=0.79
+   full   + LLM band 0.45-0.65 (config)  precision=0.89 recall=0.89 F1=0.89  LLM calls on 33/73 pairs  held-out F1=0.87

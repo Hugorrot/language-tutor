@@ -1,0 +1,3 @@
+$ eval/eval_latency.py
+
+No timed turns yet. Have a few voice conversations first.
