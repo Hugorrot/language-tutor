@@ -382,8 +382,9 @@ def _finish_session(body: SessionEnd):
     summary = session["summary"] if session["summary"] is not None else session_summary(transcript, lang, expl)
     db.execute("UPDATE sessions SET summary = ? WHERE id = ?", (summary, session["id"]))
 
-    # 5. Fixed mistakes: a targeted concept that did not come back is marked fixed, but only
-    #    if the session was long enough and, for single-word targets, the learner used the word.
+    # 5. Fixed mistakes: a targeted concept that did not come back counts as one clean session, but
+    #    only if the session was long enough and, for single-word targets, the learner used the word.
+    #    It is marked fixed after config.FIXED_AFTER_CLEAN_SESSIONS clean sessions (memory/concepts.py).
     learner_turns = [m["text"].lower() for m in db.get_messages(session["id"]) if m["role"] == "user"]
     if config.MEMORY_MODE == "vector" and len(learner_turns) >= config.MIN_TURNS_FOR_FIXED:
         targeted = set(json.loads(session.get("target_concepts") or "[]"))

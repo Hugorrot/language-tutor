@@ -136,9 +136,15 @@ def refresh_cards(learner_id: int, concept_ids: set[int], due_iso: str) -> int:
 
 
 def update_fixed(learner_id: int, targeted: set[int], new_concepts: set[int], practised: set[int]) -> None:
-    """After a session: a targeted concept the learner practised without repeating the mistake
-    becomes fixed; a concept that came back is open again."""
+    """After a session: a targeted concept the learner practised without repeating the mistake gets
+    one more "clean" session; it becomes fixed after config.FIXED_AFTER_CLEAN_SESSIONS of them, so one
+    conversation where the structure simply did not come up is not enough. A concept that comes back
+    is open again and its count restarts."""
     for cid in (targeted & practised) - new_concepts:
-        db.execute("UPDATE errors SET fixed = 1 WHERE learner_id = ? AND concept_id = ?", (learner_id, cid))
+        db.execute("""UPDATE errors SET clean_sessions = clean_sessions + 1,
+                      fixed = CASE WHEN clean_sessions + 1 >= ? THEN 1 ELSE 0 END
+                      WHERE learner_id = ? AND concept_id = ?""",
+                   (config.FIXED_AFTER_CLEAN_SESSIONS, learner_id, cid))
     for cid in new_concepts:
-        db.execute("UPDATE errors SET fixed = 0 WHERE learner_id = ? AND concept_id = ?", (learner_id, cid))
+        db.execute("UPDATE errors SET fixed = 0, clean_sessions = 0 WHERE learner_id = ? AND concept_id = ?",
+                   (learner_id, cid))
