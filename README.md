@@ -8,7 +8,7 @@ reviewed inside the app, and reuses them in the next conversation.
 - **AI:** one OpenAI API key (GPT Luna for text, OpenAI speech-to-text, TTS and embeddings)
 - **Memory:** SQLite for all data + a local vector DB (Chroma, `backend/data/chroma/`) so the tutor can
   find *similar* past mistakes and conversations, not only identical ones
-- **Primary target language:** Italian (others work through settings)
+- **Target languages:** Italian, Spanish, French, English, German, Portuguese (chosen at onboarding); built and evaluated with Italian
 
 The full project plan lives in the shared doc "AI Frontiers – Voice Language Tutor: Project Overview".
 
