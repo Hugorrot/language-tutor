@@ -1,0 +1,15 @@
+Experiment 1, two prompt versions (issue #20), live, 2 December 2026, gpt-6-luna, 101 sentences
+
+--- app prompt (backend/prompts/error_extraction.md)
+model=gpt-6-luna  prompt=app  n=101  TP=79 FP=1 FN=6
+precision=0.988  recall=0.929  F1=0.958
+malformed_items=0
+
+--- minimal prompt (eval/prompts/error_extraction_minimal.md)
+model=gpt-6-luna  prompt=error_extraction_minimal.md  n=101  TP=84 FP=0 FN=1
+precision=1.000  recall=0.988  F1=0.994
+malformed_items=0
+
+--- length of the predicted 'original' spans (second live run of both prompts)
+app: predicted spans=79 mean words=2.2 near-whole-sentence=2  | gold mean words=2.1
+minimal: predicted spans=84 mean words=2.8 near-whole-sentence=12  | gold mean words=2.1
