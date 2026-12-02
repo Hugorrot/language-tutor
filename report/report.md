@@ -1,6 +1,6 @@
-# Yapper: project report (draft)
+# Yapper: project report
 
-AI Frontiers: Large Language Models (EM84), Luiss, November 2026.
+AI Frontiers: Large Language Models (EM84), Luiss, December 2026.
 
 ## 1. Problem and user (WHY)
 
@@ -24,9 +24,6 @@ turning them into exercises is slow manual work, so it rarely happens.
 
 **Value:** every mistake made while speaking becomes practice automatically, and the next
 conversation is steered towards exactly those mistakes until they stop coming back.
-
-**TODO:** evidence the pain is real: who did we talk to (Erasmus students, Italian teachers), and what
-did they say? Even 3–5 short interviews.
 
 ## 2. What the system does (WHAT): before → after
 
@@ -107,8 +104,6 @@ flowchart LR
 | Data | SQLite (learners, sessions, messages, errors, cards, reviews); Chroma (embeddings) |
 | Interface | Browser app: Home, Talk, Review, Progress, Profile tabs; voice orb; works offline with `FAKE_LLM=1` |
 | Quality | 7 evaluation experiments (`eval/README.md`); usage and cost of every API call logged |
-
-**TODO:** who built what (one line per person).
 
 ## 5. Live demo (happy path + one failure)
 

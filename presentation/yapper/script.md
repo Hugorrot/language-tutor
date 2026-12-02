@@ -8,13 +8,15 @@
 - The times in square brackets are cumulative, at 140 words a minute (a calm pace). If you are behind halfway through, shorten slides 4 and 12, not the demo.
 - The split between speakers is only a suggestion. Change speaker on a slide's title, not in the middle of it.
 
-| Part | Slides | Suggested speaker |
+| Part | Slides | Speaker · time |
 |---|---|---|
-| Introduction: problem, user, related work | 1–4 | Speaker 1 · about 2:25 |
-| Method: pipeline, architecture, memory | 5–7 | Speaker 2 · about 2:10 |
-| Results on the memory: Tom, ablation, grouping | 8–10 | Speaker 3 · about 2:10 |
-| Other results and next steps: steps, cards, speed and safety, real voice, what next | 11–15 | Speaker 4 · about 2:30 |
-| Closing and live demo | 16 | Speaker 5 at the computer, one speaker commenting · about 2:45 |
+| The problem: cover, problem, user | 1–3 | Speaker 1 · about 1:35 |
+| Context and design: related work, pipeline, architecture | 4–6 | Speaker 2 · about 2:10 |
+| The memory: how it works, and Tom's example | 7–8 | Speaker 3 · about 1:35 |
+| The numbers: ablation, grouping, each step against its baseline | 9–11 | Speaker 4 · about 1:45 |
+| Limits and next steps: cards, speed and safety, real voice, what next, closing | 12–16 | Speaker 5 · about 2:25 |
+
+The live demo comes after the closing line of slide 16 and is not a part of its own: Speaker 1, who has the shortest part, drives the app, and Speaker 5 comments.
 
 ---
 
@@ -160,7 +162,7 @@ Talk, find the mistakes, group them, make cards, plan the next talk. Then again.
 
 That's the end of our presentation: grazie! Now let's see it live. *(Switch to the app.)*
 
-*(About two minutes. Stick to the script. Speaker 5 drives, Speaker 2 comments.)*
+*(About two minutes. Stick to the script. Speaker 1 drives, Speaker 5 comments.)*
 
 - *(New profile: open the learning preferences, show the six languages, pick Italian with explanations in English.)* We tested it in Italian, so that's what we'll show; the explanations are in English.
 - *(Scenario "your weekend". Say four turns with "con mia amica" and "ho andato".)* Notice the reply: the tutor doesn't stop you, it repeats the sentence correctly. That's the recast.
