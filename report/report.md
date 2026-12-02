@@ -141,16 +141,23 @@ All numbers above: live run of 1 December 2026, `gpt-6-luna` (tutor, errors, car
 (precision 1.00), and the small model found more of the annotated mistakes than the larger one (recall
 0.94 vs 0.89), so the larger model is not worth its price for this step.
 
-**Experiment 1, two prompt versions.** We compared the app's prompt with a minimal one (same task and
-output format, without the rules "only clear errors", "merge repeats", "smallest span" and without the
-example), both with `gpt-6-luna` on 2 December. App prompt: P 0.99 / R 0.93 / F1 0.96 (the same prompt
-gave F1 0.97 the day before, so one run varies by about 0.01). Minimal prompt: P 1.00 / R 0.99 / F1 0.99.
-The minimal prompt looks better, but part of it comes from the metric: a prediction counts as found when
-its span overlaps the annotated one, and the minimal prompt returns longer spans (2.8 words on average,
-12 that cover almost the whole sentence, vs 2.2 words and 2 for the app prompt; the annotations have
-2.1). The app prompt's short spans match the annotations, and the span is what the card and the
-"same mistake" grouping are built on, so we kept it. Both prompts invented no mistakes on the 20
-correct sentences. A stricter metric (exact span match) would be the next step. Raw output:
+**Experiment 1, two prompt versions.** We compared the app's prompt with a minimal one: same task and
+output format, without the rules ("only clear errors", "merge repeats", "smallest span") and without the
+example. `gpt-6-luna`, 3 runs of the 101 sentences per prompt. Before the runs we fixed a second,
+stricter metric next to the main one, computed on the same answers: a mistake only counts as found if
+the predicted span is at most 2 words longer than the annotated one. The main metric accepts any
+overlap, so a span covering the whole sentence also counts.
+
+| Prompt | F1, overlap (main) | F1, strict | Span length (words) |
+|---|---|---|---|
+| app | **0.96** (same in all 3 runs) | **0.95** | 2.1 |
+| minimal | **0.98** (0.98–0.99) | **0.84** (0.83–0.85) | 2.9 |
+
+The annotated spans are 2.1 words long on average.
+
+With the main metric the minimal prompt finds slightly more mistakes (+0.02). It does so by pointing at
+longer spans, and with the strict metric it loses 0.11, while the app prompt loses only 0.01. The span
+is what the card and the "same mistake" grouping are built on, so we keep the app prompt. False positives with the main metric: 0 per run for the app prompt, 0–1 for the minimal one. Raw output:
 `eval/results/errors_prompts_20261202.txt`.
 
 **Experiment 4 (honest negative result).** Three simulated learners, 4 sessions each, 6 turns per session;
