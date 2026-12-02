@@ -89,8 +89,9 @@ def call_llm_json(messages: list[dict], model: str | None = None) -> dict:
     return {}
 
 
-def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = None) -> str:
-    """Speech to text."""
+def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = None,
+               prompt: str | None = None) -> str:
+    """Speech to text. prompt: context for the transcription model (see voice/asr.py)."""
     selected = current_provider.get()
     if config.FAKE_LLM and not selected:
         text = fake_llm.transcribe()
@@ -103,6 +104,8 @@ def transcribe(audio_bytes: bytes, filename: str, language_code: str | None = No
     kwargs = {"model": model, "file": (filename, audio_bytes)}
     if language_code:
         kwargs["language"] = language_code
+    if prompt:
+        kwargs["prompt"] = prompt
     resp = (chat_client() if router else client()).audio.transcriptions.create(**kwargs)
     usage = getattr(resp, "usage", None)    # token usage is reported by the gpt-4o-*-transcribe models
     _record("asr", model, getattr(usage, "input_tokens", 0) or 0,
