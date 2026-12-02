@@ -129,29 +129,64 @@ without memory (which has no planner targets) is still measured.
 | 1 | Does it find the learner's mistakes? | P / R / F1 on 101 annotated sentences (20 correct) | larger model (`gpt-6-sol`) | **P 1.00 / R 0.94 / F1 0.97** (`gpt-6-luna`) | P 1.00 / R 0.89 / F1 0.94 |
 | 2 | Does it recognise the same mistake reworded? | pair P / R / F1, **held-out** (threshold chosen on the other half) | identical rule text | **held-out F1 0.87** (two thresholds + LLM; P 0.86 / R 0.89; LLM on 33 of 73 pairs) | F1 0.00 (identical text); one threshold only: held-out F1 0.79 |
 | 3 | Does it bring back the right memory? | Recall@3 (standard), MRR, false-memory rate | last 3 things said | **Recall@3 0.85, MRR 0.93**; at the 0.50 threshold the tutor gets a relevant memory for 61% of queries, false-memory rate 0% | Recall@3 0.17, MRR 0.17 |
-| 4 | Does memory make the tutor better? | true-mistake elicitation (same mistakes in every mode), invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | vector: **9%** of true mistakes elicited; planner targets 67%; 0.33 memory references per session, 0.11 invented | none: 9%; sql: **24%**, planner targets 100%, 0.33 references, 0.11 invented |
-| 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | 50 cards, human (Matteo) means: **correct 2.88, useful 2.60, right level 2.92**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; human–judge kappa 0.19 / −0.04 / 0.00 (exact agreement 72% / 62% / 92%), so the judge cannot replace the human scores | one human scorer, so the cards were compared with the LLM judge instead of a second person |
+| 4 | Does memory make the tutor better? | true-mistake elicitation (same mistakes in every mode), invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | vector: **68%** of true mistakes elicited (5 repeats, 45 judged sessions per mode); 3.0 targets per session, 93% of them elicited; 0.93 memory references per session, 0.09 invented | none: **4%**; sql: **72%**, 5.7 targets, 88% elicited, 1.29 references, 0.22 invented. Memory vs none: +64 points [+54, +74]; vector vs sql: −3 [−11, +4], no clear difference |
+| 5 | Are the cards good? | human rubric 1–3, agreement (exact %, kappa) | agreement between two humans | 50 cards, two human scorers (Matteo / Orfeo): **correct 2.88 / 2.96, useful 2.60 / 2.86, right level 2.92 / 2.86**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; judge vs each human: exact agreement 66–72% / 62–84% / 86–92% | human vs human: exact agreement **88% / 66% / 78%**; kappa near 0 for every pair, because almost all scores are 3 (see below) |
 | 6 | Is it fast enough to talk? (needs real voice sessions first) | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
 | 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks) + T6 level up + A3 persistent injection; turns and cost per case | — | **12/12** (first run 10/12: two checks were wrong, see below) | |
 
 All numbers above: live run of 1 December 2026, `gpt-6-luna` (tutor, errors, cards), `gpt-6-sol`
 (baseline and judge), `text-embedding-3-small` (memory). Raw output in `eval/results/run_20261201_1643/`.
+Experiment 4 is from 2 December (same models, after the fixes described below); experiment 5's second
+scorer and the prompt comparison of experiment 1 are also from 2 December.
 
 **Experiment 1.** No false positives: on the 20 correct sentences the tutor invented no mistakes
 (precision 1.00), and the small model found more of the annotated mistakes than the larger one (recall
 0.94 vs 0.89), so the larger model is not worth its price for this step.
 
-**Experiment 4 (honest negative result).** Three simulated learners, 4 sessions each, 6 turns per session;
-sessions 2–4 are judged (9 sessions and about 33 learner-mistake checks per mode). The vector memory did
-**not** make the tutor bring back the learners' real mistakes more often than the simple SQL memory
-(9% vs 24%), and it equalled no memory (9%). The difference is a handful of cases (3 vs 8 out of ~33),
-so the sample is too small to conclude much either way; what it does show is that, in this setting, the
-extra machinery is not yet paying off in the conversation itself, while it does pay off where it was
-measured directly (grouping reworded mistakes, experiment 2; finding the right memory, experiment 3).
-Next step: more simulated learners and sessions, and steering the tutor harder towards the targets.
-The first computation of this table had a parsing bug (the judge does not always copy the labels
-exactly, so true mistakes were counted as planner targets, e.g. 133%); the numbers above were recomputed
-from the saved judge answers with `python eval/simulate.py --rescore <file>`, without new API calls.
+**Experiment 1, two prompt versions.** We compared the app's prompt with a minimal one: same task and
+output format, without the rules ("only clear errors", "merge repeats", "smallest span") and without the
+example. `gpt-6-luna`, 3 runs of the 101 sentences per prompt. Before the runs we fixed a second,
+stricter metric next to the main one, computed on the same answers: a mistake only counts as found if
+the predicted span is at most 2 words longer than the annotated one. The main metric accepts any
+overlap, so a span covering the whole sentence also counts.
+
+| Prompt | F1, overlap (main) | F1, strict | Span length (words) |
+|---|---|---|---|
+| app | **0.96** (same in all 3 runs) | **0.95** | 2.1 |
+| minimal | **0.98** (0.98–0.99) | **0.84** (0.83–0.85) | 2.9 |
+
+The annotated spans are 2.1 words long on average.
+
+With the main metric the minimal prompt finds slightly more mistakes (+0.02). It does so by pointing at
+longer spans, and with the strict metric it loses 0.11, while the app prompt loses only 0.01. The span
+is what the card and the "same mistake" grouping are built on, so we keep the app prompt. False positives with the main metric: 0 per run for the app prompt, 0–1 for the minimal one. Raw output:
+`eval/results/errors_prompts_20261202.txt`.
+
+**Experiment 4: memory brings the learner's mistakes back.** Three simulated learners, 4 sessions of 6
+turns each, the whole experiment repeated 5 times (45 judged sessions and about 160 learner-mistake
+checks per mode; run of 2 December, `eval/results/simulate_20261202_115737.json`). Without memory the
+conversation made the learners use their own recurring mistakes in **4%** of the checks; with memory,
+**72%** (SQL) and **68%** (vector). The difference with no memory is large and clear (+64 points, 95%
+bootstrap interval [+54, +74] over repeat × learner). Between the two memories there is **no clear
+difference** (−3 points, [−11, +4]), but the vector memory gets there with about half the targets per
+session (3.0 vs 5.7, because reworded versions of one mistake are one target), reaches more of them
+(93% vs 88%) and invents fewer memories (0.09 vs 0.22 per session; 10% vs 17% of its references).
+
+*How we got here (the eval decides, twice).* The first run (1 December) said the opposite: vector 9%,
+SQL 24%, no memory 9%. Reading the transcripts showed that it measured the simulator, not the memory:
+- the simulated learners spoke almost perfect Italian (one made none of her mistakes in 4 sessions), so
+  there was often nothing to remember, and each mode had its own session 1, so one mode could start with
+  twice the recorded mistakes of another by chance;
+- flashcards come due in real time and the modes ran one after the other, so the last mode started with
+  more due cards;
+- the planner passed the tutor bare words taken from the card answers ("andare", "amica") and spelling
+  mistakes (capital letters) as targets for a *spoken* conversation.
+
+We fixed the method (session 1 is now scripted, with every mistake twice, and shared by all modes; one
+simulated day passes after each session; 5 repeats with bootstrap intervals) and the app (targets are
+now the rule behind the mistake, and spelling mistakes are never conversation targets), then reran.
+The scripted session 1 is not a natural conversation. The extractor recorded 94–97% of the mistakes the
+learners made (per mode), so memory almost always had something to work with.
 
 **Experiment 5.** The cards come from the app's own pipeline: the 101 sentences of the error dataset,
 grouped by level into sessions of 4, went through error extraction and card generation
@@ -169,9 +204,21 @@ cards with the same rubric. Both rate the cards as good, but they disagree in an
   relate to it (16 cards scored 2). Because the judge barely varies, kappa is near 0 even where the two
   agree on 92% of the cards (level), so the exact-agreement percentages are the more informative number.
 
+A second person (Orfeo) then scored the same 50 cards without seeing the other scores. The two humans
+agree on 88% of the cards for correctness, 66% for usefulness and 78% for level, but kappa is near 0
+for every pair of scorers (−0.11 to 0.19). This is not disagreement: almost every score is 3 (Orfeo
+gave 3 for correctness to 48 of 50 cards), so agreement by chance is already very high and kappa has
+nothing left to measure. The exact-agreement percentages are the honest number here, and a harder or
+larger card set would be needed for a meaningful kappa. Where it matters, the two humans agree with
+each other and not with the judge: both scored 5 cards below 3 for usefulness, and the judge gave all
+5 the top score. All 5 are cloze cards whose gap is not the learner's mistake (e.g. *Roma è una grande
+___* → *città*, or *Studio italiano ___ mi piace* → *perché*). On correctness, on the other hand, the
+second human missed most of the cloze cards with more than one possible answer that the judge found.
+
 So the judge is useful as an automatic correctness check, but whether a card helps with *this*
 learner's mistake still needs a person. Scores, judge comments and the cards are in
-`eval/cards_rubric_*.xlsx|csv` and `eval/results/cards_20261201.txt`.
+`eval/cards_rubric_*.xlsx|csv` and `eval/results/cards_20261201.txt`; the agreement table is in
+`eval/results/cards_agreement_20261202.txt`.
 
 **Experiment 7.** The first live run passed 10/12. Both failures were the checks, not the tutor: in E1 a
 correct Italian reply ("Sì, oggi a Roma fa davvero caldo...") had no word from the checker's small
@@ -192,6 +239,15 @@ words were merged into one "recurring mistake" (e.g. "Possessives take an articl
 before a singular family member"). We added a second threshold and an LLM check for the doubtful band
 in between: held-out F1 went from **0.79 to 0.87**, with the LLM asked for 33 of 73 pairs instead of
 all of them. Identical rule text, the original behaviour, scores F1 0.00 on reworded mistakes.
+
+**Second language (Spanish, text mode):** two text sessions with Spanish as the target language and
+English for explanations. In session 1, all 5 deliberate errors were detected with correct English
+explanations (muy/mucho, he/ha ido, un/uno, the accent in compré, the anglicism "strawberry"), and
+Review worked as expected. Issues found: the "strawberry" card was reversed (Spanish sentence on the
+front, English word as the answer, instead of a cloze), and "a la parque" produced a card but did not
+appear in the mistakes list. In session 2, the tutor reused topics from session 1 (fruit) but did not
+re-practise earlier errors explicitly; it detected a new error (esta → está) but created no card for
+it, reporting it as already covered. Voice (STT/TTS) was not tested in Spanish.
 
 ## 7. Risks and defences
 
@@ -217,11 +273,11 @@ all of them. Identical rule text, the original behaviour, scores F1 0.00 on rewo
 - Offline rules and evaluation data for the other target languages.
 
 Weak points the evaluation showed, and what we would change:
-- **Memory does not yet change the conversation** (experiment 4): the vector memory brought back the
-  learners' real mistakes no more often than no memory (9%), and less than the simple SQL memory (24%).
-  The tutor also reached fewer of its own targets with it (67% vs 100%), so the first thing to look at
-  is how strongly the prompt steers the conversation towards the targets; then rerun with more
-  simulated learners and sessions, since today's sample is small.
+- **The vector memory is not yet better than the simple one in the conversation** (experiment 4): both
+  bring the learner's mistakes back (68% and 72%, against 4% without memory), with no clear difference
+  between them. The vector memory's advantages show elsewhere (fewer, grouped targets; fewer invented
+  memories; experiments 2 and 3). A harder test would need learners whose mistakes are reworded more
+  over time, and more learners than three.
 - **The tutor often gets no memory at all** (experiment 3): with the threshold that gives zero false
   memories, a relevant memory reaches the tutor for 61% of the queries, and the queries made at session
   start from the scenario find the right memory less often (Recall@3 0.45, against 0.93 for the

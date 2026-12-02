@@ -12,8 +12,20 @@ from data import db
 from memory import concepts, retrieval
 
 
+def _target_text(rule: str | None, target_word: str | None, back: str | None) -> str:
+    """What the tutor is asked to practise: the rule, with the key word as an example.
+    A bare word ("andare", "amica", taken from a card's answer) does not tell the tutor which
+    structure to steer towards, so it is only the fallback for cards without an error."""
+    if rule:
+        return f"{rule} (key word: {target_word})" if target_word else rule
+    return back or ""
+
+
 def plan(learner_id: int, language: str) -> list[dict]:
-    """Up to MAX_PLANNER_TARGETS targets in `language`, most important first: [{"text", "concept_id"}]."""
+    """Up to MAX_PLANNER_TARGETS targets in `language`, most important first: [{"text", "concept_id"}].
+
+    Spelling mistakes (accents, apostrophes, capitals) become cards but never conversation targets:
+    in a spoken conversation the learner cannot practise them (the transcription decides the spelling)."""
     if config.MEMORY_MODE == "none":
         return []
     now = datetime.now(timezone.utc)
@@ -22,27 +34,32 @@ def plan(learner_id: int, language: str) -> list[dict]:
     # 1. Cards the learner failed recently (rated Again in the last 7 days)
     week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
     failed = db.query(
-        """SELECT DISTINCT c.back, e.target_word, e.concept_id FROM reviews r
+        """SELECT DISTINCT c.back, e.rule, e.target_word, e.concept_id FROM reviews r
            JOIN cards c ON c.id = r.card_id
            LEFT JOIN errors e ON e.id = c.error_id
            WHERE c.learner_id = ? AND c.language = ? AND r.rating = 1 AND r.reviewed_at >= ? AND c.deleted = 0
+             AND COALESCE(e.type, '') != 'spelling'
            LIMIT 3""",
         (learner_id, language, week_ago),
     )
-    candidates += [{"text": r["target_word"] or r["back"], "concept_id": r["concept_id"]} for r in failed]
+    candidates += [{"text": _target_text(r["rule"], r["target_word"], r["back"]), "word": r["target_word"],
+                    "concept_id": r["concept_id"]} for r in failed]
 
     # 2. Cards due today
     due = db.query(
-        """SELECT c.back, e.target_word, e.concept_id FROM cards c LEFT JOIN errors e ON e.id = c.error_id
-           WHERE c.learner_id = ? AND c.language = ? AND c.deleted = 0 AND c.due <= ? ORDER BY c.due LIMIT 4""",
+        """SELECT c.back, e.rule, e.target_word, e.concept_id FROM cards c LEFT JOIN errors e ON e.id = c.error_id
+           WHERE c.learner_id = ? AND c.language = ? AND c.deleted = 0 AND c.due <= ?
+             AND COALESCE(e.type, '') != 'spelling'
+           ORDER BY c.due LIMIT 4""",
         (learner_id, language, now.isoformat()),
     )
-    candidates += [{"text": r["target_word"] or r["back"], "concept_id": r["concept_id"]} for r in due]
+    candidates += [{"text": _target_text(r["rule"], r["target_word"], r["back"]), "word": r["target_word"],
+                    "concept_id": r["concept_id"]} for r in due]
 
     # 3. Most frequent mistakes still not fixed. With the vector DB, reworded versions of the same
     #    mistake are counted together; the "sql" baseline groups identical rule text only.
     by = "concept" if config.MEMORY_MODE == "vector" else "rule"
-    for m in concepts.top_mistakes(learner_id, language, limit=2, only_open=True, by=by):
+    for m in concepts.top_mistakes(learner_id, language, limit=2, only_open=True, by=by, skip_spelling=True):
         candidates.append({"text": m["rule"], "concept_id": m["concept_id"]})
 
     if config.MEMORY_MODE == "vector":
@@ -62,36 +79,38 @@ def plan(learner_id: int, language: str) -> list[dict]:
     return unique[: config.MAX_PLANNER_TARGETS]
 
 
-MAX_TARGET_WORDS = 3   # words shown for one mistake
+MAX_TARGET_WORDS = 3   # key words shown for one mistake
 
 
 def _one_per_concept(learner_id: int, candidates: list[dict]) -> list[dict]:
-    """One target per recurring mistake, with its words AND its rule: "avere: Age is said with avere".
+    """With the vector DB: one target per recurring mistake, in the order of its first candidate.
 
-    A card only gives a word ("avere", or "a" for a cloze). Alone it does not tell the tutor what to
-    practise: "avere" comes up in any conversation without the learner ever saying their age."""
+    Its text is the latest wording of the rule with the key words of all its candidate cards
+    ("... (key words: andare, uscire)"), instead of the rule and word of whichever card came first."""
     words: dict[int, list[str]] = {}
     out = []
     for c in candidates:                                # most important first
-        cid, text = c["concept_id"], (c["text"] or "").strip()
+        cid = c["concept_id"]
         if cid is None:
             out.append(c)
             continue
         if cid not in words:
             words[cid] = []
-            out.append({"concept_id": cid})
-        if text and text.lower() not in (w.lower() for w in words[cid]):
-            words[cid].append(text)
+            out.append({"text": c["text"], "concept_id": cid})
+        word = (c.get("word") or "").strip()
+        if word and word.lower() not in (w.lower() for w in words[cid]):
+            words[cid].append(word)
     for target in out:
         cid = target["concept_id"]
         if cid is None:
             continue
-        # The latest wording of the rule, like concepts.top_mistakes
-        rows = db.query("SELECT rule FROM errors WHERE learner_id = ? AND concept_id = ? ORDER BY id DESC",
-                        (learner_id, cid))
-        rules = {r["rule"] for r in rows}
-        only_words = [w for w in words[cid] if w not in rules][:MAX_TARGET_WORDS]   # an open mistake's text is its rule
-        target["text"] = ": ".join(part for part in (", ".join(only_words), rows[0]["rule"] if rows else "") if part)
+        latest = db.query_one(
+            """SELECT rule FROM errors WHERE learner_id = ? AND concept_id = ? AND type != 'spelling'
+               ORDER BY id DESC LIMIT 1""", (learner_id, cid))
+        if latest:
+            shown = words[cid][:MAX_TARGET_WORDS]
+            label = "key words" if len(shown) > 1 else "key word"
+            target["text"] = f"{latest['rule']} ({label}: {', '.join(shown)})" if shown else latest["rule"]
     return out
 
 

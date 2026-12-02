@@ -2,8 +2,14 @@
 
 Two live runs of `eval/simulate.py --repeats 5` (gpt-6-luna tutor and learners, gpt-6-sol judge,
 3 learners × 4 sessions × 6 turns, scripted session 1 shared by all modes, one simulated day between
-sessions). Code: PR #33 (`6da0f50`). The second run adds the planner change from this PR and
-nothing else.
+sessions). Code: PR #33 (`6da0f50`). The second run adds the first version of the planner change
+in PR #35 (`8011e40`, targets like "avere: La edad se expresa con avere.") and nothing else.
+
+**Superseded by the run on `main`.** On 2 December Matteo changed the planner on `main` so that every
+target is the rule with its key word in both sql and vector mode, and reran the ablation
+(`eval/results/simulate_20261202_115737.json`: none 4%, sql 72%, vector 68%; vector − sql −3
+[−11, +4]). That run is the fair comparison and the one the report uses. PR #35 now builds on that
+version, so neither run below measures its final code. They show why the wording matters.
 
 | Run | none | sql | vector | vector − sql (95% interval) | Cost |
 |---|---|---|---|---|---|
@@ -20,10 +26,11 @@ time, and one shown with only a word about 35%. Before the fix, vector showed th
 covered mistakes; after it, for all 117.
 
 **Read with care.**
-- Compare modes within one run, not across days. sql has the same code in both runs but fell from
-  52% to 40%: its targets were used less often on 2 December, so the models behaved differently.
-- The gain comes mostly from how the targets are worded, which the concept grouping makes
-  possible. The sql baseline still shows rules only for its two most frequent mistakes; it was
-  not tested with the same wording.
+- Compare modes within one run, not across runs. sql has the same code in both runs but fell from
+  52% to 40%. Each run writes its own shared session 1, so two runs start from different recorded
+  mistakes and card words; the intervals only cover the variation inside one run.
+- The gain came from how the targets are worded, not from the vector memory itself: in these runs
+  sql showed rules only for its two most frequent mistakes. Once both modes got the rule (the run
+  on `main`), vector and sql were on par.
 - It measures whether the tutor brings back known mistakes, not whether the learner improves.
   Three simulated learners, one model setup.

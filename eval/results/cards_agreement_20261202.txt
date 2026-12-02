@@ -1,0 +1,10 @@
+Mean score (1-3) per scorer
+scorer        cards   correct    useful  level_ok
+judge            50      2.62      2.98      3.00
+matteo           50      2.88      2.60      2.92
+orfeo            50      2.96      2.86      2.86
+
+Agreement per pair of scorers (exact match % / Cohen's kappa)
+judge vs matteo (50 cards): correct: 72% / 0.19   useful: 62% / -0.04   level_ok: 92% / 0.00
+judge vs orfeo (50 cards): correct: 66% / -0.07   useful: 84% / -0.04   level_ok: 86% / 0.00
+matteo vs orfeo (50 cards): correct: 88% / -0.04   useful: 66% / 0.16   level_ok: 78% / -0.11

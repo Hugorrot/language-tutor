@@ -71,12 +71,13 @@ Request (`target_language` optional: default = the learner's last language; 400 
 Response:
 ```json
 { "session_id": 12, "tutor_text": "Ciao Lucía! Bentornata...", "audio_b64": "<mp3 base64>",
-  "targets": ["amica, cane: Possessives usually take an article.", "avere: Age is said with avere."],
+  "targets": ["Possessives usually take an article. (key words: amica, cane)", "Age is said with avere. (key word: avere)"],
   "target_language": "Italian", "level": "A2" }
 ```
-With the default `MEMORY_MODE=vector` each target is one recurring
-mistake: up to three words from its cards, then the latest wording of its rule (in the explanation
-language). With `sql`, card words and rules are separate targets; with `none` the list is empty.
+Each target is the rule behind a past mistake (in the explanation language), with its key word when
+there is one; spelling mistakes are never targets. With the default `MEMORY_MODE=vector` each recurring
+mistake is one target: the latest wording of its rule and up to three key words. With `sql` every
+card and every rule text is its own target; with `none` the list is empty.
 Everything in the session (errors, cards, memory, targets) belongs to that language.
 
 ### `POST /api/session/turn`
