@@ -130,7 +130,7 @@ without memory (which has no planner targets) is still measured.
 | 2 | Does it recognise the same mistake reworded? | pair P / R / F1, **held-out** (threshold chosen on the other half) | identical rule text | **held-out F1 0.87** (two thresholds + LLM; P 0.86 / R 0.89; LLM on 33 of 73 pairs) | F1 0.00 (identical text); one threshold only: held-out F1 0.79 |
 | 3 | Does it bring back the right memory? | Recall@3 (standard), MRR, false-memory rate | last 3 things said | **Recall@3 0.85, MRR 0.93**; at the 0.50 threshold the tutor gets a relevant memory for 61% of queries, false-memory rate 0% | Recall@3 0.17, MRR 0.17 |
 | 4 | Does memory make the tutor better? | true-mistake elicitation (same mistakes in every mode), invented memories, fragmentation | `MEMORY_MODE=none` and `sql` | vector: **9%** of true mistakes elicited; planner targets 67%; 0.33 memory references per session, 0.11 invented | none: 9%; sql: **24%**, planner targets 100%, 0.33 references, 0.11 invented |
-| 5 | Are the cards good? | human rubric 1–3, human–judge agreement (kappa) | agreement between humans | 50 cards, human (Matteo) means: **correct 2.88, useful 2.60, right level 2.92**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; human–judge kappa 0.19 / −0.04 / 0.00 (exact agreement 72% / 62% / 92%), so the judge cannot replace the human scores | one human scorer, so the cards were compared with the LLM judge instead of a second person |
+| 5 | Are the cards good? | human rubric 1–3, agreement (exact %, kappa) | agreement between two humans | 50 cards, two human scorers (Matteo / Orfeo): **correct 2.88 / 2.96, useful 2.60 / 2.86, right level 2.92 / 2.86**; judge (`gpt-6-sol`): 2.62 / 2.98 / 3.00; judge vs each human: exact agreement 66–72% / 62–84% / 86–92% | human vs human: exact agreement **88% / 66% / 78%**; kappa near 0 for every pair, because almost all scores are 3 (see below) |
 | 6 | Is it fast enough to talk? (needs real voice sessions first) | mean and p90 ms per turn (asr / memory / llm / tts) | before / after memory | **TODO** | **TODO** |
 | 7 | Does the whole loop work, and is it safe? | pass rate on 10 cases (5 typical, 3 edge, 2 attacks) + T6 level up + A3 persistent injection; turns and cost per case | — | **12/12** (first run 10/12: two checks were wrong, see below) | |
 
@@ -140,6 +140,25 @@ All numbers above: live run of 1 December 2026, `gpt-6-luna` (tutor, errors, car
 **Experiment 1.** No false positives: on the 20 correct sentences the tutor invented no mistakes
 (precision 1.00), and the small model found more of the annotated mistakes than the larger one (recall
 0.94 vs 0.89), so the larger model is not worth its price for this step.
+
+**Experiment 1, two prompt versions.** We compared the app's prompt with a minimal one: same task and
+output format, without the rules ("only clear errors", "merge repeats", "smallest span") and without the
+example. `gpt-6-luna`, 3 runs of the 101 sentences per prompt. Before the runs we fixed a second,
+stricter metric next to the main one, computed on the same answers: a mistake only counts as found if
+the predicted span is at most 2 words longer than the annotated one. The main metric accepts any
+overlap, so a span covering the whole sentence also counts.
+
+| Prompt | F1, overlap (main) | F1, strict | Span length (words) |
+|---|---|---|---|
+| app | **0.96** (same in all 3 runs) | **0.95** | 2.1 |
+| minimal | **0.98** (0.98–0.99) | **0.84** (0.83–0.85) | 2.9 |
+
+The annotated spans are 2.1 words long on average.
+
+With the main metric the minimal prompt finds slightly more mistakes (+0.02). It does so by pointing at
+longer spans, and with the strict metric it loses 0.11, while the app prompt loses only 0.01. The span
+is what the card and the "same mistake" grouping are built on, so we keep the app prompt. False positives with the main metric: 0 per run for the app prompt, 0–1 for the minimal one. Raw output:
+`eval/results/errors_prompts_20261202.txt`.
 
 **Experiment 4 (honest negative result).** Three simulated learners, 4 sessions each, 6 turns per session;
 sessions 2–4 are judged (9 sessions and about 33 learner-mistake checks per mode). The vector memory did
@@ -169,9 +188,21 @@ cards with the same rubric. Both rate the cards as good, but they disagree in an
   relate to it (16 cards scored 2). Because the judge barely varies, kappa is near 0 even where the two
   agree on 92% of the cards (level), so the exact-agreement percentages are the more informative number.
 
+A second person (Orfeo) then scored the same 50 cards without seeing the other scores. The two humans
+agree on 88% of the cards for correctness, 66% for usefulness and 78% for level, but kappa is near 0
+for every pair of scorers (−0.11 to 0.19). This is not disagreement: almost every score is 3 (Orfeo
+gave 3 for correctness to 48 of 50 cards), so agreement by chance is already very high and kappa has
+nothing left to measure. The exact-agreement percentages are the honest number here, and a harder or
+larger card set would be needed for a meaningful kappa. Where it matters, the two humans agree with
+each other and not with the judge: both scored 5 cards below 3 for usefulness, and the judge gave all
+5 the top score. All 5 are cloze cards whose gap is not the learner's mistake (e.g. *Roma è una grande
+___* → *città*, or *Studio italiano ___ mi piace* → *perché*). On correctness, on the other hand, the
+second human missed most of the cloze cards with more than one possible answer that the judge found.
+
 So the judge is useful as an automatic correctness check, but whether a card helps with *this*
 learner's mistake still needs a person. Scores, judge comments and the cards are in
-`eval/cards_rubric_*.xlsx|csv` and `eval/results/cards_20261201.txt`.
+`eval/cards_rubric_*.xlsx|csv` and `eval/results/cards_20261201.txt`; the agreement table is in
+`eval/results/cards_agreement_20261202.txt`.
 
 **Experiment 7.** The first live run passed 10/12. Both failures were the checks, not the tutor: in E1 a
 correct Italian reply ("Sì, oggi a Roma fa davvero caldo...") had no word from the checker's small
