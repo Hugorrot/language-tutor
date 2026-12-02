@@ -177,7 +177,7 @@ def start_session(body: SessionStart):
     tutor_text = conversation.opening_line(learner, session)
     db.add_message(session_id, "tutor", tutor_text)
     try:
-        audio_b64 = tts.text_to_speech_b64(tutor_text, learner["target_language"])
+        audio_b64 = tts.opening_speech_b64(tutor_text, learner["target_language"])   # "" if too slow: browser voice
         audio_error = False
     except Exception as exc:
         audio_b64 = ""  # a speech provider outage must not strand a started conversation
@@ -285,9 +285,14 @@ async def session_turn_stream(session_id: int = Form(...), text: str | None = Fo
             yield json.dumps({"type": "reply", "user_text": user_text, "tutor_text": tutor_text}, ensure_ascii=False) + "\n"
             try:
                 with Timer() as speech:
-                    for sentence in tts.sentences(tutor_text):
-                        audio_b64 = tts.text_to_speech_b64(sentence, learner["target_language"])
-                        yield json.dumps({"type": "audio", "audio_b64": audio_b64}) + "\n"
+                    for sentence, audio_b64 in tts.speech_chunks(tutor_text, learner["target_language"]):
+                        # first_audio: from the learner's message to the first sentence the browser can play
+                        timings.setdefault("first_audio", round((time.perf_counter() - started) * 1000))
+                        if audio_b64 is None:     # too slow: the browser reads this sentence
+                            timings["tts_timeouts"] = timings.get("tts_timeouts", 0) + 1
+                            yield json.dumps({"type": "speech_text", "text": sentence}, ensure_ascii=False) + "\n"
+                        else:
+                            yield json.dumps({"type": "audio", "audio_b64": audio_b64}) + "\n"
                 timings["tts"] = speech.ms
             except Exception as exc:
                 # Preserve the transcript and let the learner continue in text mode.

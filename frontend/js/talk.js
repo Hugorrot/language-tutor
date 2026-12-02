@@ -248,6 +248,13 @@ async function sendTurn(payload) {
         await playBase64(event.audio_b64);
         playedAudioChunk = true;
         setOrb("thinking");
+      } else if (event.type === "speech_text" && !interrupted && !browserFallback && getAudioPreferences().autoPlay
+                 && browserSpeechAvailable()) {
+        // The server's voice was too slow for this sentence: the browser reads it, the next ones stay natural.
+        setOrb("speaking");
+        await speakInBrowser(event.text, getLanguage(), getAudioPreferences().playbackRate);
+        playedAudioChunk = true;
+        setOrb("thinking");
       } else if (event.type === "done") {
         setStatus(`${(event.timings_ms.total / 1000).toFixed(1)} s`);
       } else if (event.type === "audio_error") {

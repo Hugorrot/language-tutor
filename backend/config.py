@@ -40,6 +40,8 @@ EVAL_COMPARISON_MODEL = os.getenv("EVAL_COMPARISON_MODEL", "gpt-6-sol")  # large
 ASR_MODEL = os.getenv("ASR_MODEL", "gpt-4o-mini-transcribe")
 TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
 TTS_VOICE = os.getenv("TTS_VOICE", "alloy" if TTS_PROVIDER == "openrouter" else "marin")
+# Seconds to wait for one sentence of the tutor's voice before the browser reads it instead (voice/tts.py)
+TTS_SENTENCE_TIMEOUT = float(os.getenv("TTS_SENTENCE_TIMEOUT", "8"))
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")   # memory / vector DB
 
 # Prices in USD per 1 million tokens ("chars": per 1 million characters, for text to speech).
