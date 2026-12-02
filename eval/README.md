@@ -103,7 +103,11 @@ above the threshold is a false memory. **Draft: check and extend.**
 ### `datasets/sim_learners.json` (experiment 4)
 Three simulated learners (A2–B1), each with facts about their life and a fixed list of recurring
 mistakes. The facts let the judge tell correct memories from invented ones; the mistakes are the
-ground truth for fragmentation.
+ground truth for fragmentation. `first_session` holds the learner's lines for the scripted session 1, with
+exactly one mistake per line (`quote`), each mistake twice, and the correct Italian (`correct`).
+Checked by one Italian speaker in the team; a second check is welcome. In a live pilot (`gpt-6-luna`) the
+extractor recorded all 11 mistakes and reported no other mistake in these lines.
+None of the lines uses *con mia amica*, the example in `prompts/error_extraction.md`.
 
 ## Metrics in detail
 
@@ -129,6 +133,15 @@ ground truth for fragmentation.
 - **Shared session 1:** nothing is remembered in session 1, so it cannot depend on the memory mode. It is
   run once per learner and copied (SQLite and Chroma) to every mode. In the runs of 1 December each mode
   had its own session 1, so a mode could start with more recorded mistakes than another by chance.
+- **One day between sessions:** flashcards come due in real time (10 minutes after a first *Good*), and the
+  modes run one after the other. In a live pilot the planner had 6 due cards for Ana in `vector` (run
+  last) and none in `sql`, from the same session 1. Now the learner's history moves one day into the past
+  after every session, so a mode's place in the queue does not matter (for runs shorter than a day).
+- **Scripted session 1:** in a pilot of 8 live sessions the simulated learners made none of their mistakes,
+  because the structures hardly came up, so there was nothing to remember. In session 1 they now say fixed
+  lines that contain every mistake. The mistakes are therefore known without a judge; whether the app
+  recorded them still depends on the extractor. Sessions 2+ are free. `--start simulated` goes back.
+  The lines do not react to the tutor's questions, so session 1 is not a natural conversation.
 - **Can these sessions test the memory?** The script counts the sessions where the learner made none of
   their mistakes, where the extractor missed them all, and where nothing was remembered at the start.
 - **Differences between modes** come with a bootstrap 95% interval over (repeat, learner) pairs. With fewer
@@ -148,8 +161,7 @@ ground truth for fragmentation.
 
 - Simulated learners do not learn, so we measure whether the tutor *practises* the right things, not
   whether a real learner improves. A few real sessions are the sanity check.
-- The sessions of a simulation follow each other within minutes, so flashcards rated *Good* are not due
-  again before it ends: targets come from failed cards and open mistakes, hardly ever from due cards.
+- The simulated learner comes back every day and reviews every due card. Real learners skip days.
 - The LLM judge can be wrong; part of experiment 5 measures how much it agrees with humans.
 - The pair and retrieval datasets are small and written by us; report them as such.
 - Run every experiment with one fixed model (e.g. `gpt-6-luna` on OpenAI). `openrouter/free` can route
