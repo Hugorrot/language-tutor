@@ -89,18 +89,20 @@ def assign_concepts(learner_id: int, language: str, session_id: int, errors: lis
 
 
 def top_mistakes(learner_id: int, language: str, limit: int, only_open: bool = False,
-                 by: str = "concept") -> list[dict]:
+                 by: str = "concept", skip_spelling: bool = False) -> list[dict]:
     """Most frequent mistakes. by="concept" groups similar errors (vector DB);
     by="rule" groups identical rule text (the old behaviour, kept as an evaluation baseline).
+    skip_spelling: leave out spelling mistakes (the planner does: they cannot be practised by speaking).
 
     Returns [{"concept_id", "rule", "count", "sessions", "fixed"}]; rule is the latest wording.
     """
     # Errors saved before concepts existed have no concept_id: each one counts as its own group.
     key = "COALESCE(concept_id, -id)" if by == "concept" else "rule"
     open_filter = "HAVING MIN(fixed) = 0" if only_open else ""
+    spelling_filter = "AND type != 'spelling'" if skip_spelling else ""
     return db.query(
         f"""WITH g AS (SELECT id, session_id, fixed, rule, concept_id, {key} AS grp
-                       FROM errors WHERE learner_id = ? AND language = ?)
+                       FROM errors WHERE learner_id = ? AND language = ? {spelling_filter})
             SELECT grp, MAX(concept_id) AS concept_id, COUNT(*) AS count,
                    COUNT(DISTINCT session_id) AS sessions, MIN(fixed) AS fixed,
                    (SELECT g2.rule FROM g AS g2 WHERE g2.grp = g.grp ORDER BY g2.id DESC LIMIT 1) AS rule
