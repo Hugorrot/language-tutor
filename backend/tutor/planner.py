@@ -45,6 +45,9 @@ def plan(learner_id: int, language: str) -> list[dict]:
     for m in concepts.top_mistakes(learner_id, language, limit=2, only_open=True, by=by):
         candidates.append({"text": m["rule"], "concept_id": m["concept_id"]})
 
+    if config.MEMORY_MODE == "vector":
+        candidates = _one_per_concept(learner_id, candidates)
+
     # Deduplicate by text, and (with the vector DB) by concept, keeping order
     seen_text, seen_concept, unique = set(), set(), []
     for c in candidates:
@@ -57,6 +60,39 @@ def plan(learner_id: int, language: str) -> list[dict]:
             seen_concept.add(cid)
         unique.append({"text": text, "concept_id": c["concept_id"]})
     return unique[: config.MAX_PLANNER_TARGETS]
+
+
+MAX_TARGET_WORDS = 3   # words shown for one mistake
+
+
+def _one_per_concept(learner_id: int, candidates: list[dict]) -> list[dict]:
+    """One target per recurring mistake, with its words AND its rule: "avere: Age is said with avere".
+
+    A card only gives a word ("avere", or "a" for a cloze). Alone it does not tell the tutor what to
+    practise: "avere" comes up in any conversation without the learner ever saying their age."""
+    words: dict[int, list[str]] = {}
+    out = []
+    for c in candidates:                                # most important first
+        cid, text = c["concept_id"], (c["text"] or "").strip()
+        if cid is None:
+            out.append(c)
+            continue
+        if cid not in words:
+            words[cid] = []
+            out.append({"concept_id": cid})
+        if text and text.lower() not in (w.lower() for w in words[cid]):
+            words[cid].append(text)
+    for target in out:
+        cid = target["concept_id"]
+        if cid is None:
+            continue
+        # The latest wording of the rule, like concepts.top_mistakes
+        rows = db.query("SELECT rule FROM errors WHERE learner_id = ? AND concept_id = ? ORDER BY id DESC",
+                        (learner_id, cid))
+        rules = {r["rule"] for r in rows}
+        only_words = [w for w in words[cid] if w not in rules][:MAX_TARGET_WORDS]   # an open mistake's text is its rule
+        target["text"] = ": ".join(part for part in (", ".join(only_words), rows[0]["rule"] if rows else "") if part)
+    return out
 
 
 def save_plan(session_id: int, targets: list[dict]) -> None:
