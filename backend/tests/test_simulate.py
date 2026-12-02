@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -86,6 +87,99 @@ class SharedStart(Offline):
                           side_effect=lambda learner, *a, **k: seen.append(learner["level"]) or real(learner, *a, **k)):
             self.quiet(simulate.run_shared_start, [ANA], 1, "judge", self.folder / "level", 0)
         self.assertEqual(set(seen), {"B1"})
+
+
+class ScriptedStart(Offline):
+    def test_the_learner_says_the_script_and_its_mistakes_need_no_judge(self):
+        with patch.object(simulate, "learner_says", side_effect=AssertionError("LLM played the learner")), \
+             patch.object(simulate, "mistakes_made", side_effect=AssertionError("judge called")):
+            _, sessions = self.quiet(simulate.run_shared_start, [LUCIA], 1, "judge", self.folder / "s", 0)
+        said = [line[9:] for line in sessions[0]["transcript"].splitlines() if line.startswith("LEARNER: ")]
+        self.assertEqual(said, [line["text"] for line in LUCIA["first_session"]])
+        self.assertEqual(set(sessions[0]["made"]), {m["key"] for m in LUCIA["mistakes"]})
+        self.assertIn("aux_essere_motion", sessions[0]["recorded"])      # the offline extractor knows this one
+        self.assertNotIn("tavola_tavolo", sessions[0]["recorded"])       # ... but not this one
+
+    def test_what_the_script_recorded_is_remembered_in_every_mode(self):
+        results = self.quiet(simulate.run_repeat, ["none", "vector"], [LUCIA], 2, 1, "judge", self.folder, 0)
+        for mode in results.values():
+            first, second = mode["sessions"]
+            self.assertTrue(first["scripted"] and not second["scripted"])
+            self.assertTrue(second["remembered"])
+            self.assertEqual(second["remembered"], first["recorded"])
+
+    def test_the_free_start_is_still_there(self):
+        with patch.object(simulate, "learner_says", return_value="Ciao, tutto bene oggi?") as says:
+            _, sessions = self.quiet(simulate.run_shared_start, [LUCIA], 2, "judge", self.folder / "f", 0, False)
+        self.assertEqual((says.call_count, sessions[0]["scripted"]), (2, False))
+
+
+class Clock(Offline):
+    def start(self):
+        ids, _ = self.quiet(simulate.run_shared_start, [LUCIA, ANA], 4, "judge", self.folder / "c", 0, False)
+        return ids
+
+    def test_the_same_cards_are_due_however_late_a_mode_starts(self):
+        ids = self.start()
+        learner = ids["Lucía"]
+        def due(hours):
+            at = (datetime.now(timezone.utc) + timedelta(hours=hours)).isoformat()
+            return {r["id"] for r in db.query("SELECT id FROM cards WHERE learner_id = ? AND due <= ?", (learner, at))}
+        self.assertTrue(due(0))
+        self.assertEqual(due(0), due(12))
+
+    def test_a_day_passes_for_one_learner_and_the_card_stays_consistent(self):
+        ids = self.start()
+        def snapshot(learner):
+            return (db.query("SELECT id, due, fsrs_state FROM cards WHERE learner_id = ? ORDER BY id", (learner,)),
+                    db.query("SELECT started_at, ended_at FROM sessions WHERE learner_id = ?", (learner,)),
+                    db.query("SELECT changed_at FROM learner_levels WHERE learner_id = ?", (learner,)),
+                    db.query("""SELECT reviewed_at FROM reviews WHERE card_id IN
+                                (SELECT id FROM cards WHERE learner_id = ?) ORDER BY id""", (learner,)))
+        before, other = snapshot(ids["Lucía"]), snapshot(ids["Ana"])
+        simulate.pass_a_day(ids["Lucía"])
+        after = snapshot(ids["Lucía"])
+        self.assertEqual(snapshot(ids["Ana"]), other)
+        for old_rows, new_rows in zip(before, after, strict=True):
+            self.assertTrue(old_rows)
+            for old, new in zip(old_rows, new_rows, strict=True):
+                for column in set(old) - {"id", "fsrs_state"}:
+                    self.assertEqual(datetime.fromisoformat(old[column]) - datetime.fromisoformat(new[column]),
+                                     timedelta(days=1), column)
+        for old, new in zip(before[0], after[0], strict=True):
+            was, now = json.loads(old["fsrs_state"]), json.loads(new["fsrs_state"])
+            self.assertEqual(now["due"], new["due"])
+            self.assertEqual(datetime.fromisoformat(was["last_review"]) - datetime.fromisoformat(now["last_review"]),
+                             timedelta(days=1))
+            simulate.scheduler.review(new["fsrs_state"], 3)      # FSRS still accepts the card
+
+    def test_every_mode_starts_session_2_with_the_same_due_cards(self):
+        results = self.quiet(simulate.run_repeat, ["none", "sql", "vector"], PROFILES, 2, 3, "judge", self.folder, 0)
+        due = [[s["due_cards"] for s in r["sessions"] if s["session"] == 2] for r in results.values()]
+        self.assertEqual(due[0], due[1])
+        self.assertEqual(due[1], due[2])
+        self.assertTrue(any(due[0]))
+
+
+class ScriptLines(unittest.TestCase):
+    """The lines in sim_learners.json. Whether the Italian is right needs a person."""
+    def test_every_mistake_twice_and_only_in_its_own_lines(self):
+        for p in PROFILES:
+            lines = p["first_session"]
+            self.assertEqual(sorted(line["key"] for line in lines), sorted([m["key"] for m in p["mistakes"]] * 2), p["name"])
+            for line in lines:
+                text, quote = simulate.normalise(line["text"]), simulate.normalise(line["quote"])
+                self.assertTrue(simulate.contains(text, quote), line)
+                self.assertFalse(simulate.contains(simulate.normalise(line["correct"]), quote), line)
+                for other in lines:
+                    if other["key"] != line["key"]:      # else an error found in one line could count for another
+                        self.assertFalse(simulate.contains(simulate.normalise(other["text"]), quote), (line, other))
+
+    def test_no_line_uses_the_example_of_the_extraction_prompt(self):
+        prompt = simulate.normalise((ROOT / "backend" / "prompts" / "error_extraction.md").read_text(encoding="utf-8"))
+        for p in PROFILES:
+            for line in p["first_session"]:
+                self.assertFalse(simulate.contains(prompt, simulate.normalise(line["quote"])), line)
 
 
 class MistakesMade(Offline):

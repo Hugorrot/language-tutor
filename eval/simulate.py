@@ -17,6 +17,11 @@ backend code (text only), due cards are reviewed between sessions, and the scrip
 Fair comparison:
 - Session 1 cannot depend on the memory (there is none yet), so it is run ONCE per learner and copied to
   every mode. Otherwise one mode can start with more recorded mistakes than another by pure luck.
+- Session 1 is scripted (first_session in sim_learners.json): each learner makes each of their mistakes
+  twice. A free simulated learner often makes none, and then there is nothing to remember. Sessions 2+
+  are free. --start simulated brings back the free session 1.
+- One day passes after every session (pass_a_day). Flashcards come due in real time, and the modes run one
+  after the other, so otherwise the last mode would start with more due cards than the first.
 - --repeats runs the whole experiment again with a new session 1. The LLM is not deterministic, so one run
   is an anecdote: the differences between modes are reported with a bootstrap 95% interval.
 - Transcripts are saved, and sessions where the test could not work are counted (the learner made none of
@@ -43,6 +48,7 @@ import statistics
 import sys
 import tempfile
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,11 +56,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 import api  # noqa: E402
 import config  # noqa: E402
+from cards import scheduler  # noqa: E402
 from data import db  # noqa: E402
 from memory import store  # noqa: E402
 from schemas import LearnerCreate, ReviewAnswer, SessionEnd, SessionStart  # noqa: E402
 from tutor import conversation, llm  # noqa: E402
 from voice import tts  # noqa: E402
+
+from fsrs import Scheduler  # noqa: E402
 
 EVAL_DIR = ROOT / "eval"
 SCENARIOS = ["telling a friend about your weekend", "ordering at a restaurant", "renting a flat",
@@ -199,17 +208,27 @@ def mistakes_recorded(made: dict[str, list[str]], originals: list[str]) -> list[
                   if any(contains(normalise(q), o) or contains(o, normalise(q)) for q in quotes for o in found))
 
 
+def scripted_mistakes(script: list[dict]) -> dict[str, list[str]]:
+    """The mistakes in a scripted session, in the same form as mistakes_made (known, so no judge is needed)."""
+    made: dict[str, list[str]] = {}
+    for line in script:
+        made.setdefault(line["key"], []).append(line["quote"])
+    return made
+
+
 def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge_model: str,
-                remembered: set[str], rng: random.Random) -> dict:
+                remembered: set[str], rng: random.Random, script: list[dict] | None = None) -> dict:
     """One session with the current config.MEMORY_MODE, then the reviews a learner does before the next one.
 
-    `remembered`: true mistakes the app recorded in this learner's earlier sessions."""
+    `remembered`: true mistakes the app recorded in this learner's earlier sessions.
+    `script`: the learner's lines, one turn each (n_turns is then not used); None = the LLM plays the learner."""
     keys = [m["key"] for m in profile["mistakes"]]
     scenario = SCENARIOS[(number - 1) % len(SCENARIOS)]
+    due_now = api.review_due(learner_id)["due_count"]
     start = api.start_session(SessionStart(learner_id=learner_id, scenario=scenario))
     sid, timings = start["session_id"], []
-    for _ in range(n_turns):
-        text = learner_says(profile, sid)
+    for i in range(len(script) if script else n_turns):
+        text = script[i]["text"] if script else learner_says(profile, sid)
         turn = asyncio.run(api.session_turn(session_id=sid, text=text, audio=None))
         timings.append(turn["timings_ms"])
     transcript = conversation.transcript_text(sid)
@@ -223,9 +242,9 @@ def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge
                      earlier_sessions(learner_id, sid), judge_model) if number > 1 else {})
     elicited, true_elicited = split_verdict(verdict, keys, len(start["targets"]))
     refs = verdict.get("memory_references", [])
-    made = mistakes_made(profile, sid, judge_model)
+    made = scripted_mistakes(script) if script else mistakes_made(profile, sid, judge_model)
     errors = db.query("SELECT original, correction, rule FROM errors WHERE session_id = ? ORDER BY id", (sid,))
-    return {
+    result = {
         "learner": profile["name"], "session": number, "scenario": scenario, "targets": start["targets"],
         "elicited": sum(elicited), "n_targets": len(start["targets"]),
         "true_elicited": sum(true_elicited), "n_true": len(keys) if verdict else 0,
@@ -236,8 +255,30 @@ def run_session(profile: dict, learner_id: int, number: int, n_turns: int, judge
         "errors_found": len(end["errors"]), "cards_new": len(end["cards"]),
         "memory_ms": [t.get("memory", 0) for t in timings], "llm_ms": [t["llm"] for t in timings],
         "judge": verdict, "transcript": transcript, "errors": errors,
-        "tutor_memory": db.get_session(sid)["memory"],
+        "tutor_memory": db.get_session(sid)["memory"], "due_cards": due_now, "scripted": bool(script),
     }
+    pass_a_day(learner_id)
+    return result
+
+
+def one_day_earlier(iso: str | None) -> str | None:
+    return (datetime.fromisoformat(iso) - timedelta(days=1)).isoformat() if iso else None
+
+
+def pass_a_day(learner_id: int) -> None:
+    """The learner comes back tomorrow: everything in their history moves one day into the past."""
+    for card in db.query("SELECT id, due, fsrs_state FROM cards WHERE learner_id = ?", (learner_id,)):
+        state = json.loads(card["fsrs_state"])
+        state.update({key: one_day_earlier(state.get(key)) for key in ("due", "last_review")})
+        db.execute("UPDATE cards SET due = ?, fsrs_state = ? WHERE id = ?",
+                   (one_day_earlier(card["due"]), json.dumps(state), card["id"]))
+    own_sessions = "session_id IN (SELECT id FROM sessions WHERE learner_id = ?)"
+    for table, column, where in (
+            ("cards", "created_at", "learner_id = ?"), ("errors", "created_at", "learner_id = ?"),
+            ("sessions", "started_at", "learner_id = ?"), ("sessions", "ended_at", "learner_id = ?"),
+            ("learner_levels", "changed_at", "learner_id = ?"), ("messages", "created_at", own_sessions),
+            ("reviews", "reviewed_at", "card_id IN (SELECT id FROM cards WHERE learner_id = ?)")):
+        db.execute(f"UPDATE {table} SET {column} = datetime({column}, '-1 day') WHERE {where}", (learner_id,))
 
 
 def use_database(folder: Path, mode: str) -> None:
@@ -249,7 +290,7 @@ def use_database(folder: Path, mode: str) -> None:
 
 def log_session(label: str, s: dict) -> None:
     made = "?" if s["made"] is None else len(s["made"])
-    print(f"   [{label}] {s['learner']} session {s['session']}: targets={s['n_targets']} elicited={s['elicited']} "
+    print(f"   [{label}] {s['learner']} session {s['session']}: due={s['due_cards']} targets={s['n_targets']} elicited={s['elicited']} "
           f"true mistakes={s['true_elicited']}/{s['n_true']} made={made} recorded={len(s['recorded'])} "
           f"remembered before={len(s['remembered'])} memory refs={s['memory_refs']} errors={s['errors_found']}", flush=True)
 
@@ -260,7 +301,7 @@ def review_rng(seed: int, learner: str, number: int) -> random.Random:
 
 
 def run_shared_start(profiles: list[dict], n_turns: int, judge_model: str, folder: Path,
-                     seed: int) -> tuple[dict[str, int], list[dict]]:
+                     seed: int, scripted: bool = True) -> tuple[dict[str, int], list[dict]]:
     """Session 1 of every learner, once. Nothing is remembered yet, so the memory mode makes no difference."""
     use_database(folder, "none")
     ids, sessions = {}, []
@@ -269,7 +310,8 @@ def run_shared_start(profiles: list[dict], n_turns: int, judge_model: str, folde
             name=profile["name"], explanation_language=profile["native_language"], goal=profile["goal"]))["learner_id"]
         db.set_level(learner_id, config.DEFAULT_TARGET_LANGUAGE, profile["level"])
         ids[profile["name"]] = learner_id
-        s = run_session(profile, learner_id, 1, n_turns, judge_model, set(), review_rng(seed, profile["name"], 1))
+        s = run_session(profile, learner_id, 1, n_turns, judge_model, set(), review_rng(seed, profile["name"], 1),
+                        profile["first_session"] if scripted else None)
         sessions.append({**s, "shared": True})
         log_session("shared", s)
     return ids, sessions
@@ -304,9 +346,9 @@ def run_mode(mode: str, profiles: list[dict], ids: dict[str, int], shared: list[
 
 
 def run_repeat(modes: list[str], profiles: list[dict], n_sessions: int, n_turns: int, judge_model: str,
-               folder: Path, seed: int) -> dict:
+               folder: Path, seed: int, scripted: bool = True) -> dict:
     """The whole experiment once: one shared start, then every mode from a copy of it."""
-    ids, shared = run_shared_start(profiles, n_turns, judge_model, folder / "start", seed)
+    ids, shared = run_shared_start(profiles, n_turns, judge_model, folder / "start", seed, scripted)
     results = {}
     for mode in modes:
         print(f"\n=== MEMORY_MODE={mode}")
@@ -478,6 +520,8 @@ def main() -> None:
     parser.add_argument("--judge-model", default=config.EVAL_COMPARISON_MODEL)
     parser.add_argument("--seed", type=int, default=0, help="for the flashcard answers; the LLM is not seeded")
     parser.add_argument("--repeats", type=int, default=1, help="run everything this many times (5 for the report)")
+    parser.add_argument("--start", choices=["scripted", "simulated"], default="scripted",
+                        help="session 1: fixed lines with every mistake (default), or the LLM plays the learner")
     args = parser.parse_args()
     if args.repeats < 1 or args.sessions < 2:
         parser.error("--repeats must be at least 1 and --sessions at least 2 (session 1 has no memory to test)")
@@ -500,6 +544,8 @@ def main() -> None:
 
     # Text only: skip speech synthesis (saves time and money, does not change the conversation).
     tts.text_to_speech_b64 = lambda text, language: ""
+    # The same answers must give the same due dates in every mode: no random days added to the intervals.
+    scheduler._scheduler = Scheduler(enable_fuzzing=False)
 
     workdir = Path(tempfile.mkdtemp(prefix="tutor_sim_"))
     print(f"Working databases in {workdir}")
@@ -512,7 +558,7 @@ def main() -> None:
     for repeat in range(1, args.repeats + 1):
         print(f"\n##### repeat {repeat}/{args.repeats}")
         merge(details, run_repeat(modes, profiles, args.sessions, args.turns, args.judge_model,
-                                  workdir / f"repeat_{repeat}", args.seed + repeat - 1), repeat)
+                                  workdir / f"repeat_{repeat}", args.seed + repeat - 1, args.start == "scripted"), repeat)
         # Saved after every repeat, so a crash or a full quota does not lose the finished ones.
         data = {"args": vars(args), "models": models, "repeats_done": repeat,
                 "summary": [summarise(mode, res) for mode, res in details.items()],
