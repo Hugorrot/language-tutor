@@ -37,6 +37,7 @@ One by one:
 ```bash
 python eval/eval_errors.py                     # 1, uses LLM_MODEL from config
 python eval/eval_errors.py --model gpt-6-sol   # 1, comparison model
+python eval/eval_errors.py --prompt eval/prompts/error_extraction_minimal.md --repeats 3   # 1, second prompt version
 python eval/eval_concepts.py                   # 2
 python eval/eval_retrieval.py                  # 3
 python eval/simulate.py                        # 4, ~15 min; text only, well under $1 with gpt-6-luna (the judge runs on gpt-6-sol: check its price)
