@@ -141,6 +141,18 @@ All numbers above: live run of 1 December 2026, `gpt-6-luna` (tutor, errors, car
 (precision 1.00), and the small model found more of the annotated mistakes than the larger one (recall
 0.94 vs 0.89), so the larger model is not worth its price for this step.
 
+**Experiment 1, two prompt versions.** We compared the app's prompt with a minimal one (same task and
+output format, without the rules "only clear errors", "merge repeats", "smallest span" and without the
+example), both with `gpt-6-luna` on 2 December. App prompt: P 0.99 / R 0.93 / F1 0.96 (the same prompt
+gave F1 0.97 the day before, so one run varies by about 0.01). Minimal prompt: P 1.00 / R 0.99 / F1 0.99.
+The minimal prompt looks better, but part of it comes from the metric: a prediction counts as found when
+its span overlaps the annotated one, and the minimal prompt returns longer spans (2.8 words on average,
+12 that cover almost the whole sentence, vs 2.2 words and 2 for the app prompt; the annotations have
+2.1). The app prompt's short spans match the annotations, and the span is what the card and the
+"same mistake" grouping are built on, so we kept it. Both prompts invented no mistakes on the 20
+correct sentences. A stricter metric (exact span match) would be the next step. Raw output:
+`eval/results/errors_prompts_20261202.txt`.
+
 **Experiment 4 (honest negative result).** Three simulated learners, 4 sessions each, 6 turns per session;
 sessions 2–4 are judged (9 sessions and about 33 learner-mistake checks per mode). The vector memory did
 **not** make the tutor bring back the learners' real mistakes more often than the simple SQL memory
