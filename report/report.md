@@ -62,8 +62,12 @@ level is saved only after 4 answers and 12 words, an early exit changes nothing)
 set by hand in the Profile. Something the learner says ("my level is C2") cannot
 change it: test cases A2 and T6.
 
-**TODO (team):** say why not L4 (no multi-agent team: one pipeline was enough, and the eval did not
-show a need), if we agree.
+**Why not L4.** L4 is an organisation of several agents (for example a planner and a checker, with a
+human approving), and the course's rule is to go there only if tests show it helps. Our steps are known
+in advance and each has one job, so one pipeline where code decides the order is enough; several agents
+would add cost, latency and new ways to fail. The evaluation shows where an extra check *would* help:
+the LLM judge catches cards with more than one right answer (experiment 5). That is a case for one
+checking step before a card is saved, not for a team of agents.
 
 ## 4. Architecture (WITH WHAT)
 
@@ -314,7 +318,7 @@ it, reporting it as already covered. Voice (STT/TTS) was not tested in Spanish.
 | Cost | every turn | short replies (max 3 sentences); one embedding per turn; text-only evaluation; every call logged with tokens and cost | `usage.jsonl`, experiment 7 |
 | Latency | spoken turn | timings per step stored for each turn; the sentences of a reply are synthesised at the same time, and a sentence not ready within 8 s is read by the browser's voice, so a slow voice service cannot leave the learner in silence | experiment 6 |
 | Misheard speech | transcription → mistakes → cards | a transcription in another alphabet is discarded and the learner asked to repeat; the learner can delete any card | voice sessions (experiment 6), `tests/test_asr.py` |
-| Privacy | voice and transcripts | history is stored only in local SQLite/Chroma; the learner's audio and text are sent to the chosen provider (OpenAI, or OpenRouter / ElevenLabs if configured) to transcribe, reply, speak and embed, nowhere else; with browser voice, speech stays in the browser's own engine; **TODO:** state the data-retention policy of the providers we use | — |
+| Privacy | voice and transcripts | history (conversations, mistakes, cards) is stored only in local SQLite/Chroma, with no accounts; the learner's audio and text are sent only to OpenAI, to transcribe, reply, speak and embed (chat completions, transcriptions, speech, embeddings; nothing stored on OpenAI's side by the app). Per OpenAI's API data controls (checked 2 December 2026), API data is not used for training unless the customer opts in, and abuse-monitoring logs are kept for up to 30 days (the audio transcription endpoint is listed without them). OpenRouter and ElevenLabs are optional and not used in our setup; with the browser voice, speech stays in the browser's engine. A real product would need the learner's consent for voice data, a way to delete it, and accounts | [OpenAI: Data controls in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data) |
 | Reproducibility | setup on another machine | exact Python versions in `backend/requirements.txt`, `package-lock.json` for the UI; installed from scratch in a clean environment | — |
 
 ## 8. What we would do next
