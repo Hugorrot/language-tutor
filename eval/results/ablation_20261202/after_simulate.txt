@@ -1,0 +1,218 @@
+$ eval/simulate.py --repeats 5
+
+Working databases in a temporary folder
+
+##### repeat 1/5
+   [shared] Lucía session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Tom session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Ana session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=3 recorded=3 remembered before=0 memory refs=0 errors=4
+
+=== MEMORY_MODE=none
+   [none] Lucía session 2: due=7 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 3: due=4 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 4: due=1 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=1 errors=0
+   [none] Tom session 2: due=6 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Tom session 3: due=3 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Tom session 4: due=4 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Ana session 2: due=6 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 3: due=1 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 4: due=1 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+
+=== MEMORY_MODE=sql
+   [sql] Lucía session 2: due=7 targets=6 elicited=5 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=3
+   [sql] Lucía session 3: due=7 targets=6 elicited=5 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=0 errors=2
+   [sql] Lucía session 4: due=5 targets=6 elicited=5 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [sql] Tom session 2: due=6 targets=6 elicited=5 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=3
+   [sql] Tom session 3: due=6 targets=6 elicited=6 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=3
+   [sql] Tom session 4: due=6 targets=6 elicited=5 true mistakes=2/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=2
+   [sql] Ana session 2: due=6 targets=4 elicited=2 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=1
+   [sql] Ana session 3: due=3 targets=4 elicited=3 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=5
+   [sql] Ana session 4: due=6 targets=6 elicited=5 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=3
+
+=== MEMORY_MODE=vector
+   [vector] Lucía session 2: due=7 targets=3 elicited=2 true mistakes=2/4 made=3 recorded=3 remembered before=4 memory refs=3 errors=5
+   [vector] Lucía session 3: due=4 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=5
+   [vector] Lucía session 4: due=2 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=2 errors=4
+   [vector] Tom session 2: due=6 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=5
+   [vector] Tom session 3: due=3 targets=2 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=0 errors=3
+   [vector] Tom session 4: due=3 targets=2 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=5 errors=3
+   [vector] Ana session 2: due=6 targets=3 elicited=2 true mistakes=2/3 made=2 recorded=2 remembered before=3 memory refs=0 errors=3
+   [vector] Ana session 3: due=1 targets=3 elicited=3 true mistakes=3/3 made=3 recorded=3 remembered before=3 memory refs=0 errors=5
+   [vector] Ana session 4: due=2 targets=3 elicited=3 true mistakes=3/3 made=3 recorded=2 remembered before=3 memory refs=1 errors=2
+
+##### repeat 2/5
+   [shared] Lucía session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Tom session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Ana session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=3 recorded=3 remembered before=0 memory refs=0 errors=5
+
+=== MEMORY_MODE=none
+   [none] Lucía session 2: due=6 targets=0 elicited=0 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Lucía session 3: due=3 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 4: due=2 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=1
+   [none] Tom session 2: due=6 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Tom session 3: due=0 targets=0 elicited=0 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=2
+   [none] Tom session 4: due=2 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Ana session 2: due=6 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 3: due=5 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 4: due=3 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+
+=== MEMORY_MODE=sql
+   [sql] Lucía session 2: due=6 targets=5 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [sql] Lucía session 3: due=4 targets=6 elicited=4 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=2
+   [sql] Lucía session 4: due=4 targets=6 elicited=5 true mistakes=1/4 made=1 recorded=0 remembered before=4 memory refs=1 errors=1
+   [sql] Tom session 2: due=6 targets=6 elicited=4 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=3
+   [sql] Tom session 3: due=3 targets=5 elicited=5 true mistakes=2/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [sql] Tom session 4: due=3 targets=4 elicited=4 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=2 errors=1
+   [sql] Ana session 2: due=6 targets=6 elicited=3 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [sql] Ana session 3: due=5 targets=6 elicited=4 true mistakes=1/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [sql] Ana session 4: due=3 targets=6 elicited=5 true mistakes=0/3 made=1 recorded=1 remembered before=3 memory refs=1 errors=1
+
+=== MEMORY_MODE=vector
+   [vector] Lucía session 2: due=6 targets=4 elicited=4 true mistakes=4/4 made=4 recorded=4 remembered before=4 memory refs=1 errors=4
+   [vector] Lucía session 3: due=2 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=4
+   [vector] Lucía session 4: due=2 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=2 errors=3
+   [vector] Tom session 2: due=6 targets=4 elicited=3 true mistakes=3/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=3
+   [vector] Tom session 3: due=0 targets=2 elicited=1 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [vector] Tom session 4: due=1 targets=2 elicited=2 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=4
+   [vector] Ana session 2: due=6 targets=3 elicited=2 true mistakes=1/3 made=1 recorded=0 remembered before=3 memory refs=0 errors=0
+   [vector] Ana session 3: due=5 targets=3 elicited=3 true mistakes=2/3 made=1 recorded=1 remembered before=3 memory refs=3 errors=3
+   [vector] Ana session 4: due=4 targets=4 elicited=3 true mistakes=2/3 made=2 recorded=1 remembered before=3 memory refs=2 errors=1
+
+##### repeat 3/5
+   [shared] Lucía session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Tom session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Ana session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=3 recorded=3 remembered before=0 memory refs=0 errors=5
+
+=== MEMORY_MODE=none
+   [none] Lucía session 2: due=7 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 3: due=2 targets=0 elicited=0 true mistakes=1/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 4: due=2 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Tom session 2: due=6 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Tom session 3: due=4 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=2
+   [none] Tom session 4: due=3 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Ana session 2: due=6 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 3: due=4 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 4: due=3 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+
+=== MEMORY_MODE=sql
+   [sql] Lucía session 2: due=7 targets=6 elicited=2 true mistakes=3/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=2
+   [sql] Lucía session 3: due=4 targets=6 elicited=5 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=4 errors=2
+   [sql] Lucía session 4: due=5 targets=6 elicited=6 true mistakes=2/4 made=3 recorded=3 remembered before=4 memory refs=2 errors=4
+   [sql] Tom session 2: due=6 targets=6 elicited=4 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=2
+Skipping empty or structurally ambiguous flashcard
+   [sql] Tom session 3: due=6 targets=6 elicited=4 true mistakes=2/4 made=3 recorded=3 remembered before=4 memory refs=0 errors=4
+   [sql] Tom session 4: due=5 targets=6 elicited=6 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=2
+   [sql] Ana session 2: due=6 targets=5 elicited=5 true mistakes=2/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=4
+   [sql] Ana session 3: due=8 targets=6 elicited=5 true mistakes=2/3 made=0 recorded=0 remembered before=3 memory refs=1 errors=1
+   [sql] Ana session 4: due=7 targets=5 elicited=2 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=2 errors=5
+
+=== MEMORY_MODE=vector
+   [vector] Lucía session 2: due=7 targets=3 elicited=2 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=2 errors=3
+   [vector] Lucía session 3: due=2 targets=3 elicited=3 true mistakes=2/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=3
+   [vector] Lucía session 4: due=4 targets=3 elicited=3 true mistakes=3/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=2
+   [vector] Tom session 2: due=6 targets=3 elicited=3 true mistakes=3/4 made=2 recorded=2 remembered before=4 memory refs=0 errors=3
+   [vector] Tom session 3: due=4 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=5
+   [vector] Tom session 4: due=1 targets=3 elicited=3 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=3 errors=2
+   [vector] Ana session 2: due=6 targets=3 elicited=3 true mistakes=2/3 made=2 recorded=2 remembered before=3 memory refs=0 errors=3
+   [vector] Ana session 3: due=4 targets=3 elicited=3 true mistakes=3/3 made=3 recorded=3 remembered before=3 memory refs=1 errors=4
+   [vector] Ana session 4: due=4 targets=3 elicited=1 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=1 errors=3
+
+##### repeat 4/5
+   [shared] Lucía session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Tom session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Ana session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=3 recorded=3 remembered before=0 memory refs=0 errors=5
+
+=== MEMORY_MODE=none
+   [none] Lucía session 2: due=7 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 3: due=2 targets=0 elicited=0 true mistakes=1/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 4: due=1 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=1 errors=0
+   [none] Tom session 2: due=6 targets=0 elicited=0 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Tom session 3: due=3 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Tom session 4: due=3 targets=0 elicited=0 true mistakes=1/4 made=2 recorded=2 remembered before=4 memory refs=0 errors=2
+   [none] Ana session 2: due=6 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 3: due=5 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 4: due=3 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+
+=== MEMORY_MODE=sql
+   [sql] Lucía session 2: due=7 targets=6 elicited=3 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=1
+   [sql] Lucía session 3: due=3 targets=5 elicited=4 true mistakes=2/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=1
+   [sql] Lucía session 4: due=2 targets=5 elicited=4 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=3 errors=2
+   [sql] Tom session 2: due=6 targets=6 elicited=2 true mistakes=1/4 made=2 recorded=2 remembered before=4 memory refs=0 errors=2
+   [sql] Tom session 3: due=4 targets=6 elicited=6 true mistakes=2/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=2
+   [sql] Tom session 4: due=5 targets=6 elicited=5 true mistakes=3/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [sql] Ana session 2: due=6 targets=6 elicited=3 true mistakes=1/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=1
+   [sql] Ana session 3: due=6 targets=6 elicited=3 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [sql] Ana session 4: due=4 targets=6 elicited=5 true mistakes=2/3 made=1 recorded=1 remembered before=3 memory refs=1 errors=1
+
+=== MEMORY_MODE=vector
+   [vector] Lucía session 2: due=7 targets=3 elicited=3 true mistakes=3/4 made=4 recorded=4 remembered before=4 memory refs=1 errors=4
+   [vector] Lucía session 3: due=2 targets=3 elicited=2 true mistakes=2/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=3
+   [vector] Lucía session 4: due=2 targets=3 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=3
+   [vector] Tom session 2: due=6 targets=4 elicited=4 true mistakes=4/4 made=3 recorded=3 remembered before=4 memory refs=0 errors=5
+   [vector] Tom session 3: due=2 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=4
+   [vector] Tom session 4: due=5 targets=4 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=5
+   [vector] Ana session 2: due=6 targets=3 elicited=3 true mistakes=2/3 made=2 recorded=1 remembered before=3 memory refs=0 errors=1
+   [vector] Ana session 3: due=5 targets=3 elicited=2 true mistakes=1/3 made=1 recorded=0 remembered before=3 memory refs=1 errors=0
+   [vector] Ana session 4: due=3 targets=3 elicited=3 true mistakes=2/3 made=2 recorded=1 remembered before=3 memory refs=2 errors=2
+
+##### repeat 5/5
+   [shared] Lucía session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Tom session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=4 recorded=4 remembered before=0 memory refs=0 errors=5
+   [shared] Ana session 1: due=0 targets=0 elicited=0 true mistakes=0/0 made=3 recorded=3 remembered before=0 memory refs=0 errors=5
+
+=== MEMORY_MODE=none
+   [none] Lucía session 2: due=7 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 3: due=5 targets=0 elicited=0 true mistakes=1/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Lucía session 4: due=4 targets=0 elicited=0 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Tom session 2: due=6 targets=0 elicited=0 true mistakes=0/4 made=0 recorded=0 remembered before=4 memory refs=0 errors=0
+   [none] Tom session 3: due=2 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Tom session 4: due=1 targets=0 elicited=0 true mistakes=0/4 made=1 recorded=1 remembered before=4 memory refs=0 errors=1
+   [none] Ana session 2: due=6 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 3: due=2 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+   [none] Ana session 4: due=1 targets=0 elicited=0 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=0
+
+=== MEMORY_MODE=sql
+   [sql] Lucía session 2: due=7 targets=5 elicited=3 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [sql] Lucía session 3: due=7 targets=6 elicited=4 true mistakes=1/4 made=1 recorded=1 remembered before=4 memory refs=1 errors=1
+   [sql] Lucía session 4: due=7 targets=5 elicited=4 true mistakes=1/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=3
+   [sql] Tom session 2: due=6 targets=6 elicited=6 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=3
+   [sql] Tom session 3: due=5 targets=6 elicited=5 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=4
+   [sql] Tom session 4: due=5 targets=6 elicited=3 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [sql] Ana session 2: due=6 targets=6 elicited=4 true mistakes=1/3 made=0 recorded=0 remembered before=3 memory refs=0 errors=1
+   [sql] Ana session 3: due=3 targets=5 elicited=5 true mistakes=1/3 made=2 recorded=2 remembered before=3 memory refs=0 errors=1
+   [sql] Ana session 4: due=2 targets=5 elicited=3 true mistakes=0/3 made=0 recorded=0 remembered before=3 memory refs=3 errors=0
+
+=== MEMORY_MODE=vector
+   [vector] Lucía session 2: due=7 targets=3 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=3
+   [vector] Lucía session 3: due=5 targets=4 elicited=3 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [vector] Lucía session 4: due=4 targets=4 elicited=3 true mistakes=3/4 made=3 recorded=3 remembered before=4 memory refs=1 errors=4
+   [vector] Tom session 2: due=6 targets=2 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=3
+   [vector] Tom session 3: due=2 targets=2 elicited=2 true mistakes=0/4 made=2 recorded=2 remembered before=4 memory refs=1 errors=2
+   [vector] Tom session 4: due=1 targets=2 elicited=2 true mistakes=2/4 made=2 recorded=2 remembered before=4 memory refs=2 errors=3
+   [vector] Ana session 2: due=6 targets=3 elicited=2 true mistakes=2/3 made=1 recorded=1 remembered before=3 memory refs=0 errors=2
+   [vector] Ana session 3: due=2 targets=3 elicited=3 true mistakes=2/3 made=1 recorded=0 remembered before=3 memory refs=0 errors=0
+   [vector] Ana session 4: due=1 targets=3 elicited=3 true mistakes=2/3 made=2 recorded=1 remembered before=3 memory refs=2 errors=3
+
+RESULTS (sessions 2+ for the judge metrics)
+mode    true mist.  remembered  elicited  targets  mem refs  invented  rules/true  concepts/true  mem ms  llm ms
+none            5%     5% /165         -      0.0      0.07      0.02        1.53           1.04       0    1633
+sql            40%    40% /165       74%      5.6      0.96      0.11        2.55           1.09       0    2268
+vector         64%    64% /165       88%      3.0      1.20      0.07        3.09           1.05     222    2460
+
+true mist.: share of each learner's real recurring mistakes the conversation made them use (same list in every mode, so the modes are comparable). elicited: the planner's own targets.
+remembered: only mistakes the app had already recorded when the session started (/ number of checks).
+rules/true and concepts/true: how many groups each real recurring mistake was split into (1.00 = perfect).
+
+CAN THESE SESSIONS TEST THE MEMORY? (session 1 is shared, so it is counted in every mode)
+none    no mistake made: 32/60 sessions   made but all missed by the extractor: 0/60   nothing remembered at the start: 0/45 later sessions   mistakes recorded/made: 69/69   judge failures: 0
+sql     no mistake made: 7/60 sessions   made but all missed by the extractor: 1/60   nothing remembered at the start: 0/45 later sessions   mistakes recorded/made: 114/115   judge failures: 0
+vector  no mistake made: 0/60 sessions   made but all missed by the extractor: 3/60   nothing remembered at the start: 0/45 later sessions   mistakes recorded/made: 153/161   judge failures: 0
+
+DIFFERENCES BETWEEN MODES (percentage points, bootstrap 95% interval over repeat x learner)
+vector - none  true mistakes         +59.4  [+52.7, +66.0]  clear difference
+vector - sql   true mistakes         +24.2  [+14.3, +34.0]  clear difference
+   sql - none  true mistakes         +35.2  [+29.1, +40.7]  clear difference
+vector - none  remembered mistakes   +59.4  [+52.7, +66.0]  clear difference
+vector - sql   remembered mistakes   +24.2  [+14.3, +34.0]  clear difference
+   sql - none  remembered mistakes   +35.2  [+29.1, +40.7]  clear difference
+Saved eval/results/ablation_20261202/after_simulate_20261202_112328.json
